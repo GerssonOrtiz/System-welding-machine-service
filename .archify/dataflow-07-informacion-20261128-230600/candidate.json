@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "07. Flujo de Información y Datos Analíticos — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/07_flujo_informacion.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "Captura" },
+    { "label": "Validación" },
+    { "label": "Persistencia" },
+    { "label": "Auditoría / Hilo" },
+    { "label": "Consumo" }
+  ],
+  "nodes": [
+    { "id": "in_form", "type": "frontend", "label": "UI / Excel .xlsx", "sublabel": "Ingreso y modales", "stage": 0, "row": 0 },
+    { "id": "in_alm", "type": "frontend", "label": "Consola Almacén", "sublabel": "Entrega / Rebote", "stage": 0, "row": 2 },
+    { "id": "val_occ", "type": "security", "label": "RBAC + OCC", "sublabel": "expected_status_id", "stage": 1, "row": 0 },
+    { "id": "val_zod", "type": "backend", "label": "Validador Logístico", "sublabel": "No exceder entrega", "stage": 1, "row": 2 },
+    { "id": "db_eq", "type": "database", "label": "equipment_records", "sublabel": "Estado y timestamps", "stage": 2, "row": 0 },
+    { "id": "db_pd", "type": "database", "label": "parts_deliveries", "sublabel": "Append-only JSONB", "stage": 2, "row": 2 },
+    { "id": "db_hist", "type": "database", "label": "status_history", "sublabel": "Trigger + notas NLP", "stage": 3, "row": 0 },
+    { "id": "mail_hilo", "type": "messagebus", "label": "Hilo RFC 2822", "sublabel": "In-Reply-To / Resend", "stage": 3, "row": 2 },
+    { "id": "out_pred", "type": "backend", "label": "AuditoriaModelos", "sublabel": "p20/p80 + NLP", "stage": 4, "row": 0 },
+    { "id": "out_qr", "type": "external", "label": "Pizarra y QR", "sublabel": "Realtime + /doc/*", "stage": 4, "row": 2 }
+  ],
+  "flows": [
+    { "id": "f1", "from": "in_form", "to": "val_occ", "label": "payload + rol", "variant": "emphasis" },
+    { "id": "f2", "from": "in_alm", "to": "val_zod", "label": "items piezas", "variant": "default" },
+    { "id": "f3", "from": "val_occ", "to": "db_eq", "label": "UPDATE cond.", "variant": "security" },
+    { "id": "f4", "from": "val_zod", "to": "db_pd", "label": "evento log.", "variant": "default" },
+    { "id": "f5", "from": "db_pd", "to": "db_eq", "label": "parts_status", "variant": "emphasis" },
+    { "id": "f6", "from": "db_eq", "to": "db_hist", "label": "trigger log", "variant": "emphasis" },
+    { "id": "f7", "from": "db_eq", "to": "mail_hilo", "label": "thread_id", "variant": "dashed" },
+    { "id": "f8", "from": "db_hist", "to": "out_pred", "label": "duración + NLP", "variant": "emphasis" },
+    { "id": "f9", "from": "db_eq", "to": "out_qr", "label": "CDC / SELECT", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Traza el linaje de la información desde la captura hasta la analítica y el cliente",
+        "Destaca la inmutabilidad de status_history y parts_deliveries"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "equipment_records.md, status_history.md, parts_deliveries.md",
+        "API Stats & Predictivo.md, Hilos de Correo RFC 2822.md"
+      ]
+    }
+  ]
+}

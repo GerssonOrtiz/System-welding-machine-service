@@ -1,0 +1,1337 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYNAPSE v2.6.1 â€” Portal Interactivo de DocumentaciÃ³n</title>
+  <style>
+    :root {
+      --bg-forge: #050811;
+      --bg-forge-mid: #090D1A;
+      --bg-elevated: #0E1424;
+      --glass: rgba(12, 17, 32, 0.84);
+      --border: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(0, 210, 255, 0.42);
+      --accent: #00D2FF;
+      --accent-soft: #38BDF8;
+      --indigo: #6366F1;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --text: #E2E8F0;
+      --text-muted: #94A3B8;
+      --sidebar-w: 290px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(0, 210, 255, 0.08), transparent 40%),
+                  radial-gradient(circle at 85% 90%, rgba(99, 102, 241, 0.08), transparent 45%),
+                  var(--bg-forge);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.6;
+    }
+
+    /* Sidebar */
+    aside {
+      width: var(--sidebar-w);
+      background: var(--bg-forge-mid);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 20;
+    }
+
+    .brand {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+    }
+
+    .brand .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 10px 10px 4px;
+      font-weight: 600;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: var(--border);
+    }
+
+    .nav-btn.active {
+      background: rgba(0, 210, 255, 0.14);
+      border-color: var(--border-strong);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+
+    /* Main */
+    main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 32px 36px 64px;
+      max-width: 1440px;
+    }
+
+    .section { display: none; animation: fadeIn 0.2s ease; }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h2 {
+      font-size: 26px;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 15.5px;
+      color: #fff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .card ul { padding-left: 18px; margin-top: 8px; }
+    .card li { margin-bottom: 4px; }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 4px 0;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill.warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill.err { background: rgba(244, 63, 94, 0.15); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .pill.info { background: rgba(0, 210, 255, 0.15); color: var(--accent); border: 1px solid rgba(0, 210, 255, 0.35); }
+
+    /* Diagram viewer */
+    .diagram-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .diag-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diag-chip:hover { border-color: var(--accent-soft); }
+    .diag-chip.active {
+      background: rgba(0, 210, 255, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .viewer-shell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .viewer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: var(--bg-forge-mid);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .viewer-bar a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .viewer-bar a:hover { text-decoration: underline; }
+
+    iframe {
+      width: 100%;
+      height: 700px;
+      border: none;
+      background: #050811;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--accent-soft);
+      font-weight: 600;
+      background: var(--bg-elevated);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--accent-soft);
+    }
+
+    .doc-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .doc-link:hover { text-decoration: underline; }
+
+    /* Grafo interactivo tipo Obsidian */
+    .graph-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .graph-search {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      min-width: 230px;
+      outline: none;
+    }
+    .graph-search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.15); }
+
+    .graph-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .graph-filter-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .graph-filter-btn:hover { border-color: var(--accent-soft); color: #fff; }
+    .graph-filter-btn.active {
+      background: rgba(0, 210, 255, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .graph-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .graph-action-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .graph-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .graph-workspace {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .graph-canvas-wrap {
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 210, 255, 0.05), transparent 65%), #050811;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      height: 640px;
+    }
+
+    #obsidian-graph {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #obsidian-graph:active { cursor: grabbing; }
+
+    .graph-legend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(14, 20, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .graph-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    .graph-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #0E1424;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-width: 260px;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 15;
+    }
+    .graph-tooltip strong { color: #fff; display: block; margin-bottom: 2px; font-size: 13px; }
+    .graph-tooltip small { color: var(--accent-soft); display: block; margin-bottom: 4px; font-size: 11px; }
+    .graph-tooltip p { color: var(--text-muted); margin: 0; line-height: 1.4; }
+
+    .graph-inspector {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 640px;
+      overflow-y: auto;
+    }
+    .graph-inspector h3 { font-size: 16px; color: #fff; margin: 0; }
+    .graph-inspector .meta { font-size: 12px; color: var(--text-muted); }
+    .graph-inspector .neighbors { display: flex; flex-direction: column; gap: 6px; }
+    .neighbor-btn {
+      text-align: left;
+      background: rgba(5, 8, 17, 0.65);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+    .neighbor-btn:hover { border-color: var(--accent); color: #fff; }
+
+    @media (max-width: 1100px) {
+      .graph-workspace { grid-template-columns: 1fr; }
+      .graph-canvas-wrap { height: 500px; }
+      .graph-inspector { height: auto; max-height: 380px; }
+    }
+
+    @media (max-width: 900px) {
+      aside { position: static; width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      body { flex-direction: column; }
+      main { margin-left: 0; padding: 20px; }
+      iframe { height: 500px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <span class="tag">SYNAPSE v2.6.1</span>
+      <h1>Portal de DocumentaciÃ³n</h1>
+      <p>Sistema de GestiÃ³n de Taller de MÃ¡quinas de Soldar</p>
+    </div>
+
+    <nav>
+      <div class="nav-label">General</div>
+      <button class="nav-btn active" data-section="inicio">Inicio <span class="badge">Overview</span></button>
+      <button class="nav-btn" data-section="grafo">Grafo Obsidian <span class="badge">Interactivo</span></button>
+      <button class="nav-btn" data-section="resumen">Resumen Ejecutivo <span class="badge">AuditorÃ­a</span></button>
+
+      <div class="nav-label">Diagramas Archify</div>
+      <button class="nav-btn" data-section="arquitectura">Arquitectura & Mapas <span class="badge">9</span></button>
+      <button class="nav-btn" data-section="flujos">Flujos & Estados <span class="badge">8</span></button>
+
+      <div class="nav-label">DocumentaciÃ³n</div>
+      <button class="nav-btn" data-section="tecnica">DocumentaciÃ³n TÃ©cnica <span class="badge">22 Â§</span></button>
+      <button class="nav-btn" data-section="comercial">PresentaciÃ³n Comercial <span class="badge">Negocio</span></button>
+
+      <div class="nav-label">Consulta</div>
+      <button class="nav-btn" data-section="glosario">Glosario <span class="badge">12</span></button>
+      <button class="nav-btn" data-section="referencias">Referencias del Vault <span class="badge">39</span></button>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- INICIO -->
+    <section id="inicio" class="section active">
+      <div class="page-header">
+        <h2>SYNAPSE v2.6.1 â€” Centro de DocumentaciÃ³n</h2>
+        <p>DocumentaciÃ³n integral generada a partir de <code>vault_context/</code> y diagramas validados con Archify 3.3.2.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Diagramas Archify</h3>
+          <div class="kpi-val">16</div>
+          <p>Todos validados con <code>validate â†’ deliver â†’ check â†’ browser-check</code> en calidad <code>showcase</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Archivos del Vault</h3>
+          <div class="kpi-val">39</div>
+          <p>36 documentos con contenido verificado y 3 archivos de 0 bytes marcados como pendientes.</p>
+        </div>
+        <div class="card">
+          <h3>Roles RBAC</h3>
+          <div class="kpi-val">6 + QR</div>
+          <p><code>superadmin</code>, <code>admin</code>, <code>operaciones</code>, <code>recepcion</code>, <code>almacen</code>, <code>visualizador</code> y acceso pÃºblico QR.</p>
+        </div>
+        <div class="card">
+          <h3>Estado CanÃ³nico</h3>
+          <div class="kpi-val">7 Fases</div>
+          <p>Workflow de taller desacoplado de logÃ­stica de repuestos (<code>parts_status</code>, Mig. 019).</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Arquitectura Core</h3>
+          <ul>
+            <li><strong>Next.js 16 (App Router)</strong> + Edge Proxy (<code>proxy.ts</code>)</li>
+            <li><strong>Server-First Auth</strong> con <code>getUser()</code> en <code>layout.tsx</code></li>
+            <li><strong>Supabase PostgreSQL</strong> + RLS + Realtime WebSockets</li>
+            <li><strong>OCC</strong> (<code>expected_status_id</code> â†’ HTTP 409)</li>
+            <li><strong>Resend API</strong> con hilos continuos RFC 2822 sin rollback</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>NavegaciÃ³n RÃ¡pida a Documentos</h3>
+          <ul>
+            <li><a class="doc-link" href="../00_INDICE/README.md" target="_blank">00_INDICE/README.md</a></li>
+            <li><a class="doc-link" href="../01_ANALISIS/auditoria_vault.md" target="_blank">01_ANALISIS/auditoria_vault.md</a></li>
+            <li><a class="doc-link" href="../03_FLUJOS/flujo_recepcion.md" target="_blank">03_FLUJOS/flujo_recepcion.md</a></li>
+            <li><a class="doc-link" href="../04_DOCUMENTACION_TECNICA/documentacion_tecnica.md" target="_blank">04_DOCUMENTACION_TECNICA/documentacion_tecnica.md</a></li>
+            <li><a class="doc-link" href="../05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md" target="_blank">05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md</a></li>
+            <li><a class="doc-link" href="../08_REFERENCIAS/referencias.md" target="_blank">08_REFERENCIAS/referencias.md</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAFO OBSIDIAN -->
+    <section id="grafo" class="section">
+      <div class="page-header">
+        <h2>Grafo de Conocimiento â€” Segundo Cerebro</h2>
+        <p>Mapa interactivo de mÃ³dulos, flujos, documentaciÃ³n vault y arquitectura. Haz clic en un nodo para explorar sus conexiones.</p>
+      </div>
+
+      <div class="graph-controls">
+        <input id="graph-search" class="graph-search" type="text" placeholder="Buscar nodo..." />
+        <div class="graph-filters">
+          <button class="graph-filter-btn active" data-cat="all"><span class="dot" style="background:#94A3B8"></span>Todos</button>
+          <button class="graph-filter-btn" data-cat="flujo"><span class="dot" style="background:#00D2FF"></span>Flujos</button>
+          <button class="graph-filter-btn" data-cat="modulo"><span class="dot" style="background:#6366F1"></span>MÃ³dulos</button>
+          <button class="graph-filter-btn" data-cat="vault"><span class="dot" style="background:#10B981"></span>Vault</button>
+          <button class="graph-filter-btn" data-cat="arq"><span class="dot" style="background:#F59E0B"></span>Arquitectura</button>
+          <button class="graph-filter-btn" data-cat="db"><span class="dot" style="background:#F43F5E"></span>Base de Datos</button>
+        </div>
+        <div class="graph-actions">
+          <button class="graph-action-btn" id="graph-zoom-in">ï¼‹</button>
+          <button class="graph-action-btn" id="graph-zoom-out">ï¼</button>
+          <button class="graph-action-btn" id="graph-reset">â†º Reset</button>
+        </div>
+      </div>
+
+      <div class="graph-workspace">
+        <div class="graph-canvas-wrap">
+          <canvas id="obsidian-graph"></canvas>
+          <div class="graph-tooltip" id="graph-tooltip"></div>
+          <div class="graph-legend">
+            <span><span class="dot" style="background:#00D2FF"></span>Flujos</span>
+            <span><span class="dot" style="background:#6366F1"></span>MÃ³dulos</span>
+            <span><span class="dot" style="background:#10B981"></span>Vault</span>
+            <span><span class="dot" style="background:#F59E0B"></span>Arquitectura</span>
+            <span><span class="dot" style="background:#F43F5E"></span>Base de Datos</span>
+          </div>
+        </div>
+        <div class="graph-inspector" id="graph-inspector">
+          <p style="color:var(--text-muted);font-size:13px;">Haz clic en un nodo para ver sus detalles y conexiones.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUMEN EJECUTIVO -->
+    <section id="resumen" class="section">
+      <div class="page-header">
+        <h2>Resumen Ejecutivo y Hallazgos de AuditorÃ­a</h2>
+        <p>ClasificaciÃ³n rigurosa entre elementos confirmados, inferidos, pendientes y contradictorios.</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <h3>Decisiones ArquitectÃ³nicas Confirmadas (ADR)</h3>
+        <table>
+          <thead>
+            <tr><th>DecisiÃ³n</th><th>Detalle</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Server-First Auth</td><td><code>getUser()</code> en <code>app/(dashboard)/layout.tsx</code> en lugar de <code>getSession()</code> en cliente</td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Edge Proxy</td><td><code>proxy.ts</code> retorna 401 JSON en <code>/api/*</code> y restringe <code>/admin/*</code></td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Desacoplamiento LogÃ­stico</td><td><code>parts_status</code> paralelo a <code>current_status_id</code> (MigraciÃ³n 019)</td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Concurrencia Optimista</td><td>UPDATE condicional con <code>expected_status_id</code> â†’ 409 Conflict</td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Resiliencia de Correo</td><td>Sin rollback de BD si Resend falla; hilos RFC 2822 por <code>batch_id</code></td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>UnificaciÃ³n Terminal</td><td><code>Servicio culminado</code> como estado canÃ³nico (MigraciÃ³n 024)</td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Service Role PÃºblico</td><td><code>createAdminClient()</code> exclusivo para <code>.select()</code> bajo <code>/api/public/*</code></td><td><span class="pill ok">Confirmado</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Inconsistencias y Brechas Detectadas</h3>
+        <table>
+          <thead>
+            <tr><th>Elemento</th><th>Hallazgo</th><th>ClasificaciÃ³n</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>3 archivos del vault</td><td><code>Capa de API (Endpoints).md</code>, <code>qrcode.react.md</code>, <code>app/(dashboard)/equipos.md</code> tienen 0 bytes</td><td><span class="pill warn">Pendiente</span></td></tr>
+            <tr><td>Migraciones 026 y 027</td><td>Verificadas en cÃ³digo: <code>026_performance_indexes.sql</code> y <code>027_quote_status_parallel.sql</code> (cotizaciones paralelas); documentadas en <code>DOCUMENTACION_PROYECTO/</code></td><td><span class="pill ok">Actualizado</span></td></tr>
+            <tr><td><code>UserManager.tsx</code></td><td>Verificado en cÃ³digo: no existe archivo separado; la gestiÃ³n de usuarios vive en <code>app/(dashboard)/admin/usuarios/page.tsx</code></td><td><span class="pill ok">Resuelto</span></td></tr>
+            <tr><td>Flujo de RecepciÃ³n</td><td>Ingreso individual/lote, rectificaciÃ³n inicial, <code>quote_status</code> paralelo y entrega final documentados en <code>03_FLUJOS/flujo_recepcion.md</code></td><td><span class="pill ok">Actualizado</span></td></tr>
+            <tr><td>Tablas sin ficha vault</td><td><code>technicians</code>, <code>catalog_brands</code>, <code>catalog_models</code>, <code>parts</code>, vista <code>equipment_with_status</code></td><td><span class="pill warn">Pendiente</span></td></tr>
+            <tr><td>Dominio y PDFs</td><td>Dominio interno <code>@cabelab.local</code> y alojamiento de PDFs en Google Drive</td><td><span class="pill info">Inferido</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ARQUITECTURA -->
+    <section id="arquitectura" class="section">
+      <div class="page-header">
+        <h2>Diagramas de Arquitectura y Mapas de Conocimiento</h2>
+        <p>Selecciona cualquier diagrama generado con Archify para explorarlo interactivamente.</p>
+      </div>
+
+      <div class="diagram-toolbar" id="arch-toolbar">
+        <button class="diag-chip active" data-src="../02_ARQUITECTURA/diagramas/01_contexto_general.html">01 Â· Contexto General</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/02_arquitectura_global.html">02 Â· Arquitectura Global</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/03_componentes_ui.html">03 Â· Componentes UI</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/04_comunicacion_integraciones.html">04 Â· ComunicaciÃ³n e Integraciones</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/05_infraestructura.html">05 Â· Infraestructura</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/arbol_jerarquico_proyecto.html">K1 Â· Ãrbol JerÃ¡rquico</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_modulos_subsistemas.html">K2 Â· Mapa de MÃ³dulos</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_dependencias.html">K3 Â· Mapa de Dependencias</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_documentos_vault.html">K4 Â· Mapa del Vault</button>
+      </div>
+
+      <div class="viewer-shell">
+        <div class="viewer-bar">
+          <span id="arch-title">01 Â· Contexto General</span>
+          <a id="arch-ext" href="../02_ARQUITECTURA/diagramas/01_contexto_general.html" target="_blank">Abrir en pestaÃ±a nueva â†—</a>
+        </div>
+        <iframe id="arch-frame" src="../02_ARQUITECTURA/diagramas/01_contexto_general.html" title="Visor de Arquitectura"></iframe>
+      </div>
+    </section>
+
+    <!-- FLUJOS -->
+    <section id="flujos" class="section">
+      <div class="page-header">
+        <h2>Diagramas de Flujos, Secuencias y Estados</h2>
+        <p>Workflow operativo, flujo de informaciÃ³n, secuencias OCC / QR y ciclos de vida.</p>
+      </div>
+
+      <div class="diagram-toolbar" id="flow-toolbar">
+        <button class="diag-chip active" data-src="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html">06 Â· Flujo Operativo Taller</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/07_flujo_informacion.html">07 Â· Flujo de InformaciÃ³n</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/08_secuencia_transicion_occ.html">08 Â· Secuencia OCC</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/09_secuencia_qr_publico.html">09 Â· Secuencia QR PÃºblico</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/10a_estados_taller_fase1.html">10a Â· Estados Taller (01â†’04)</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/10b_estados_taller_fase2.html">10b Â· Estados Taller (04â†’07)</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/11_estados_logistica_repuestos.html">11 Â· LogÃ­stica Repuestos</button>
+      </div>
+
+      <div class="viewer-shell">
+        <div class="viewer-bar">
+          <span id="flow-title">06 Â· Flujo Operativo Taller</span>
+          <a id="flow-ext" href="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html" target="_blank">Abrir en pestaÃ±a nueva â†—</a>
+        </div>
+        <iframe id="flow-frame" src="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html" title="Visor de Flujos"></iframe>
+      </div>
+    </section>
+
+    <!-- DOCUMENTACIÃ“N TÃ‰CNICA -->
+    <section id="tecnica" class="section">
+      <div class="page-header">
+        <h2>DocumentaciÃ³n TÃ©cnica (22 Secciones)</h2>
+        <p>SÃ­ntesis estructural del documento completo disponible en <code>04_DOCUMENTACION_TECNICA/documentacion_tecnica.md</code>.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>01â€“04 Â· Fundamentos y Seguridad</h3>
+          <ul>
+            <li>Principios: Server-First, Desacoplamiento, OCC, Trazabilidad</li>
+            <li>Stack: Next.js 16, React, SWR, Tailwind, Supabase, Resend, Zod</li>
+            <li>Edge Proxy (<code>proxy.ts</code>): exenciones pÃºblicas y 401 JSON</li>
+            <li>Server-First Auth con <code>getUser()</code> y 6 roles RBAC</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>05â€“08 Â· LÃ³gica de Dominio y APIs</h3>
+          <ul>
+            <li>Workflow de Taller de 7 estados canÃ³nicos</li>
+            <li>OCC: <code>expected_status_id</code> y resoluciÃ³n de colisiones 409</li>
+            <li>LogÃ­stica paralela: <code>SIN_REPUESTOS</code> â†” <code>PARCIAL</code> â†” <code>COMPLETO</code></li>
+            <li>APIs: Equipment, Parts, Public, Stats &amp; Predictivo, Users &amp; Auth</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>09â€“14 Â· Datos, MensajerÃ­a y UI</h3>
+          <ul>
+            <li>PostgreSQL + RLS endurecido (Mig. 023 y 025) + triggers inmutables</li>
+            <li>Hilos RFC 2822 por <code>batch_id</code> con tolerancia a fallos</li>
+            <li>QR PÃºblico en <code>/doc/[serial]</code> y <code>/doc/fr/[fr]</code></li>
+            <li>Cyber Glassmorphism (<code>#050811</code>, <code>#0E1424</code> sÃ³lido en dropdowns)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>15â€“22 Â· Predictivo, DNA y Brechas</h3>
+          <ul>
+            <li>Motor predictivo: percentiles p20/p80, dÃ­as hÃ¡biles, NLP de retrasos</li>
+            <li>Expediente DNA histÃ³rico por <code>serial_number</code></li>
+            <li>Prioridades VIP (0â€“3 estrellas, Mig. 011)</li>
+            <li>SecciÃ³n 19 documenta explÃ­citamente vacÃ­os y contradicciones</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Documento Completo</h3>
+        <p>Accede a las 22 secciones detalladas con tablas de endpoints, esquemas, reglas de negocio y glosario completo.</p>
+        <a class="doc-link" href="../04_DOCUMENTACION_TECNICA/documentacion_tecnica.md" target="_blank">Abrir documentacion_tecnica.md â†—</a>
+      </div>
+    </section>
+
+    <!-- PRESENTACIÃ“N COMERCIAL -->
+    <section id="comercial" class="section">
+      <div class="page-header">
+        <h2>DocumentaciÃ³n Comercial y de Negocio</h2>
+        <p>Enfoque claro y sin jerga tÃ©cnica para direcciÃ³n y operaciÃ³n, disponible en <code>05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md</code>.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Propuesta de Valor</h3>
+          <p>Control integral de mÃ¡quinas de soldar desde recepciÃ³n hasta entrega, eliminando puntos ciegos entre taller, almacÃ©n y cliente final.</p>
+        </div>
+        <div class="card">
+          <h3>Diferenciadores Operativos</h3>
+          <ul>
+            <li>Tablero en tiempo real sin recargas manuales</li>
+            <li>Taller y almacÃ©n trabajan en paralelo sin bloqueos</li>
+            <li>Consulta mÃ³vil pÃºblica con cÃ³digo QR</li>
+            <li>Historial clÃ­nico acumulado (Expediente DNA)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Transparencia Comercial</h3>
+          <p>No se inventan cifras de ROI, costos ni SLAs que no estÃ©n respaldados en el vault; las Ã¡reas pendientes quedan explÃ­citamente declaradas.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Documento Completo</h3>
+        <a class="doc-link" href="../05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md" target="_blank">Abrir presentacion_comercial.md â†—</a>
+      </div>
+    </section>
+
+    <!-- GLOSARIO -->
+    <section id="glosario" class="section">
+      <div class="page-header">
+        <h2>Glosario TÃ©cnico y Operativo</h2>
+        <p>TÃ©rminos clave del dominio SYNAPSE v2.6.1.</p>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead><tr><th>TÃ©rmino</th><th>DefiniciÃ³n</th></tr></thead>
+          <tbody>
+            <tr><td><code>OCC</code></td><td>Optimistic Concurrency Control â€” validaciÃ³n vÃ­a <code>expected_status_id</code> que devuelve 409 ante colisiones</td></tr>
+            <tr><td><code>ODP</code></td><td>Orden de DiagnÃ³stico y Presupuesto â€” informe preliminar PDF generado tras diagnÃ³stico</td></tr>
+            <tr><td><code>VRD</code></td><td>VerificaciÃ³n, RevisiÃ³n y DevoluciÃ³n â€” certificado/informe tÃ©cnico final de cierre</td></tr>
+            <tr><td><code>FR</code></td><td>Folio de RecepciÃ³n â€” cÃ³digo correlativo de ingreso del equipo</td></tr>
+            <tr><td><code>DNA</code></td><td>Expediente histÃ³rico acumulado de una mÃ¡quina fÃ­sica por su nÃºmero de serie</td></tr>
+            <tr><td><code>batch_id</code></td><td>UUID que agrupa mÃºltiples equipos ingresados juntos bajo un Ãºnico hilo de correo</td></tr>
+            <tr><td><code>parts_status</code></td><td>Estado logÃ­stico desacoplado: <code>SIN_REPUESTOS</code>, <code>PARCIAL</code>, <code>COMPLETO</code></td></tr>
+            <tr><td><code>TOCTOU</code></td><td>Time Of Check to Time Of Use â€” condiciÃ³n de carrera mitigada por OCC</td></tr>
+            <tr><td><code>RLS</code></td><td>Row Level Security â€” polÃ­ticas de aislamiento de filas por rol en PostgreSQL/Supabase</td></tr>
+            <tr><td><code>RFC 2822</code></td><td>EstÃ¡ndar de cabeceras de correo (<code>In-Reply-To</code>, <code>References</code>) para hilos continuos</td></tr>
+            <tr><td><code>Service Role</code></td><td>Llave administrativa de Supabase restringida en <code>/api/public/*</code> a lecturas <code>.select()</code></td></tr>
+            <tr><td><code>Cyber Glassmorphism</code></td><td>Sistema visual oscuro con transparencias calibradas y dropdowns sÃ³lidos <code>#0E1424</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REFERENCIAS -->
+    <section id="referencias" class="section">
+      <div class="page-header">
+        <h2>Referencias del Vault y Trazabilidad</h2>
+        <p>Todas las afirmaciones derivan de los 39 archivos en <code>vault_context/</code> sin alterar originales.</p>
+      </div>
+
+      <div class="card">
+        <h3>CategorÃ­as Fuente</h3>
+        <table>
+          <thead><tr><th>Carpeta del Vault</th><th>Archivos</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td><code>00_Index/</code></td><td><code>MOC.md</code></td><td><span class="pill ok">1 con contenido</span></td></tr>
+            <tr><td><code>Arquitectura/</code></td><td>Arquitectura, OCC, Cyber Glassmorphism, Edge Proxy, Hilos RFC 2822, Server-First Auth</td><td><span class="pill ok">6 con contenido</span></td></tr>
+            <tr><td><code>Dominio/</code></td><td>Reglas de Negocio, Expediente DNA, LogÃ­stica, Public QR, Workflow de Taller</td><td><span class="pill ok">5 con contenido</span></td></tr>
+            <tr><td><code>API/</code></td><td>Equipment, Parts &amp; Logistics, Public, Stats &amp; Predictivo, Users &amp; Auth, Workflow</td><td><span class="pill ok">6 con contenido</span></td></tr>
+            <tr><td><code>Database/</code></td><td>Base de Datos, equipment_records, Migraciones, non_business_days, parts_deliveries, status_history, user_profiles, workflow_states, workflow_transitions</td><td><span class="pill ok">9 con contenido</span></td></tr>
+            <tr><td><code>Componentes/</code></td><td>Admin Managers, AuditoriaModelos, EquipmentDetail, Modales, PizarraBoard, PizarraCard</td><td><span class="pill ok">6 con contenido</span></td></tr>
+            <tr><td><code>Infraestructura/</code></td><td>Hooks Reactivos, Mailer Service, Supabase Clients</td><td><span class="pill ok">3 con contenido</span></td></tr>
+            <tr><td>RaÃ­z y <code>app/</code></td><td><code>Capa de API (Endpoints).md</code>, <code>qrcode.react.md</code>, <code>app/(dashboard)/equipos.md</code></td><td><span class="pill warn">3 vacÃ­os (0 bytes)</span></td></tr>
+          </tbody>
+        </table>
+        <a class="doc-link" href="../08_REFERENCIAS/referencias.md" target="_blank">Ver catÃ¡logo completo en referencias.md â†—</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // NavegaciÃ³n principal
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.section);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // Visor de diagramas
+    function bindToolbar(toolbarId, frameId, titleId, extId) {
+      const toolbar = document.getElementById(toolbarId);
+      const frame = document.getElementById(frameId);
+      const title = document.getElementById(titleId);
+      const ext = document.getElementById(extId);
+      if (!toolbar || !frame) return;
+
+      toolbar.querySelectorAll('.diag-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          toolbar.querySelectorAll('.diag-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          const src = chip.dataset.src;
+          frame.src = src;
+          title.textContent = chip.textContent;
+          ext.href = src;
+        });
+      });
+    }
+
+    bindToolbar('arch-toolbar', 'arch-frame', 'arch-title', 'arch-ext');
+    bindToolbar('flow-toolbar', 'flow-frame', 'flow-title', 'flow-ext');
+
+    // â”€â”€â”€ GRAFO OBSIDIAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    (function () {
+      /* ---- DATA ---- */
+      const CAT_COLOR = { flujo: '#00D2FF', modulo: '#6366F1', vault: '#10B981', arq: '#F59E0B', db: '#F43F5E' };
+      const CAT_LABEL = { flujo: 'Flujo', modulo: 'MÃ³dulo', vault: 'Vault', arq: 'Arquitectura', db: 'Base de Datos' };
+      const CAT_R    = { flujo: 22, modulo: 18, vault: 16, arq: 20, db: 16 };
+
+      const NODES = [
+        // Flujos
+        { id: 'flujo-recepcion',    cat: 'flujo',  label: 'Flujo RecepciÃ³n',        desc: 'Ingreso individual/lote, rectificaciÃ³n inicial, quote_status paralelo y entrega final. Rol recepcion.' },
+        { id: 'workflow-taller',    cat: 'flujo',  label: 'Workflow Taller',         desc: 'Cadena canÃ³nica de 7 estados: diagnÃ³stico â†’ aprobado â†’ mantenimiento â†’ culminado â†’ entregado.' },
+        { id: 'logistica-repuestos',cat: 'flujo',  label: 'LogÃ­stica Repuestos',     desc: 'parts_status paralelo (Mig. 019): PENDIENTE, SOLICITADO, EN_TRANSITO, RECIBIDO.' },
+        { id: 'qr-publico',         cat: 'flujo',  label: 'Flujo QR PÃºblico',        desc: 'Acceso pÃºblico vÃ­a /api/public/[fr_number] con createAdminClient() de solo lectura.' },
+        { id: 'occ-concurrencia',   cat: 'flujo',  label: 'OCC Concurrencia',        desc: 'UPDATE condicional con expected_status_id â†’ HTTP 409 Conflict si estado difiere.' },
+        { id: 'hilo-correo',        cat: 'flujo',  label: 'Hilo Correo RFC 2822',    desc: 'Resend API: hilos continuos por batch_id. Sin rollback de BD si Resend falla.' },
+        // MÃ³dulos
+        { id: 'mod-equipos',        cat: 'modulo', label: 'MÃ³dulo Equipos',          desc: 'app/(dashboard)/equipos/ â€” vista de expediente individual con EquipmentDetail.tsx.' },
+        { id: 'mod-pizarra',        cat: 'modulo', label: 'MÃ³dulo Pizarra',          desc: 'app/(dashboard)/dashboard/ â€” board kanban PizarraBoard + PizarraCard, Realtime WebSockets.' },
+        { id: 'mod-taller',         cat: 'modulo', label: 'MÃ³dulo Taller',           desc: 'app/(dashboard)/taller/ â€” filtra equipos en dos columnas (diagnÃ³stico | aprobado/mantenimiento).' },
+        { id: 'mod-dashboard',      cat: 'modulo', label: 'Dashboard Principal',     desc: 'RaÃ­z del Ã¡rea autenticada. Layout server-first con getUser() en app/(dashboard)/layout.tsx.' },
+        { id: 'mod-dna',            cat: 'modulo', label: 'MÃ³dulo DNA / Historial',  desc: 'app/(dashboard)/historial/ â€” Expediente DNA con historial completo de estados.' },
+        { id: 'mod-estadisticas',   cat: 'modulo', label: 'MÃ³dulo EstadÃ­sticas',     desc: 'app/(dashboard)/estadisticas/ â€” mÃ©tricas y grÃ¡ficos de gestiÃ³n de servicio.' },
+        { id: 'mod-auditoria',      cat: 'modulo', label: 'MÃ³dulo AuditorÃ­a',        desc: 'app/(dashboard)/auditoria-modelos/ â€” auditorÃ­a de modelos y trazabilidad.' },
+        { id: 'mod-admin',          cat: 'modulo', label: 'Admin Panel',             desc: 'app/(dashboard)/admin/ â€” gestiÃ³n de usuarios, catÃ¡logos y configuraciÃ³n.' },
+        { id: 'mod-buscar',         cat: 'modulo', label: 'MÃ³dulo BÃºsqueda',         desc: 'app/(dashboard)/buscar/ â€” bÃºsqueda global por fr_number, serial_number, cliente.' },
+        { id: 'api-equipment',      cat: 'modulo', label: 'API Equipment',           desc: '/api/equipment â€” CRUD completo, importaciÃ³n xlsx, exportaciÃ³n CSV, update-quote-status.' },
+        { id: 'api-stats',          cat: 'modulo', label: 'API Stats',               desc: '/api/stats â€” mÃ©tricas agregadas de servicios y tiempos de atenciÃ³n.' },
+        { id: 'api-users',          cat: 'modulo', label: 'API Users',               desc: '/api/users â€” gestiÃ³n de usuarios autenticados (superadmin/admin).' },
+        { id: 'api-workflow',       cat: 'modulo', label: 'API Workflow',            desc: '/api/workflow â€” transiciones de estado con OCC y validaciÃ³n de roles.' },
+        { id: 'api-public',         cat: 'modulo', label: 'API Public',              desc: '/api/public/[fr_number] â€” lectura pÃºblica de expediente vÃ­a QR, sin auth.' },
+        // Vault
+        { id: 'vault-arquitectura', cat: 'vault',  label: 'Vault: Arquitectura',    desc: '6 archivos: Arquitectura General, OCC, Cyber Glassmorphism, Edge Proxy, Hilos RFC 2822, Server-First Auth.' },
+        { id: 'vault-dominio',      cat: 'vault',  label: 'Vault: Dominio',         desc: '5 archivos: Reglas de Negocio, Expediente DNA, LogÃ­stica, Public QR, Workflow de Taller.' },
+        { id: 'vault-api',          cat: 'vault',  label: 'Vault: API',             desc: '6 archivos: Equipment, Parts & Logistics, Public, Stats & Predictivo, Users & Auth, Workflow.' },
+        { id: 'vault-componentes',  cat: 'vault',  label: 'Vault: Componentes',     desc: '6 archivos: Admin Managers, AuditoriaModelos, EquipmentDetail, Modales, PizarraBoard, PizarraCard.' },
+        { id: 'vault-database',     cat: 'vault',  label: 'Vault: Database',        desc: '9 archivos: tablas principales, migraciones, non_business_days, workflow_states, workflow_transitions.' },
+        { id: 'vault-infra',        cat: 'vault',  label: 'Vault: Infraestructura', desc: '3 archivos: Hooks Reactivos, Mailer Service, Supabase Clients.' },
+        // Arquitectura
+        { id: 'edge-proxy',         cat: 'arq',    label: 'Edge Proxy',             desc: 'proxy.ts (middleware): 401 JSON en /api/* sin sesiÃ³n; restringe /admin/* a superadmin/admin.' },
+        { id: 'server-auth',        cat: 'arq',    label: 'Server-First Auth',      desc: 'getUser() en app/(dashboard)/layout.tsx â€” no getSession() en cliente. SSR seguro.' },
+        { id: 'supabase',           cat: 'arq',    label: 'Supabase',               desc: 'PostgreSQL + RLS + Realtime WebSockets. createServerClient() / createAdminClient().' },
+        { id: 'resend-mailer',      cat: 'arq',    label: 'Resend Mailer',          desc: 'lib/mailer.ts â€” Resend API. Hilos RFC 2822 sin rollback si falla el envÃ­o.' },
+        { id: 'workflow-engine',    cat: 'arq',    label: 'Workflow Engine',        desc: 'lib/workflow.ts â€” mÃ¡quina de estados con transiciones y validaciÃ³n de roles.' },
+        { id: 'cyber-glassmorphism',cat: 'arq',    label: 'Cyber Glassmorphism',    desc: 'Sistema visual: bg #050811, transparencias calibradas, dropdowns sÃ³lidos #0E1424, accent cyan.' },
+        // Base de Datos
+        { id: 'tbl-equipment-records',  cat: 'db', label: 'equipment_records',      desc: 'Tabla principal: fr_number, serial_number, current_status_id, parts_status, quote_status, OCC.' },
+        { id: 'tbl-workflow-states',    cat: 'db', label: 'workflow_states',         desc: '9 estados en seed (006), cadena canÃ³nica de 7. Incluye legacy y Control de Calidad.' },
+        { id: 'tbl-status-history',     cat: 'db', label: 'status_history',          desc: 'Historial inmutable de transiciones de estado por equipo. Base del Expediente DNA.' },
+        { id: 'tbl-parts-deliveries',   cat: 'db', label: 'parts_deliveries',        desc: 'Entregas de repuestos por equipo. Ligada a parts_status paralelo (Mig. 019).' },
+        { id: 'tbl-user-profiles',      cat: 'db', label: 'user_profiles',           desc: 'Perfil de usuario con rol: superadmin, admin, operaciones, recepcion, almacen, visualizador.' },
+        { id: 'mig-027',                cat: 'db', label: 'Mig. 027: quote_status',  desc: '027_quote_status_parallel.sql â€” columna quote_status: PENDIENTE, EN_COTIZACION, COTIZACION_LISTA.' },
+        { id: 'mig-026',                cat: 'db', label: 'Mig. 026: Ãndices',       desc: '026_performance_indexes.sql â€” 4 Ã­ndices: fr_number, serial_number, status+date_in, OCC.' },
+      ];
+
+      const EDGES_RAW = [
+        ['flujo-recepcion','mod-equipos'],['flujo-recepcion','api-equipment'],['flujo-recepcion','tbl-equipment-records'],
+        ['flujo-recepcion','workflow-taller'],['flujo-recepcion','mig-027'],['flujo-recepcion','resend-mailer'],
+        ['workflow-taller','workflow-engine'],['workflow-taller','tbl-workflow-states'],['workflow-taller','occ-concurrencia'],
+        ['workflow-taller','hilo-correo'],['workflow-taller','tbl-status-history'],
+        ['logistica-repuestos','tbl-equipment-records'],['logistica-repuestos','tbl-parts-deliveries'],['logistica-repuestos','mod-pizarra'],
+        ['qr-publico','api-public'],['qr-publico','tbl-equipment-records'],
+        ['occ-concurrencia','tbl-equipment-records'],['occ-concurrencia','api-workflow'],
+        ['hilo-correo','resend-mailer'],
+        ['edge-proxy','server-auth'],['edge-proxy','api-public'],['edge-proxy','vault-arquitectura'],
+        ['supabase','tbl-equipment-records'],['supabase','tbl-status-history'],['supabase','tbl-workflow-states'],
+        ['supabase','server-auth'],['supabase','mod-pizarra'],
+        ['resend-mailer','flujo-recepcion'],
+        ['api-equipment','tbl-equipment-records'],['api-equipment','workflow-engine'],['api-equipment','resend-mailer'],
+        ['api-workflow','workflow-engine'],['api-workflow','tbl-workflow-states'],['api-workflow','tbl-status-history'],
+        ['api-stats','tbl-equipment-records'],['api-stats','tbl-status-history'],
+        ['api-users','tbl-user-profiles'],
+        ['mod-pizarra','api-equipment'],['mod-pizarra','supabase'],['mod-pizarra','workflow-taller'],
+        ['mod-equipos','api-equipment'],['mod-equipos','tbl-equipment-records'],
+        ['mod-taller','api-equipment'],['mod-taller','tbl-workflow-states'],
+        ['mod-dna','tbl-status-history'],['mod-dna','tbl-equipment-records'],
+        ['mod-estadisticas','api-stats'],
+        ['mod-admin','api-users'],['mod-admin','tbl-user-profiles'],
+        ['mod-buscar','api-equipment'],
+        ['vault-dominio','workflow-taller'],['vault-dominio','logistica-repuestos'],['vault-dominio','flujo-recepcion'],
+        ['vault-database','tbl-equipment-records'],['vault-database','tbl-status-history'],['vault-database','tbl-workflow-states'],
+        ['vault-arquitectura','edge-proxy'],['vault-arquitectura','server-auth'],['vault-arquitectura','cyber-glassmorphism'],
+        ['vault-api','api-equipment'],['vault-api','api-workflow'],['vault-api','api-public'],
+        ['vault-componentes','mod-pizarra'],['vault-componentes','mod-equipos'],
+        ['vault-infra','supabase'],['vault-infra','resend-mailer'],
+        ['cyber-glassmorphism','mod-pizarra'],['cyber-glassmorphism','mod-equipos'],['cyber-glassmorphism','mod-dashboard'],
+        ['mig-027','tbl-equipment-records'],['mig-026','tbl-equipment-records'],
+        ['tbl-user-profiles','server-auth'],
+        ['workflow-engine','tbl-workflow-states'],['workflow-engine','tbl-status-history'],
+      ];
+
+      /* ---- STATE ---- */
+      const nodeMap = {};
+      NODES.forEach(n => { nodeMap[n.id] = n; });
+
+      const adjacency = {};
+      NODES.forEach(n => { adjacency[n.id] = []; });
+      EDGES_RAW.forEach(([a, b]) => {
+        if (nodeMap[a] && nodeMap[b]) {
+          adjacency[a].push(b);
+          adjacency[b].push(a);
+        }
+      });
+
+      let zoom = 1, panX = 0, panY = 0;
+      let selectedId = null;
+      let hoveredId  = null;
+      let activeFilter = 'all';
+      let searchTerm = '';
+
+      /* ---- CANVAS SETUP ---- */
+      const canvas  = document.getElementById('obsidian-graph');
+      const tooltip = document.getElementById('graph-tooltip');
+      const inspector = document.getElementById('graph-inspector');
+
+      function resizeCanvas() {
+        const wrap = canvas.parentElement;
+        canvas.width  = wrap.clientWidth;
+        canvas.height = wrap.clientHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', () => { resizeCanvas(); simulateLayout(); draw(); });
+
+      /* ---- PHYSICS SIMULATION ---- */
+      function visibleNodes() {
+        return NODES.filter(n => {
+          const catOk = activeFilter === 'all' || n.cat === activeFilter;
+          const srchOk = searchTerm === '' || n.label.toLowerCase().includes(searchTerm) || n.id.includes(searchTerm);
+          return catOk && srchOk;
+        });
+      }
+
+      function simulateLayout() {
+        const vn = visibleNodes();
+        const ids = new Set(vn.map(n => n.id));
+        const W = canvas.width, H = canvas.height;
+
+        // init positions if not set, or reset hidden nodes
+        NODES.forEach(n => {
+          if (!n.x || !ids.has(n.id)) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.min(W, H) * 0.3 * Math.random();
+            n.x = W / 2 + Math.cos(angle) * radius;
+            n.y = H / 2 + Math.sin(angle) * radius;
+            n.vx = 0; n.vy = 0;
+          }
+        });
+
+        const K   = 90;    // spring rest length
+        const REP = 4000;  // repulsion strength
+        const DAMP = 0.82;
+        const ITERS = 300;
+
+        for (let iter = 0; iter < ITERS; iter++) {
+          // Reset forces
+          vn.forEach(n => { n.fx = 0; n.fy = 0; });
+
+          // Repulsion between all visible pairs
+          for (let i = 0; i < vn.length; i++) {
+            for (let j = i + 1; j < vn.length; j++) {
+              const a = vn[i], b = vn[j];
+              let dx = b.x - a.x, dy = b.y - a.y;
+              const dist = Math.max(Math.sqrt(dx*dx + dy*dy), 1);
+              const force = REP / (dist * dist);
+              const nx = dx / dist, ny = dy / dist;
+              a.fx -= force * nx; a.fy -= force * ny;
+              b.fx += force * nx; b.fy += force * ny;
+            }
+          }
+
+          // Spring attraction along edges
+          EDGES_RAW.forEach(([aid, bid]) => {
+            if (!ids.has(aid) || !ids.has(bid)) return;
+            const a = nodeMap[aid], b = nodeMap[bid];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.max(Math.sqrt(dx*dx + dy*dy), 1);
+            const force = (dist - K) * 0.04;
+            const nx = dx / dist, ny = dy / dist;
+            a.fx += force * nx; a.fy += force * ny;
+            b.fx -= force * nx; b.fy -= force * ny;
+          });
+
+          // Center gravity
+          vn.forEach(n => {
+            n.fx += (W / 2 - n.x) * 0.004;
+            n.fy += (H / 2 - n.y) * 0.004;
+          });
+
+          // Integrate
+          vn.forEach(n => {
+            n.vx = (n.vx + n.fx) * DAMP;
+            n.vy = (n.vy + n.fy) * DAMP;
+            n.x += n.vx;
+            n.y += n.vy;
+            n.x = Math.max(30, Math.min(W - 30, n.x));
+            n.y = Math.max(30, Math.min(H - 30, n.y));
+          });
+        }
+      }
+
+      /* ---- DRAW ---- */
+      function draw() {
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.translate(panX, panY);
+        ctx.scale(zoom, zoom);
+
+        const vn   = visibleNodes();
+        const ids  = new Set(vn.map(n => n.id));
+        const selNeighbors = selectedId ? new Set(adjacency[selectedId] || []) : null;
+
+        // Draw edges
+        EDGES_RAW.forEach(([aid, bid]) => {
+          if (!ids.has(aid) || !ids.has(bid)) return;
+          const a = nodeMap[aid], b = nodeMap[bid];
+          const isActive = selectedId && (aid === selectedId || bid === selectedId);
+          const isInactive = selectedId && !isActive;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          if (isInactive) {
+            ctx.strokeStyle = 'rgba(148,163,184,0.06)';
+            ctx.lineWidth = 0.5;
+          } else if (isActive) {
+            const col = CAT_COLOR[nodeMap[aid].cat];
+            ctx.strokeStyle = col + 'AA';
+            ctx.lineWidth = 1.5;
+          } else {
+            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+            ctx.lineWidth = 0.8;
+          }
+          ctx.stroke();
+        });
+
+        // Draw nodes
+        vn.forEach(n => {
+          const r = CAT_R[n.cat] || 16;
+          const col = CAT_COLOR[n.cat];
+          const isSelected = n.id === selectedId;
+          const isNeighbor = selNeighbors && selNeighbors.has(n.id);
+          const isHovered  = n.id === hoveredId;
+          const dimmed     = selectedId && !isSelected && !isNeighbor;
+
+          // Glow
+          if (isSelected || isHovered) {
+            const grad = ctx.createRadialGradient(n.x, n.y, r * 0.5, n.x, n.y, r * 2.5);
+            grad.addColorStop(0, col + '55');
+            grad.addColorStop(1, col + '00');
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, r * 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+
+          // Circle
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = dimmed ? 'rgba(14,20,36,0.5)' : (col + (isSelected ? 'FF' : 'CC'));
+          ctx.fill();
+          ctx.strokeStyle = isSelected ? '#fff' : (dimmed ? 'rgba(56,189,248,0.1)' : col);
+          ctx.lineWidth   = isSelected ? 2.5 : (isHovered ? 1.8 : 1);
+          ctx.stroke();
+
+          // Label
+          if (!dimmed || isHovered) {
+            ctx.fillStyle   = dimmed ? 'rgba(148,163,184,0.3)' : '#E2E8F0';
+            ctx.font        = `${isSelected ? 600 : 400} ${zoom > 0.8 ? 11 : 9}px -apple-system,sans-serif`;
+            ctx.textAlign   = 'center';
+            ctx.textBaseline= 'top';
+            const shortLabel = n.label.length > 18 ? n.label.substring(0, 16) + 'â€¦' : n.label;
+            ctx.fillText(shortLabel, n.x, n.y + r + 4);
+          }
+        });
+
+        ctx.restore();
+      }
+
+      /* ---- HIT TEST ---- */
+      function hitNode(ex, ey) {
+        const wx = (ex - panX) / zoom, wy = (ey - panY) / zoom;
+        const vn = visibleNodes();
+        for (let i = vn.length - 1; i >= 0; i--) {
+          const n = vn[i];
+          const r = CAT_R[n.cat] || 16;
+          const dx = wx - n.x, dy = wy - n.y;
+          if (dx*dx + dy*dy <= r*r) return n;
+        }
+        return null;
+      }
+
+      /* ---- INSPECTOR ---- */
+      function showInspector(n) {
+        const neighbors = (adjacency[n.id] || [])
+          .filter(nid => visibleNodes().some(v => v.id === nid))
+          .map(nid => nodeMap[nid]);
+        const col = CAT_COLOR[n.cat];
+        inspector.innerHTML = `
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;color:#fff">${n.label}</h3>
+          <small style="color:${col};font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em">${CAT_LABEL[n.cat]}</small>
+          <p style="font-size:12px;color:var(--text-muted);margin:10px 0 12px">${n.desc}</p>
+          <div>
+            <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Conexiones (${neighbors.length}):</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${neighbors.map(nb => `
+                <button onclick="window.__graphSelectNode('${nb.id}')"
+                  style="background:${CAT_COLOR[nb.cat]}22;border:1px solid ${CAT_COLOR[nb.cat]}55;
+                         color:${CAT_COLOR[nb.cat]};border-radius:6px;padding:3px 8px;font-size:11px;
+                         cursor:pointer;font-family:inherit">
+                  ${nb.label}
+                </button>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      window.__graphSelectNode = function(id) {
+        const n = nodeMap[id];
+        if (!n) return;
+        // Check if visible
+        const vn = visibleNodes();
+        if (!vn.some(v => v.id === id)) return;
+        selectedId = id;
+        showInspector(n);
+        draw();
+      };
+
+      /* ---- TOOLTIP ---- */
+      function showTooltip(n, cx, cy) {
+        tooltip.innerHTML = `<strong>${n.label}</strong><br><span style="color:${CAT_COLOR[n.cat]};font-size:11px">${CAT_LABEL[n.cat]}</span>`;
+        tooltip.style.opacity = '1';
+        tooltip.style.left = (cx + 14) + 'px';
+        tooltip.style.top  = (cy - 10) + 'px';
+      }
+      function hideTooltip() {
+        tooltip.style.opacity = '0';
+      }
+
+      /* ---- MOUSE EVENTS ---- */
+      let dragging = false, dragStartX, dragStartY, dragStartPanX, dragStartPanY;
+
+      canvas.addEventListener('mousedown', e => {
+        const hit = hitNode(e.offsetX, e.offsetY);
+        if (hit) {
+          selectedId = hit.id;
+          showInspector(hit);
+          draw();
+        } else {
+          dragging = true;
+          dragStartX = e.offsetX; dragStartY = e.offsetY;
+          dragStartPanX = panX; dragStartPanY = panY;
+        }
+      });
+
+      canvas.addEventListener('mousemove', e => {
+        if (dragging) {
+          panX = dragStartPanX + (e.offsetX - dragStartX);
+          panY = dragStartPanY + (e.offsetY - dragStartY);
+          draw();
+          return;
+        }
+        const hit = hitNode(e.offsetX, e.offsetY);
+        if (hit) {
+          canvas.style.cursor = 'pointer';
+          hoveredId = hit.id;
+          showTooltip(hit, e.offsetX, e.offsetY);
+        } else {
+          canvas.style.cursor = 'grab';
+          hoveredId = null;
+          hideTooltip();
+        }
+        draw();
+      });
+
+      canvas.addEventListener('mouseup', () => { dragging = false; canvas.style.cursor = 'grab'; });
+      canvas.addEventListener('mouseleave', () => { dragging = false; hoveredId = null; hideTooltip(); draw(); });
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.12 : 0.12;
+        const newZoom = Math.min(3.0, Math.max(0.3, zoom + delta));
+        // Zoom toward cursor
+        const mx = e.offsetX, my = e.offsetY;
+        panX = mx - (mx - panX) * (newZoom / zoom);
+        panY = my - (my - panY) * (newZoom / zoom);
+        zoom = newZoom;
+        draw();
+      }, { passive: false });
+
+      /* ---- CONTROLS ---- */
+      document.getElementById('graph-zoom-in').addEventListener('click', () => {
+        zoom = Math.min(3.0, zoom + 0.2); draw();
+      });
+      document.getElementById('graph-zoom-out').addEventListener('click', () => {
+        zoom = Math.max(0.3, zoom - 0.2); draw();
+      });
+      document.getElementById('graph-reset').addEventListener('click', () => {
+        zoom = 1; panX = 0; panY = 0; selectedId = null;
+        inspector.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Haz clic en un nodo para ver sus detalles y conexiones.</p>';
+        draw();
+      });
+
+      /* ---- SEARCH ---- */
+      document.getElementById('graph-search').addEventListener('input', e => {
+        searchTerm = e.target.value.trim().toLowerCase();
+        simulateLayout();
+        draw();
+      });
+
+      /* ---- FILTER BUTTONS ---- */
+      document.querySelectorAll('.graph-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.graph-filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.cat;
+          selectedId = null;
+          inspector.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Haz clic en un nodo para ver sus detalles y conexiones.</p>';
+          simulateLayout();
+          draw();
+        });
+      });
+
+      /* ---- ACTIVATE when section shown ---- */
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.section === 'grafo') {
+            setTimeout(() => { resizeCanvas(); simulateLayout(); draw(); }, 60);
+          }
+        });
+      });
+
+      /* ---- INIT ---- */
+      simulateLayout();
+      draw();
+    })();
+    // â”€â”€â”€ FIN GRAFO OBSIDIAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  </script>
+</body>
+</html>

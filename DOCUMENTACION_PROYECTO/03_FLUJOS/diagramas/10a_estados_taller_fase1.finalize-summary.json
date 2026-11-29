@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\lifecycle-10a-taller-split\\candidate.json",
+    "sha256": "a1bcb017784b940d6ff8eba9e4ffbca50cd68e4318dfb241fa9b45a3ba9fa954",
+    "bytes": 1648
+  },
+  "artifact": {
+    "path": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\10a_estados_taller_fase1.html",
+    "sha256": "bb58a3ab2ebb58c67b9a8bfe3c7d392e5b566a15818192f8a0c029ffbf146ac8",
+    "bytes": 930833
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\10a_estados_taller_fase1.finalize.json",
+    "summaryReceipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\10a_estados_taller_fase1.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\10a_estados_taller_fase1.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-29T05:04:02.782Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5377,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

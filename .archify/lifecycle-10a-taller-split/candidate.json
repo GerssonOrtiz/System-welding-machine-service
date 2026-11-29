@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "10a. Estados del Taller — Recepción a Aprobación (SYNAPSE v2.6.1)",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/10a_estados_taller_fase1.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": ["espera", "diag", "pendiente", "aprobado"],
+  "states": [
+    { "id": "espera", "type": "start", "label": "En espera", "sublabel": "Recepción", "step": "01" },
+    { "id": "diag", "type": "active", "label": "Diagnóstico", "sublabel": "Operaciones", "step": "02" },
+    { "id": "pendiente", "type": "waiting", "label": "Por aprobar", "sublabel": "PDF ODP", "step": "03" },
+    { "id": "aprobado", "type": "decision", "label": "Aprobado", "sublabel": "→ Fase 2", "step": "04" }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "espera", "to": "diag", "label": "→" },
+    { "id": "t2", "from": "diag", "to": "pendiente", "label": "ODP" },
+    { "id": "t3", "from": "pendiente", "to": "aprobado", "label": "ok", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reglas Fase 1 (01→04)",
+      "items": [
+        "OCC valida expected_status_id en cada transición",
+        "Roles: recepcion inicia, operaciones diagnostica",
+        "PDF ODP generado automáticamente al pasar a estado 03",
+        "Superadmin puede usar force-status (is_override = true)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Workflow de Taller.md, workflow_states.md",
+        "workflow_transitions.md, Historial de Migraciones.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9425d028-6418-4d41-b50f-63331dcd22b8",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\dataflow-07-informacion-20261128-230600\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\07_flujo_informacion.html",
+  "specification": {
+    "sha256": "24240fce7db9865a36a5fc4b6cfbac3acec5719a734fa4b9db3996beeb6fd180",
+    "bytes": 3208
+  },
+  "artifact": {
+    "sha256": "cac9a42ff7a3979284b20e5ccaf6a96bf03c0600055aef5f267378f247429d69",
+    "bytes": 942427
+  }
+}

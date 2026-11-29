@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "df0615e8-6974-404c-99e4-7d8a91c43522",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\architecture-mapa-dependencias-20261128-225800\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\mapa_dependencias.html",
+  "specification": {
+    "sha256": "59fbe9e5dad0bd22152c4dcdf24e333e1dfb56d2e83df6965ea7e8c28dfb3730",
+    "bytes": 3535
+  },
+  "artifact": {
+    "sha256": "849e49647ef7aa79072724843aae8636babd56c688cdc8eac9423467a4b66149",
+    "bytes": 853322
+  }
+}

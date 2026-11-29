@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "10b. Estados del Taller — Reparación a Entrega (SYNAPSE v2.6.1)",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/10b_estados_taller_fase2.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": ["aprobado", "mant", "culminado", "entregado"],
+  "states": [
+    { "id": "aprobado", "type": "start", "label": "Aprobado", "sublabel": "← Fase 1", "step": "04" },
+    { "id": "mant", "type": "active", "label": "En banco", "sublabel": "Mecánico", "step": "05" },
+    { "id": "culminado", "type": "waiting", "label": "Culminado", "sublabel": "Mig.024", "step": "06" },
+    { "id": "entregado", "type": "success", "label": "Entregado", "sublabel": "Terminal", "tag": "terminal", "step": "07" }
+  ],
+  "transitions": [
+    { "id": "t4", "from": "aprobado", "to": "mant", "label": "→" },
+    { "id": "t5", "from": "mant", "to": "culminado", "label": "VRD" },
+    { "id": "t6", "from": "culminado", "to": "entregado", "label": "→" },
+    { "id": "t7", "from": "mant", "to": "entregado", "label": "M022", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reglas Fase 2 (04→07)",
+      "items": [
+        "parts_status desacoplado de current_status_id (Mig.019)",
+        "Culminado unifica Listo para entrega (Mig.024)",
+        "Mig.022: salto directo banco → Entregado vía t7 (dashed)",
+        "VRD = Verificación, Revisión y Devolución del equipo"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Workflow de Taller.md, workflow_states.md",
+        "workflow_transitions.md, Historial de Migraciones.md"
+      ]
+    }
+  ]
+}

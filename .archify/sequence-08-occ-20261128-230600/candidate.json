@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "08. Secuencia — Transición de Estado con OCC e Hilo RFC 2822",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/08_secuencia_transicion_occ.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "op", "type": "external", "label": "Operador", "sublabel": "Pizarra / Detail" },
+    { "id": "modal", "type": "frontend", "label": "StatusModal", "sublabel": "UI React" },
+    { "id": "api", "type": "backend", "label": "API Update", "sublabel": "update-status" },
+    { "id": "db", "type": "database", "label": "PostgreSQL", "sublabel": "OCC + Trigger" },
+    { "id": "mail", "type": "messagebus", "label": "Mailer", "sublabel": "Resend RFC 2822" },
+    { "id": "rt", "type": "cloud", "label": "Realtime", "sublabel": "WebSockets" }
+  ],
+  "segments": [
+    { "from": 145, "to": 250, "label": "Validación RBAC + OCC" },
+    { "from": 265, "to": 410, "label": "Auditoría, Correo y Sync en Vivo" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "op", "to": "modal", "y": 160, "label": "Avanzar estado + notas", "variant": "default" },
+    { "id": "m2", "from": "modal", "to": "api", "y": 192, "label": "POST expected_status_id", "variant": "emphasis" },
+    { "id": "m3", "from": "api", "to": "db", "y": 224, "label": "Valida rol + UPDATE cond.", "variant": "security" },
+    { "id": "m4", "from": "db", "to": "api", "y": 256, "label": "OK (o 409 Conflict)", "variant": "return" },
+    { "id": "m5", "from": "api", "to": "mail", "y": 292, "label": "Reply In-Reply-To (no rollback)", "variant": "dashed" },
+    { "id": "m6", "from": "db", "to": "rt", "y": 324, "label": "Evento UPDATE", "variant": "dashed" },
+    { "id": "m7", "from": "api", "to": "modal", "y": 356, "label": "200 OK (+ warning si mail falla)", "variant": "return" },
+    { "id": "m8", "from": "rt", "to": "op", "y": 390, "label": "SWR mutate PizarraBoard", "variant": "emphasis" }
+  ],
+  "activations": [
+    { "participant": "modal", "from": 158, "to": 364, "type": "frontend" },
+    { "participant": "api", "from": 190, "to": 360, "type": "backend" },
+    { "participant": "db", "from": 220, "to": 330, "type": "database" },
+    { "participant": "mail", "from": 288, "to": 318, "type": "messagebus" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Describe el camino crítico de una transición segura en taller",
+        "Si expected_status_id no coincide, devuelve 409 Conflict y revalida SWR"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Concurrencia Optimista (OCC).md, API Equipment.md",
+        "Hilos de Correo RFC 2822.md, Hooks Reactivos.md"
+      ]
+    }
+  ]
+}

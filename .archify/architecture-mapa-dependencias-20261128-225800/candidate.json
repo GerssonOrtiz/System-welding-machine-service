@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mapa de Dependencias Críticas y Flujos Desacoplados",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/mapa_dependencias.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "db_wf", "type": "database", "label": "workflow_transitions", "sublabel": "Matriz allowed_roles[]", "pos": [310, 40], "size": [175, 62] },
+    { "id": "ui_modal_wf", "type": "frontend", "label": "StatusChangeModal", "sublabel": "Envía expected_status_id", "pos": [40, 175], "size": [175, 62] },
+    { "id": "api_upd", "type": "backend", "label": "POST update-status", "sublabel": "Valida rol + OCC (409)", "pos": [310, 175], "size": [175, 62] },
+    { "id": "db_eq", "type": "database", "label": "equipment_records", "sublabel": "current_status_id + parts_status", "pos": [585, 175], "size": [195, 62] },
+    { "id": "db_hist", "type": "database", "label": "status_history", "sublabel": "Trigger inmutable + notes", "pos": [880, 175], "size": [180, 62] },
+
+    { "id": "ui_modal_rep", "type": "frontend", "label": "Modales Repuestos", "sublabel": "Entrega / Devolución", "pos": [40, 325], "size": [175, 62] },
+    { "id": "api_log", "type": "backend", "label": "API Parts & Logistics", "sublabel": "deliver / return / toggle", "pos": [310, 325], "size": [175, 62] },
+    { "id": "db_deliv", "type": "database", "label": "parts_deliveries", "sublabel": "Eventos append-only", "pos": [585, 325], "size": [195, 62] },
+    { "id": "svc_mail", "type": "external", "label": "Mailer Service", "sublabel": "Resend RFC 2822 (No rollback)", "pos": [880, 325], "size": [180, 62] },
+
+    { "id": "ui_audit", "type": "frontend", "label": "AuditoriaModelos", "sublabel": "Gantt p20/p80 + NLP", "pos": [40, 475], "size": [175, 62] },
+    { "id": "api_pred", "type": "backend", "label": "API Stats & Predictivo", "sublabel": "Días hábiles + minería", "pos": [310, 475], "size": [175, 62] },
+    { "id": "db_days", "type": "database", "label": "non_business_days", "sublabel": "Feriados y descanso", "pos": [585, 475], "size": [195, 62] }
+  ],
+  "connections": [
+    { "id": "d1", "from": "ui_modal_wf", "to": "api_upd", "label": "OCC", "variant": "emphasis" },
+    { "id": "d2", "from": "api_upd", "to": "db_eq", "label": "UPDATE cond." },
+    { "id": "d3", "from": "db_eq", "to": "db_hist", "label": "Trigger SQL" },
+    { "id": "d4", "from": "api_upd", "to": "db_wf", "label": "Valida rol", "variant": "security" },
+    { "id": "d5", "from": "ui_modal_rep", "to": "api_log", "label": "Despacho" },
+    { "id": "d6", "from": "api_log", "to": "db_deliv", "label": "INSERT" },
+    { "id": "d7", "from": "db_deliv", "to": "db_eq", "label": "Recalcula parts_status" },
+    { "id": "d8", "from": "api_log", "to": "svc_mail", "label": "In-Reply-To", "variant": "dashed" },
+    { "id": "d9", "from": "ui_audit", "to": "api_pred", "label": "GET modelo" },
+    { "id": "d10", "from": "api_pred", "to": "db_days", "label": "Descuenta" },
+    { "id": "d11", "from": "db_hist", "to": "api_pred", "label": "Notas NLP", "fromSide": "right", "toSide": "right", "via": [[1100, 206], [1100, 585], [520, 585], [520, 506]] }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Dependencias Clave",
+      "items": [
+        "OCC protege equipment_records sin bloqueo pesimista",
+        "parts_deliveries actualiza parts_status sin bloquear el taller",
+        "Mailer Service es tolerante a fallos (no revierte BD)"
+      ]
+    }
+  ]
+}

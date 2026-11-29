@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "04. Diagrama de Comunicación e Integraciones — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/04_comunicacion_integraciones.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "app", "type": "backend", "label": "Núcleo SYNAPSE", "sublabel": "Next.js App Router + APIs", "pos": [380, 210], "size": [190, 76] },
+
+    { "id": "excel", "type": "external", "label": "Import / Export Excel", "sublabel": "Archivos .xlsx + Zod", "pos": [40, 70], "size": [175, 62] },
+    { "id": "qr_mob", "type": "external", "label": "QR Móvil (Campo)", "sublabel": "CORS abierto · Solo GET", "pos": [40, 217], "size": [175, 62] },
+    { "id": "ws_cli", "type": "frontend", "label": "Tableros Pizarra", "sublabel": "Canal WebSocket en vivo", "pos": [40, 360], "size": [175, 62] },
+
+    { "id": "supa_db", "type": "database", "label": "Supabase PostgreSQL", "sublabel": "REST / SQL + Auth SSR", "pos": [760, 70], "size": [185, 62] },
+    { "id": "supa_rt", "type": "messagebus", "label": "Supabase Realtime", "sublabel": "Eventos INSERT / UPDATE", "pos": [760, 217], "size": [185, 62] },
+    { "id": "resend", "type": "messagebus", "label": "Resend API", "sublabel": "Hilos RFC 2822 (No rollback)", "pos": [760, 360], "size": [185, 62] },
+    { "id": "drive", "type": "cloud", "label": "Google Drive", "sublabel": "PDF Preliminar, Final, VRD", "pos": [380, 40], "size": [190, 60] }
+  ],
+  "connections": [
+    { "id": "ci1", "from": "excel", "to": "app", "label": "Carga masiva" },
+    { "id": "ci2", "from": "qr_mob", "to": "app", "label": "HTTPS CORS", "variant": "dashed" },
+    { "id": "ci3", "from": "app", "to": "ws_cli", "label": "SWR mutate" },
+    { "id": "ci4", "from": "app", "to": "drive", "label": "URLs PDF" },
+    { "id": "ci5", "from": "app", "to": "supa_db", "label": "HTTPS / TLS", "variant": "emphasis" },
+    { "id": "ci6", "from": "supa_db", "to": "supa_rt", "label": "CDC", "variant": "dashed" },
+    { "id": "ci7", "from": "supa_rt", "to": "app", "label": "WSS Push" },
+    { "id": "ci8", "from": "app", "to": "resend", "label": "Message-ID", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Muestra los canales de integración y protocolos de intercambio",
+        "Resend usa cabeceras In-Reply-To / References sin bloquear la BD"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Hilos de Correo RFC 2822.md, Mailer Service.md",
+        "API Equipment.md, API Public.md, Hooks Reactivos.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9ea654ff-42eb-4248-816b-aa499d699dc6",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\architecture-mapa-modulos-20261128-225800\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\mapa_modulos_subsistemas.html",
+  "specification": {
+    "sha256": "273508b4e0c066df8ce63b60a3d2b878a7eba51f684385f87894436117bc54ff",
+    "bytes": 4916
+  },
+  "artifact": {
+    "sha256": "791a546633f58b96331cdea21a5f3585b09a96d6e19460804d5864198f5139b3",
+    "bytes": 867906
+  }
+}

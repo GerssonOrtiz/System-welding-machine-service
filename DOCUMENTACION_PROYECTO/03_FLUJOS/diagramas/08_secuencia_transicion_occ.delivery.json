@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f703b815-f5e1-46c9-9ffd-44982af02ea1",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\sequence-08-occ-20261128-230600\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\08_secuencia_transicion_occ.html",
+  "specification": {
+    "sha256": "0a52d6e3f595492e91f0687fa478f7c3bc4a3b4c8227cf16b09221d831ec32bc",
+    "bytes": 2785
+  },
+  "artifact": {
+    "sha256": "e65b69f09f6108d4c2d5e07a11e77da0439c83a1648ed28155c047d0824ae89b",
+    "bytes": 937935
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "06. Flujo Operativo de Taller y Logística — SYNAPSE v2.6.1",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/06_flujo_operativo_taller.html"
+  },
+  "lanes": [
+    { "id": "recep", "label": "Recepción / Cliente" },
+    { "id": "oper", "label": "Operaciones (Taller)" },
+    { "id": "ventas", "label": "Aprobación / Ventas" },
+    { "id": "almacen", "label": "Almacén (Paralelo)", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "p_ing", "label": "Ingreso", "fromCol": 0, "toCol": 1 },
+    { "id": "p_diag", "label": "Diagnóstico y Aprobación", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "p_exec", "label": "Ejecución y Entrega", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["ingreso", "espera", "diag", "pend_aprob", "aprobado", "mantenimiento", "culminado", "entregado"],
+  "nodes": [
+    { "id": "ingreso", "lane": "recep", "col": 0, "type": "external", "label": "Ingreso Lote / FR", "sublabel": "batch_id + correo" },
+    { "id": "espera", "lane": "recep", "col": 1, "type": "frontend", "label": "En espera diag.", "sublabel": "Cola de taller" },
+    { "id": "diag", "lane": "oper", "col": 1, "type": "backend", "label": "En diagnóstico", "sublabel": "Inspección ODP" },
+    { "id": "pend_aprob", "lane": "oper", "col": 2, "type": "backend", "label": "Pend. aprobación", "sublabel": "PDF preliminar" },
+    { "id": "aprobado", "lane": "ventas", "col": 2, "type": "security", "label": "Aprobado", "sublabel": "Bifurca piezas/serv." },
+    { "id": "mantenimiento", "lane": "oper", "col": 3, "type": "backend", "label": "En mantenimiento", "sublabel": "toggle-service" },
+    { "id": "culminado", "lane": "oper", "col": 4, "type": "backend", "label": "Servicio culminado", "sublabel": "PDF final + VRD" },
+    { "id": "entregado", "lane": "recep", "col": 5, "type": "external", "label": "Entregado", "sublabel": "Estado terminal" },
+    { "id": "alm_sin", "lane": "almacen", "col": 3, "type": "database", "label": "SIN_REPUESTOS", "sublabel": "Desacoplado" },
+    { "id": "alm_desp", "lane": "almacen", "col": 4, "type": "messagebus", "label": "PARCIAL / COMPLETO", "sublabel": "deliver / return" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "ingreso", "to": "espera" },
+    { "id": "e2", "from": "espera", "to": "diag", "variant": "emphasis" },
+    { "id": "e3", "from": "diag", "to": "pend_aprob", "label": "PDF ODP" },
+    { "id": "e4", "from": "pend_aprob", "to": "aprobado", "label": "Presupuesto", "variant": "security" },
+    { "id": "e5", "from": "aprobado", "to": "mantenimiento", "variant": "emphasis" },
+    { "id": "e6", "from": "aprobado", "to": "alm_sin", "label": "Dispara paralelo", "variant": "dashed" },
+    { "id": "e7", "from": "alm_sin", "to": "alm_desp", "label": "Despacho", "variant": "dashed" },
+    { "id": "e8", "from": "mantenimiento", "to": "culminado", "label": "Informe + VRD", "variant": "emphasis" },
+    { "id": "e9", "from": "culminado", "to": "entregado", "label": "Cierre" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Flujo operativo completo por roles y etapas del taller",
+        "Muestra cómo Almacén opera en paralelo sin bloquear a Operaciones"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Workflow de Taller.md, Logistica de Repuestos.md",
+        "Modales de Workflow.md, Dominio y Reglas de Negocio.md"
+      ]
+    }
+  ]
+}

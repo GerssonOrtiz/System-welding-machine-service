@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "05. Diagrama de Infraestructura y Entornos — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/05_infraestructura.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "edge_rt", "type": "security", "label": "Edge Runtime", "sublabel": "proxy.ts + middleware.ts", "pos": [40, 140], "size": [170, 64] },
+    { "id": "node_srv", "type": "backend", "label": "Next.js Server & API", "sublabel": "server.ts (createServerClient)", "pos": [290, 140], "size": [190, 64] },
+    { "id": "admin_cli", "type": "security", "label": "Service Role Client", "sublabel": "createAdminClient() solo SELECT", "pos": [290, 290], "size": [190, 64] },
+    { "id": "browser_cli", "type": "frontend", "label": "Browser Client", "sublabel": "client.ts (WebSocket + SWR)", "pos": [40, 420], "size": [170, 64] },
+
+    { "id": "pg", "type": "database", "label": "Supabase PostgreSQL", "sublabel": "RLS + Triggers + Índices B-Tree", "pos": [600, 140], "size": [200, 64] },
+    { "id": "supa_auth", "type": "security", "label": "Supabase Auth SSR", "sublabel": "auth.users + Cookies HTTP-only", "pos": [600, 290], "size": [200, 64] },
+    { "id": "resend_ext", "type": "cloud", "label": "Resend Cloud", "sublabel": "RESEND_API_KEY", "pos": [290, 420], "size": [190, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Runtime Next.js 16", "wraps": ["edge_rt", "node_srv", "admin_cli"], "pad": 16 },
+    { "kind": "security-group", "label": "Plataforma Supabase", "wraps": ["pg", "supa_auth"], "pad": 16 }
+  ],
+  "connections": [
+    { "id": "in1", "from": "edge_rt", "to": "node_srv", "label": "Sesión válida", "variant": "emphasis" },
+    { "id": "in2", "from": "node_srv", "to": "pg", "label": "Queries RLS" },
+    { "id": "in3", "from": "admin_cli", "to": "pg", "label": "Service Role", "variant": "security" },
+    { "id": "in4", "from": "browser_cli", "to": "supa_auth", "label": "Auth / WSS", "variant": "dashed" },
+    { "id": "in5", "from": "edge_rt", "to": "supa_auth", "label": "updateSession", "variant": "security" },
+    { "id": "in6", "from": "node_srv", "to": "resend_ext", "label": "SMTP / API", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Separa los entornos de ejecución Edge, Server, Browser y Service Role",
+        "Garantiza que SUPABASE_SERVICE_ROLE_KEY solo opere en servidor"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Supabase Clients.md, Edge Proxy.md, Server-First Auth.md",
+        "API Public.md, Base de Datos.md, Mailer Service.md"
+      ]
+    }
+  ]
+}

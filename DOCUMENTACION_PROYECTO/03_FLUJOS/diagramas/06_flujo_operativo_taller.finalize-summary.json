@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\workflow-06-operativo-20261128-230600\\candidate.json",
+    "sha256": "25e76c6f6b278171163e9367e26619fd51b8355046fbd40babf4934461c1bdba",
+    "bytes": 3576
+  },
+  "artifact": {
+    "path": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\06_flujo_operativo_taller.html",
+    "sha256": "18c9e8603f65852033927d1bd89aa1765add5aefbf5984dd2afad1b0cffa151e",
+    "bytes": 947969
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\06_flujo_operativo_taller.finalize.json",
+    "summaryReceipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\06_flujo_operativo_taller.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\06_flujo_operativo_taller.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-29T05:04:02.782Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 13163,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

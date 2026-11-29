@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\architecture-03-componentes-20261128-230500\\candidate.json",
+    "sha256": "d817f01ea2c769f76f723432b79a4324e731d53da372ac3e4d7b51c4a587b707",
+    "bytes": 3247
+  },
+  "artifact": {
+    "path": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\03_componentes_ui.html",
+    "sha256": "9456414c92ba678dfac032473cca60081961af0eb979638d5b348e1c23b8d083",
+    "bytes": 951704
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\03_componentes_ui.finalize.json",
+    "summaryReceipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\03_componentes_ui.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\03_componentes_ui.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-29T05:04:02.782Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9028,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "cp6",
+            "from": "card",
+            "to": "modales",
+            "label": "Avanzar fase",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "cp8",
+            "from": "pizarra",
+            "to": "hooks",
+            "label": "WebSocket",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            617.5,
+            135
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "cp8",
+            "from": "pizarra",
+            "to": "hooks",
+            "label": "WebSocket",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "bends": 4,
+          "stretch": 1.153,
+          "directCorridorBlockers": [
+            {
+              "id": "card",
+              "label": "PizarraCard",
+              "box": [
+                535,
+                70,
+                165,
+                62
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "shell has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of shell.",
+      "card → modales crosses pizarra → hooks: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "363fc5a6-93d0-457d-a205-edf87e67ca48",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\sequence-09-qr-publico-20261128-230600\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\09_secuencia_qr_publico.html",
+  "specification": {
+    "sha256": "ab3b6d223e11212da3cfe8c2364e7c9a2559edb1a7d8b8861b4efdac941e506a",
+    "bytes": 2591
+  },
+  "artifact": {
+    "sha256": "e0dcd731f8e6226d334880630fb11e48d6becc768abe26cfb83ed805bccbfe44",
+    "bytes": 937024
+  }
+}

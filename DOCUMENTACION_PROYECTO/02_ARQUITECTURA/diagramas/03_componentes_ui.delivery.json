@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "57aa9d3c-d279-417b-b916-1cdf65f8d785",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\architecture-03-componentes-20261128-230500\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\03_componentes_ui.html",
+  "specification": {
+    "sha256": "d817f01ea2c769f76f723432b79a4324e731d53da372ac3e4d7b51c4a587b707",
+    "bytes": 3247
+  },
+  "artifact": {
+    "sha256": "9456414c92ba678dfac032473cca60081961af0eb979638d5b348e1c23b8d083",
+    "bytes": 951704
+  }
+}

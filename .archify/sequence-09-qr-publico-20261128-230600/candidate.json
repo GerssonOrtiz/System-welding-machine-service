@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "09. Secuencia — Consulta Pública por Código QR en Campo",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/09_secuencia_qr_publico.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "cli", "type": "external", "label": "Cliente / Móvil", "sublabel": "Sin sesión" },
+    { "id": "edge", "type": "security", "label": "Edge Proxy", "sublabel": "proxy.ts" },
+    { "id": "page", "type": "frontend", "label": "Public QR Page", "sublabel": "/doc/[serial|fr]" },
+    { "id": "api", "type": "backend", "label": "API Public", "sublabel": "CORS abierto" },
+    { "id": "db", "type": "database", "label": "PostgreSQL", "sublabel": "Service Role SELECT" },
+    { "id": "drive", "type": "cloud", "label": "Google Drive", "sublabel": "PDF Informe" }
+  ],
+  "segments": [
+    { "from": 145, "to": 235, "label": "Exención Perimetral" },
+    { "from": 245, "to": 370, "label": "Lectura Restringida y PDF" }
+  ],
+  "messages": [
+    { "id": "q1", "from": "cli", "to": "edge", "y": 160, "label": "Escanea QR (/doc/serial o /fr)", "variant": "emphasis" },
+    { "id": "q2", "from": "edge", "to": "page", "y": 192, "label": "Bypass autenticación", "variant": "security" },
+    { "id": "q3", "from": "page", "to": "api", "y": 224, "label": "GET /api/public/equipment/...", "variant": "default" },
+    { "id": "q4", "from": "api", "to": "db", "y": 258, "label": "createAdminClient().select()", "variant": "security" },
+    { "id": "q5", "from": "db", "to": "api", "y": 290, "label": "Equipo + DNA + URLs", "variant": "return" },
+    { "id": "q6", "from": "api", "to": "page", "y": 322, "label": "200 JSON (solo lectura)", "variant": "return" },
+    { "id": "q7", "from": "cli", "to": "drive", "y": 356, "label": "Abre PDF informe técnico", "variant": "dashed" }
+  ],
+  "activations": [
+    { "participant": "page", "from": 188, "to": 328, "type": "frontend" },
+    { "participant": "api", "from": 220, "to": 324, "type": "backend" },
+    { "participant": "db", "from": 254, "to": 294, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Muestra el acceso público móvil sin credenciales para clientes y supervisores",
+        "Prohíbe escrituras: createAdminClient() solo ejecuta .select()"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Public QR Document.md, API Public.md",
+        "Edge Proxy.md, Expediente DNA.md"
+      ]
+    }
+  ]
+}

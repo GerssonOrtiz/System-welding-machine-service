@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "11. Diagrama de Estados — Logística de Repuestos (Paralela)",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/11_estados_logistica_repuestos.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": ["sin_repuestos", "parcial", "completo"],
+  "states": [
+    { "id": "sin_repuestos", "type": "start", "label": "SIN_REPUESTOS", "sublabel": "Al aprobar orden", "step": "01" },
+    { "id": "parcial", "type": "waiting", "label": "PARCIAL", "sublabel": "Entrega incompleta", "step": "02" },
+    { "id": "completo", "type": "success", "label": "COMPLETO", "sublabel": "Totalidad en banco", "step": "03" }
+  ],
+  "transitions": [
+    { "id": "l1", "from": "sin_repuestos", "to": "parcial", "label": "deliver-parts (parcial)" },
+    { "id": "l2", "from": "parcial", "to": "completo", "label": "deliver-parts (total)", "variant": "emphasis" },
+    { "id": "l3", "from": "sin_repuestos", "to": "completo", "label": "entrega única", "variant": "emphasis" },
+    { "id": "l4", "from": "completo", "to": "parcial", "label": "return-parts", "variant": "dashed" },
+    { "id": "l5", "from": "parcial", "to": "sin_repuestos", "label": "devolución total", "variant": "dashed" },
+    { "id": "l6", "from": "completo", "to": "sin_repuestos", "label": "rebote total", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Desacoplamiento (Migración 019)",
+      "items": [
+        "No bloquea el avance de current_status_id en taller",
+        "Solo aplica a repuestos físicos (tipo !== 'SERVICIO')",
+        "Cada evento queda en parts_deliveries (append-only)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Logistica de Repuestos.md, API Parts & Logistics.md",
+        "parts_deliveries.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6582c42c-8c61-4133-b605-631deb3916ee",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\architecture-05-infraestructura-20261128-230500\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\05_infraestructura.html",
+  "specification": {
+    "sha256": "aa8bca53d34b97fb113ee6d82ce2d63ee8e170edec747d6374ea5e90561e795a",
+    "bytes": 2768
+  },
+  "artifact": {
+    "sha256": "8e615869890c6da3e37b168686774be12c518984e1d834f61235117227dd905b",
+    "bytes": 944146
+  }
+}

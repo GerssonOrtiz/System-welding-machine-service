@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "03. Diagrama de Componentes UI y Orquestación — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/03_componentes_ui.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "shell", "type": "security", "label": "DashboardShell", "sublabel": "UserProvider + Navbar", "pos": [40, 200], "size": [155, 62] },
+    { "id": "pizarra", "type": "frontend", "label": "PizarraBoard", "sublabel": "Tablero Kanban en vivo", "pos": [280, 70], "size": [165, 62] },
+    { "id": "card", "type": "frontend", "label": "PizarraCard", "sublabel": "VIP + chip repuestos", "pos": [535, 70], "size": [165, 62] },
+    { "id": "detail", "type": "frontend", "label": "EquipmentDetail", "sublabel": "Ficha, QR, toggle-service", "pos": [280, 200], "size": [165, 62] },
+    { "id": "modales", "type": "frontend", "label": "7 Modales Workflow", "sublabel": "ODP, Ventas, Almacén, Cliente", "pos": [535, 200], "size": [175, 62] },
+    { "id": "audit", "type": "frontend", "label": "AuditoriaModelos", "sublabel": "Gantt p20/p80 + Forecast + NLP", "pos": [280, 330], "size": [180, 62] },
+    { "id": "admin", "type": "frontend", "label": "Admin Managers", "sublabel": "Marcas, Feriados, Piezas, Técnicos", "pos": [280, 445], "size": [185, 62] },
+    { "id": "hooks", "type": "messagebus", "label": "Hooks Reactivos", "sublabel": "useUser, useRealtimePizarra, SWR", "pos": [790, 70], "size": [180, 62] },
+    { "id": "apis", "type": "backend", "label": "API Endpoints", "sublabel": "Equipment, Parts, Stats, Users", "pos": [790, 270], "size": [180, 62] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Operación de Taller", "wraps": ["pizarra", "card", "detail", "modales"], "pad": 16 }
+  ],
+  "connections": [
+    { "id": "cp1", "from": "shell", "to": "pizarra", "label": "Rol RBAC" },
+    { "id": "cp2", "from": "shell", "to": "detail", "label": "Sesión" },
+    { "id": "cp3", "from": "shell", "to": "audit", "label": "Consulta" },
+    { "id": "cp4", "from": "shell", "to": "admin", "label": "Superadmin", "variant": "security" },
+    { "id": "cp5", "from": "pizarra", "to": "card", "label": "Renderiza" },
+    { "id": "cp6", "from": "card", "to": "modales", "label": "Avanzar fase" },
+    { "id": "cp7", "from": "detail", "to": "modales", "label": "Orquesta 7" },
+    { "id": "cp8", "from": "pizarra", "to": "hooks", "label": "WebSocket", "variant": "dashed" },
+    { "id": "cp9", "from": "modales", "to": "apis", "label": "OCC / Repuestos", "variant": "emphasis" },
+    { "id": "cp10", "from": "audit", "to": "apis", "label": "GET stats" },
+    { "id": "cp11", "from": "admin", "to": "apis", "label": "CRUD catálogo" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Detalla la jerarquía y acoplamiento de los componentes React",
+        "Todos comparten la estética Cyber Glassmorphism (WCAG AA)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "PizarraBoard.md, PizarraCard.md, EquipmentDetail.md",
+        "Modales de Workflow.md, AuditoriaModelos.md, Admin Managers.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mapa de Documentos y Relaciones del Vault (vault_context)",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/mapa_documentos_vault.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "moc", "type": "cloud", "label": "00_Index/MOC.md", "sublabel": "Nodo raíz (SYNAPSE v2.6.1)", "pos": [40, 230], "size": [175, 64] },
+
+    { "id": "f_arch", "type": "security", "label": "Arquitectura/ (6)", "sublabel": "Edge, Auth, OCC, RFC, Glass", "pos": [310, 60], "size": [185, 62] },
+    { "id": "f_dom", "type": "frontend", "label": "Dominio/ (5)", "sublabel": "Workflow, Logística, DNA, QR", "pos": [310, 170], "size": [185, 62] },
+    { "id": "f_api", "type": "backend", "label": "API/ (6)", "sublabel": "Equip, Parts, Users, WF, Stats, Pub", "pos": [310, 280], "size": [185, 62] },
+    { "id": "f_comp", "type": "frontend", "label": "Componentes/ (6)", "sublabel": "Pizarra, Detail, 7 Modales, Audit", "pos": [310, 390], "size": [185, 62] },
+
+    { "id": "f_db", "type": "database", "label": "Database/ (9)", "sublabel": "7 tablas + Migraciones 001-025", "pos": [610, 170], "size": [195, 62] },
+    { "id": "f_inf", "type": "messagebus", "label": "Infraestructura/ (3)", "sublabel": "Supabase, Mailer, Hooks", "pos": [610, 280], "size": [195, 62] },
+
+    { "id": "gap_empty", "type": "external", "label": "3 Notas Vacías (0 B)", "sublabel": "Capa API, qrcode.react, equipos", "pos": [610, 390], "size": [195, 62], "tag": "Incompleto" },
+    { "id": "gap_mig", "type": "external", "label": "Repo fuera del Vault", "sublabel": "Migraciones 026-027 + K6", "pos": [610, 60], "size": [195, 62], "tag": "Desactualizado" }
+  ],
+  "connections": [
+    { "id": "v1", "from": "moc", "to": "f_arch", "label": "Dim 1" },
+    { "id": "v2", "from": "moc", "to": "f_dom", "label": "Dim 2" },
+    { "id": "v3", "from": "moc", "to": "f_api", "label": "Dim 3" },
+    { "id": "v4", "from": "moc", "to": "f_comp", "label": "Dim 4" },
+    { "id": "v5", "from": "f_dom", "to": "f_db", "label": "Entidades" },
+    { "id": "v6", "from": "f_api", "to": "f_inf", "label": "Clientes" },
+    { "id": "v7", "from": "f_comp", "to": "gap_empty", "label": "Links rotos", "variant": "dashed" },
+    { "id": "v8", "from": "f_db", "to": "gap_mig", "label": "Falta 026-027", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Hallazgos de Auditoría",
+      "items": [
+        "39 archivos .md totales: 36 con contenido, 3 vacíos (0 bytes)",
+        "Historial de Migraciones llega a 025; repo tiene 026 y 027",
+        "UserManager.tsx citado en API pero omitido en Admin Managers.md"
+      ]
+    }
+  ]
+}

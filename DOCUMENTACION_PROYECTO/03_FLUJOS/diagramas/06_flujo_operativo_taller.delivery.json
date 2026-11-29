@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "de34ba67-a11c-42fe-b846-fc22dfb315b6",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\workflow-06-operativo-20261128-230600\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\06_flujo_operativo_taller.html",
+  "specification": {
+    "sha256": "25e76c6f6b278171163e9367e26619fd51b8355046fbd40babf4934461c1bdba",
+    "bytes": 3576
+  },
+  "artifact": {
+    "sha256": "18c9e8603f65852033927d1bd89aa1765add5aefbf5984dd2afad1b0cffa151e",
+    "bytes": 947969
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "01. Diagrama de Contexto General — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/01_contexto_general.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "rol_recep", "type": "external", "label": "Recepción", "sublabel": "Ingreso lote / entrega", "pos": [40, 40], "size": [155, 60] },
+    { "id": "rol_oper", "type": "external", "label": "Operaciones", "sublabel": "Diagnóstico y taller", "pos": [40, 140], "size": [155, 60] },
+    { "id": "rol_alm", "type": "external", "label": "Almacén", "sublabel": "Despacho de piezas", "pos": [40, 240], "size": [155, 60] },
+    { "id": "rol_adm", "type": "external", "label": "Admin / Superadmin", "sublabel": "Auditoría y gobierno", "pos": [40, 340], "size": [155, 60] },
+    { "id": "rol_cli", "type": "external", "label": "Cliente en Campo", "sublabel": "Escaneo QR sin sesión", "pos": [40, 440], "size": [155, 60] },
+
+    { "id": "synapse", "type": "backend", "label": "SYNAPSE v2.6.1", "sublabel": "Plataforma Next.js 16 + OCC + RBAC", "pos": [380, 220], "size": [220, 96], "tag": "Sistema Central" },
+
+    { "id": "supa", "type": "database", "label": "Supabase Cloud", "sublabel": "PostgreSQL, Auth, Realtime", "pos": [780, 100], "size": [190, 64] },
+    { "id": "resend", "type": "messagebus", "label": "Resend API", "sublabel": "Correos en hilo RFC 2822", "pos": [780, 236], "size": [190, 64] },
+    { "id": "gdrive", "type": "cloud", "label": "Google Drive", "sublabel": "PDFs de informe y VRD", "pos": [780, 372], "size": [190, 64] }
+  ],
+  "connections": [
+    { "id": "cx1", "from": "rol_recep", "to": "synapse", "label": "Registro / Excel" },
+    { "id": "cx2", "from": "rol_oper", "to": "synapse", "label": "Pizarra / ODP", "variant": "emphasis" },
+    { "id": "cx3", "from": "rol_alm", "to": "synapse", "label": "Entregas / Rebotes" },
+    { "id": "cx4", "from": "rol_adm", "to": "synapse", "label": "Workflow / KPIs", "variant": "security" },
+    { "id": "cx5", "from": "rol_cli", "to": "synapse", "label": "GET /doc/*", "variant": "dashed" },
+    { "id": "cx6", "from": "synapse", "to": "supa", "label": "SQL / WebSocket", "variant": "emphasis" },
+    { "id": "cx7", "from": "synapse", "to": "resend", "label": "Notificaciones", "variant": "dashed" },
+    { "id": "cx8", "from": "synapse", "to": "gdrive", "label": "Enlaces PDF" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo y Alcance",
+      "items": [
+        "Delimita las fronteras de SYNAPSE frente a actores y servicios externos",
+        "Incluye los roles internos RBAC y el acceso público móvil vía QR"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Dominio y Reglas de Negocio.md, Public QR Document.md",
+        "Arquitectura del Sistema.md, Mailer Service.md, API Public.md"
+      ]
+    }
+  ]
+}

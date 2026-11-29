@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "10. Estados del Workflow de Taller — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/10_estados_taller.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": ["espera", "diag", "pendiente", "aprobado", "mant", "culminado", "entregado"],
+  "states": [
+    { "id": "espera", "type": "start", "label": "En espera", "sublabel": "Recepción", "step": "01" },
+    { "id": "diag", "type": "active", "label": "Diagnóstico", "sublabel": "Operaciones", "step": "02" },
+    { "id": "pendiente", "type": "waiting", "label": "Por aprobar", "sublabel": "PDF ODP", "step": "03" },
+    { "id": "aprobado", "type": "decision", "label": "Aprobado", "sublabel": "parts ↯", "step": "04" },
+    { "id": "mant", "type": "active", "label": "En banco", "sublabel": "Mecánico", "step": "05" },
+    { "id": "culminado", "type": "waiting", "label": "Culminado", "sublabel": "Mig.024", "step": "06" },
+    { "id": "entregado", "type": "success", "label": "Entregado", "sublabel": "Terminal", "tag": "terminal", "step": "07" }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "espera", "to": "diag", "label": "→" },
+    { "id": "t2", "from": "diag", "to": "pendiente", "label": "ODP" },
+    { "id": "t3", "from": "pendiente", "to": "aprobado", "label": "ok", "variant": "emphasis" },
+    { "id": "t4", "from": "aprobado", "to": "mant", "label": "→" },
+    { "id": "t5", "from": "mant", "to": "culminado", "label": "VRD" },
+    { "id": "t6", "from": "culminado", "to": "entregado", "label": "→" },
+    { "id": "t7", "from": "mant", "to": "entregado", "label": "M022", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reglas de Transición",
+      "items": [
+        "Cada salto valida expected_status_id (OCC) y allowed_roles[]",
+        "Servicio culminado = unificación de Listo para entrega (Mig. 024)",
+        "Superadmin ejecuta force-status con is_override = true",
+        "Mig.022 permite salto directo banco → Entregado (t7)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Workflow de Taller.md, workflow_states.md",
+        "workflow_transitions.md, Historial de Migraciones.md"
+      ]
+    }
+  ]
+}

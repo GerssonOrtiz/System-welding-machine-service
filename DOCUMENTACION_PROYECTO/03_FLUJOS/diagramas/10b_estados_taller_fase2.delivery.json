@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "66818b23-41ca-43d3-8452-139d204027e3",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\lifecycle-10b-taller-split\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\10b_estados_taller_fase2.html",
+  "specification": {
+    "sha256": "7c8c6a89f9b59ba46f6d95b1763b3c570424f2036a838b03c7e230fc75ea8bc5",
+    "bytes": 1742
+  },
+  "artifact": {
+    "sha256": "133d38b7bed36c6250ee3e2b26b68aeee19e8c5e12f799bef709e1021bc048af",
+    "bytes": 932111
+  }
+}

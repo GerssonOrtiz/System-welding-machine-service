@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "02. Diagrama de Arquitectura Global — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/02_arquitectura_global.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "browser", "type": "external", "label": "Navegador / Móvil", "sublabel": "Operadores y QR", "pos": [40, 200], "size": [145, 62] },
+
+    { "id": "edge", "type": "security", "label": "Edge Proxy", "sublabel": "proxy.ts · 401 / RBAC", "pos": [265, 200], "size": [155, 62] },
+    { "id": "ssr_auth", "type": "security", "label": "Server-First Auth", "sublabel": "layout.tsx · getUser()", "pos": [265, 60], "size": [155, 62] },
+
+    { "id": "ui_app", "type": "frontend", "label": "Cliente React + SWR", "sublabel": "Pizarra, Detail, Auditoría", "pos": [505, 200], "size": [175, 62] },
+    { "id": "api_next", "type": "backend", "label": "API Routes Next.js", "sublabel": "Equipment, Parts, Stats, WF", "pos": [765, 200], "size": [175, 62] },
+    { "id": "api_pub", "type": "backend", "label": "API Public", "sublabel": "/api/public/* (Solo SELECT)", "pos": [505, 340], "size": [175, 62] },
+
+    { "id": "pg_db", "type": "database", "label": "PostgreSQL + RLS", "sublabel": "Tablas, Triggers e Índices", "pos": [1030, 200], "size": [175, 62] },
+    { "id": "supa_rt", "type": "messagebus", "label": "Supabase Realtime", "sublabel": "WebSockets equipment_records", "pos": [765, 60], "size": [175, 62] },
+    { "id": "mail_svc", "type": "external", "label": "Mailer Service", "sublabel": "Resend RFC 2822", "pos": [1030, 340], "size": [175, 62] }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Perímetro y Sesión", "wraps": ["edge", "ssr_auth"], "pad": 16 },
+    { "kind": "region", "label": "Aplicación Next.js 16", "wraps": ["ui_app", "api_next", "api_pub"], "pad": 16 }
+  ],
+  "connections": [
+    { "id": "ag1", "from": "browser", "to": "edge", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "ag2", "from": "edge", "to": "ssr_auth", "label": "Cookies" },
+    { "id": "ag3", "from": "edge", "to": "ui_app", "label": "Dashboard" },
+    { "id": "ag4", "from": "edge", "to": "api_pub", "label": "Exento /doc", "variant": "dashed" },
+    { "id": "ag5", "from": "ui_app", "to": "api_next", "label": "REST JSON", "variant": "emphasis" },
+    { "id": "ag6", "from": "api_next", "to": "pg_db", "label": "OCC + SQL" },
+    { "id": "ag7", "from": "api_pub", "to": "pg_db", "label": "Admin SELECT", "variant": "security" },
+    { "id": "ag8", "from": "pg_db", "to": "supa_rt", "label": "CDC", "variant": "dashed" },
+    { "id": "ag9", "from": "supa_rt", "to": "ui_app", "label": "Sync vivo" },
+    { "id": "ag10", "from": "api_next", "to": "mail_svc", "label": "In-Reply-To", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo",
+      "items": [
+        "Muestra la arquitectura por capas: perímetro, presentación, API y datos",
+        "Evidencia el aislamiento de /api/public y la sincronización en vivo"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Arquitectura del Sistema.md, Edge Proxy.md, Server-First Auth.md",
+        "Supabase Clients.md, Base de Datos.md, Hooks Reactivos.md"
+      ]
+    }
+  ]
+}

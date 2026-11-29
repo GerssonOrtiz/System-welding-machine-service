@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mapa General de Módulos y Subsistemas — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/mapa_modulos_subsistemas.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "act_taller", "type": "external", "label": "Personal de Taller", "sublabel": "6 roles RBAC", "pos": [40, 80], "size": [150, 62] },
+    { "id": "act_qr", "type": "external", "label": "Cliente / Campo", "sublabel": "Escaneo QR móvil", "pos": [40, 400], "size": [150, 62] },
+
+    { "id": "edge", "type": "security", "label": "Edge Proxy", "sublabel": "proxy.ts · RBAC", "pos": [280, 80], "size": [150, 62] },
+    { "id": "auth", "type": "security", "label": "Server-First Auth", "sublabel": "layout.tsx + UserProvider", "pos": [280, 220], "size": [165, 62] },
+
+    { "id": "ui_pizarra", "type": "frontend", "label": "PizarraBoard & Cards", "sublabel": "Kanban en tiempo real", "pos": [540, 80], "size": [165, 62] },
+    { "id": "ui_detail", "type": "frontend", "label": "EquipmentDetail", "sublabel": "Expediente + 7 Modales", "pos": [540, 220], "size": [165, 62] },
+    { "id": "ui_audit", "type": "frontend", "label": "AuditoriaModelos", "sublabel": "Gantt + Forecast + NLP", "pos": [540, 340], "size": [165, 62] },
+    { "id": "ui_qr", "type": "frontend", "label": "Public QR Doc", "sublabel": "/doc/[serial] y /fr/[fr]", "pos": [280, 400], "size": [165, 62] },
+
+    { "id": "api_core", "type": "backend", "label": "API Equipment & WF", "sublabel": "OCC + Transiciones", "pos": [810, 80], "size": [165, 62] },
+    { "id": "api_parts", "type": "backend", "label": "API Parts & Logistics", "sublabel": "Despacho y devoluciones", "pos": [810, 220], "size": [165, 62] },
+    { "id": "api_stats", "type": "backend", "label": "API Stats & Users", "sublabel": "Predictivo + Admin", "pos": [810, 340], "size": [165, 62] },
+    { "id": "api_pub", "type": "backend", "label": "API Public", "sublabel": "Solo lectura (.select)", "pos": [540, 450], "size": [165, 62] },
+
+    { "id": "db_pg", "type": "database", "label": "Supabase PostgreSQL", "sublabel": "7+ tablas · RLS · Triggers", "pos": [1080, 220], "size": [175, 66] },
+    { "id": "rt", "type": "messagebus", "label": "Supabase Realtime", "sublabel": "WebSockets equipment_records", "pos": [1080, 80], "size": [175, 62] },
+    { "id": "mail", "type": "external", "label": "Mailer (Resend API)", "sublabel": "Hilos RFC 2822", "pos": [1080, 340], "size": [175, 62] },
+    { "id": "gdrive", "type": "cloud", "label": "Google Drive PDFs", "sublabel": "Informes y VRD", "pos": [810, 450], "size": [165, 62] }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Perímetro Next.js 16", "wraps": ["edge", "auth"], "pad": 16 },
+    { "kind": "region", "label": "Subsistema UI (App Router)", "wraps": ["ui_pizarra", "ui_detail", "ui_audit"], "pad": 16 },
+    { "kind": "region", "label": "Capa API Rest", "wraps": ["api_core", "api_parts", "api_stats"], "pad": 16 }
+  ],
+  "connections": [
+    { "id": "c1", "from": "act_taller", "to": "edge", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "c2", "from": "edge", "to": "auth", "label": "Cookies" },
+    { "id": "c3", "from": "edge", "to": "ui_pizarra", "label": "Sesión OK" },
+    { "id": "c4", "from": "auth", "to": "ui_detail", "label": "UserProvider" },
+    { "id": "c5", "from": "ui_pizarra", "to": "api_core", "label": "OCC / JSON" },
+    { "id": "c6", "from": "ui_detail", "to": "api_parts", "label": "Repuestos" },
+    { "id": "c7", "from": "ui_audit", "to": "api_stats", "label": "p20/p80" },
+    { "id": "c8", "from": "act_qr", "to": "ui_qr", "label": "Exento Edge" },
+    { "id": "c9", "from": "ui_qr", "to": "api_pub", "label": "GET público" },
+    { "id": "c10", "from": "api_pub", "to": "gdrive", "label": "URL PDF", "variant": "dashed" },
+    { "id": "c11", "from": "api_core", "to": "db_pg", "label": "SQL + Trigger" },
+    { "id": "c12", "from": "api_parts", "to": "db_pg", "label": "Append-only" },
+    { "id": "c13", "from": "api_stats", "to": "db_pg", "label": "Consultas" },
+    { "id": "c14", "from": "db_pg", "to": "rt", "label": "CDC", "variant": "dashed" },
+    { "id": "c15", "from": "rt", "to": "ui_pizarra", "label": "WebSocket" },
+    { "id": "c16", "from": "api_parts", "to": "mail", "label": "Reply RFC 2822", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Objetivo del Mapa",
+      "items": [
+        "Visión integral de actores, perímetro, UI, APIs y datos",
+        "Desacoplamiento entre taller (api_core) y logística (api_parts)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fuentes del Vault",
+      "items": [
+        "Arquitectura del Sistema.md, Edge Proxy.md, Server-First Auth.md",
+        "API/*.md, Componentes/*.md, Database/*.md, Infraestructura/*.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a92d3c26-435b-467e-bf0e-8e083e3d9cf9",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\architecture-mapa-documentos-20261128-225800\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\mapa_documentos_vault.html",
+  "specification": {
+    "sha256": "377b7e1945908e40ae41dc6cc9023160bb940a10bae9826f21a6f50231a13937",
+    "bytes": 2741
+  },
+  "artifact": {
+    "sha256": "81d2196e10deacdc2108b485913f12b6343fa18ebc1d1333725ecbaee3f93bab",
+    "bytes": 848294
+  }
+}

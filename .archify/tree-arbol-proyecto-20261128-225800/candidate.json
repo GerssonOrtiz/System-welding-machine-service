@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Árbol Jerárquico del Proyecto — SYNAPSE v2.6.1",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/02_ARQUITECTURA/diagramas/arbol_jerarquico_proyecto.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "direction": "right",
+    "gapX": 48,
+    "gapY": 24
+  },
+  "nodes": [
+    { "id": "synapse", "label": "SYNAPSE v2.6.1", "sublabel": "Taller de Máquinas de Soldar" },
+
+    { "id": "dim_arch", "label": "1. Arquitectura", "parent": "synapse", "sublabel": "Seguridad y principios ADR" },
+    { "id": "edge_proxy", "label": "Edge Proxy (proxy.ts)", "parent": "dim_arch", "sublabel": "Next.js 16 + RBAC" },
+    { "id": "server_auth", "label": "Server-First Auth", "parent": "dim_arch", "sublabel": "Layout + UserProvider" },
+    { "id": "occ", "label": "Concurrencia Optimista (OCC)", "parent": "dim_arch", "sublabel": "expected_status_id / 409" },
+    { "id": "rfc2822", "label": "Hilos RFC 2822", "parent": "dim_arch", "sublabel": "batch_id + Message-ID" },
+    { "id": "glass", "label": "Cyber Glassmorphism", "parent": "dim_arch", "sublabel": "WCAG AA + Tailwind" },
+
+    { "id": "dim_dom", "label": "2. Dominio y Negocio", "parent": "synapse", "sublabel": "Reglas y flujos" },
+    { "id": "wf_taller", "label": "Workflow de Taller", "parent": "dim_dom", "sublabel": "7 estados canónicos" },
+    { "id": "log_rep", "label": "Logística de Repuestos", "parent": "dim_dom", "sublabel": "parts_status desacoplado" },
+    { "id": "dna", "label": "Expediente DNA", "parent": "dim_dom", "sublabel": "Historial por serial_number" },
+    { "id": "qr_pub", "label": "Public QR Document", "parent": "dim_dom", "sublabel": "/doc/[serial] y /doc/fr/[fr]" },
+
+    { "id": "dim_api", "label": "3. Capa de API", "parent": "synapse", "sublabel": "Endpoints Next.js" },
+    { "id": "api_eq", "label": "API Equipment", "parent": "dim_api", "sublabel": "CRUD, lote, OCC, Excel" },
+    { "id": "api_parts", "label": "API Parts & Logistics", "parent": "dim_api", "sublabel": "deliver, return, toggle-service" },
+    { "id": "api_users", "label": "API Users & Auth", "parent": "dim_api", "sublabel": "Perfiles, roles, técnicos" },
+    { "id": "api_wf", "label": "API Workflow", "parent": "dim_api", "sublabel": "Estados y transiciones" },
+    { "id": "api_stats", "label": "API Stats & Predictivo", "parent": "dim_api", "sublabel": "KPIs, p20/p80, NLP, feriados" },
+    { "id": "api_pub", "label": "API Public", "parent": "dim_api", "sublabel": "Solo lectura sin sesión" },
+
+    { "id": "dim_ui", "label": "4. Componentes UI", "parent": "synapse", "sublabel": "Interfaz operativa" },
+    { "id": "pizarra", "label": "PizarraBoard & Card", "parent": "dim_ui", "sublabel": "Kanban en vivo + VIP" },
+    { "id": "eq_detail", "label": "EquipmentDetail", "parent": "dim_ui", "sublabel": "Expediente y QR" },
+    { "id": "modales", "label": "Modales de Workflow", "parent": "dim_ui", "sublabel": "7 sub-modales transaccionales" },
+    { "id": "auditoria", "label": "AuditoriaModelos", "parent": "dim_ui", "sublabel": "Gantt, forecast y NLP" },
+    { "id": "admin_mgr", "label": "Admin Managers", "parent": "dim_ui", "sublabel": "Catálogos, feriados, usuarios" },
+
+    { "id": "dim_db", "label": "5. Base de Datos", "parent": "synapse", "sublabel": "Supabase PostgreSQL" },
+    { "id": "tbl_eq", "label": "equipment_records", "parent": "dim_db", "sublabel": "Tabla nuclear de órdenes" },
+    { "id": "tbl_hist", "label": "status_history", "parent": "dim_db", "sublabel": "Auditoría inmutable (Trigger)" },
+    { "id": "tbl_wf", "label": "workflow_states / transitions", "parent": "dim_db", "sublabel": "Máquina y permisos RBAC" },
+    { "id": "tbl_parts", "label": "parts_deliveries", "parent": "dim_db", "sublabel": "Append-only de repuestos" },
+    { "id": "tbl_usr", "label": "user_profiles & holidays", "parent": "dim_db", "sublabel": "RBAC + non_business_days" },
+
+    { "id": "dim_inf", "label": "6. Infraestructura", "parent": "synapse", "sublabel": "Clientes y servicios" },
+    { "id": "supa_cli", "label": "Supabase Clients", "parent": "dim_inf", "sublabel": "server, client, middleware" },
+    { "id": "mailer", "label": "Mailer Service", "parent": "dim_inf", "sublabel": "Resend API tolerante a fallos" },
+    { "id": "hooks", "label": "Hooks Reactivos", "parent": "dim_inf", "sublabel": "useUser, Realtime, SWR" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Fuente documental",
+      "items": [
+        "Extraído de vault_context/00_Index/MOC.md",
+        "6 dimensiones técnicas confirmadas",
+        "Nota: Migraciones 026-027 fuera del Vault"
+      ]
+    }
+  ]
+}

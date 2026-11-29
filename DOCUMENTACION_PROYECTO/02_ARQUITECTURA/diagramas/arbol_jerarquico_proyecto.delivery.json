@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "af67cbe0-208c-41f4-9a23-a1793de83493",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\tree-arbol-proyecto-20261128-225800\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\02_ARQUITECTURA\\diagramas\\arbol_jerarquico_proyecto.html",
+  "specification": {
+    "sha256": "82b88fc20d5a115af8ba6923b6aaade139d2ec8814a0384ec6a5f4f22634b80a",
+    "bytes": 4680
+  },
+  "artifact": {
+    "sha256": "239cd2d6cd94dcd834a03c2aa47d10db3b35da7f2d70bab980a6246b8be276fa",
+    "bytes": 887725
+  }
+}
