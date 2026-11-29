@@ -2,7 +2,7 @@
 
 > Auditoría realizada sin modificar ni eliminar ningún archivo original del Vault.  
 > Total de archivos Markdown inventariados: **39** (36 con contenido, 3 vacíos de 0 bytes).  
-> Configuración de Obsidian adicional: 5 archivos en `vault_context/.obsidian/` (`app.json`, `appearance.json`, `core-plugins.json`, `graph.json`, `workspace.json`).
+> **Nota:** el inventario refleja el contenido del vault; las divergencias con el código se resuelven en `inconsistencias.md` y `04_DOCUMENTACION_TECNICA/`.
 
 ## 1. Índice Raíz y Archivos en Raíz del Vault
 
@@ -54,7 +54,7 @@
 | `vault_context/Database/equipment_records.md` | 1,132 B | Confirmado documentalmente | Tabla nuclear: identidad, timestamps de ciclo, URLs de informes, `parts_status`, `approved_parts`, `email_thread_*`, `batch_id`. |
 | `vault_context/Database/Historial de Migraciones.md` | 3,240 B | Confirmado documentalmente (parcialmente desactualizado) | Catálogo de migraciones SQL `001` a `025`. *(Nota: en `supabase/migrations/` existen además `026` y `027`)*. |
 | `vault_context/Database/non_business_days.md` | 856 B | Confirmado documentalmente | Feriados y días inhábiles usados por el motor predictivo. |
-| `vault_context/Database/parts_deliveries.md` | 923 B | Confirmado documentalmente | Log inmutable (`append-only`) de eventos `ENTREGA` y `DEVOLUCION`. |
+| `vault_context/Database/parts_deliveries.md` | 923 B | Confirmado documentalmente (contradicho por código) | El vault lo describe como log inmutable (`append-only`) de eventos `ENTREGA` y `DEVOLUCION`; en el código es una **columna JSONB** de `equipment_records` (Migración 019). |
 | `vault_context/Database/status_history.md` | 1,152 B | Confirmado documentalmente | Log inmutable disparado por trigger; `is_override`, `notes` (fuente NLP) y endurecimiento RLS (migración 025). |
 | `vault_context/Database/user_profiles.md` | 872 B | Confirmado documentalmente | Perfiles RBAC vinculados a `auth.users` con 6 roles (`user_role_enum`), `is_active`, `is_superadmin`. |
 | `vault_context/Database/workflow_states.md` | 1,000 B | Confirmado documentalmente | Estados del taller y unificación canónica en `Servicio culminado` (migración 024). |
@@ -75,5 +75,5 @@
 | Archivo | Tamaño | Estado | Contenido principal |
 |---|---:|---|---|
 | `vault_context/Infraestructura/Hooks Reactivos.md` | 1,157 B | Confirmado documentalmente | `useUser.tsx`, `useRealtimePizarra.ts`, `useEquipmentList.ts`, `usePageTitle.ts`. |
-| `vault_context/Infraestructura/Mailer Service.md` | 1,269 B | Confirmado documentalmente | `lib/mail/mailer.ts` sobre Resend API con 4 funciones principales y tolerancia a fallos. |
+| `vault_context/Infraestructura/Mailer Service.md` | 1,269 B | Confirmado documentalmente (parcial) | `lib/mail/mailer.ts` sobre Resend API. El vault describe 4 funciones; el código expone 11 métodos con tolerancia a fallos. |
 | `vault_context/Infraestructura/Supabase Clients.md` | 1,082 B | Confirmado documentalmente | `server.ts` (`createServerClient`, `createAdminClient`), `client.ts` y `middleware.ts` (`updateSession`). |

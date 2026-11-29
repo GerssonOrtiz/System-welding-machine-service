@@ -1,6 +1,7 @@
 # Inconsistencias, Brechas y Enlaces Rotos del Vault
 
-> Hallazgos detectados al contrastar los 39 archivos de `vault_context/` entre sí y contra la estructura visible del repositorio.
+> Hallazgos detectados al contrastar los 39 archivos de `vault_context/` entre sí y contra la estructura visible del repositorio.  
+> **Revisión de código:** 2026-11-29 — se verificaron 27 migraciones (`001`–`027`), 39 API Routes, 17 páginas y 33 componentes.
 
 ## 1. Archivos Vacíos (0 bytes)
 
@@ -24,8 +25,20 @@
 | Discrepancia | Notas involucradas | Clasificación | Detalle |
 |---|---|---|---|
 | **`UserManager.tsx` omitido en `Admin Managers.md`** | `MOC.md`, `API Users & Auth.md`, `Componentes/Admin Managers.md` | **Resuelto en código** | Se verificó que `components/admin/UserManager.tsx` **no existe**; la gestión de usuarios está implementada directamente en `app/(dashboard)/admin/usuarios/page.tsx`. |
-| **Tablas y vistas sin ficha en `Database/`** | `Historial de Migraciones.md`, `API Users & Auth.md`, `Admin Managers.md` | Incompleto | Se usan `technicians`, `catalog_brands`, `catalog_models`, `parts` y la vista `equipment_with_status`, pero no tienen archivos `.md` dedicados en `vault_context/Database/`. |
+| **Tablas y vistas sin ficha en `Database/`** | `Historial de Migraciones.md`, `API Users & Auth.md`, `Admin Managers.md` | Incompleto (cubierto en docs) | Se usan `technicians`, `catalog_brands`, `catalog_models`, `parts_catalog`, `part_compatibilities` y la vista `equipment_with_status`, pero no tienen archivos `.md` dedicados en `vault_context/Database/`. Están documentadas en `04_DOCUMENTACION_TECNICA/documentacion_tecnica.md` §09. |
+| **`parts_deliveries`: tabla vs columna** | `Database/parts_deliveries.md`, `Logistica de Repuestos.md` | **Contradictorio (Verificado en código)** | El vault la describe como tabla independiente; en `019_service_and_parts_status_separation.sql` es una **columna JSONB** de `equipment_records`. |
+| **Mailer Service: 4 funciones vs 11 métodos** | `Infraestructura/Mailer Service.md` | **Desactualizado en Vault / Actualizado en Docs** | `lib/mail/mailer.ts` expone 11 métodos (`sendBatchEquipmentEntry`, `sendEquipmentEntry`, `sendInformeODP`, `sendAprobacionVentas`, `sendReboteRepuestos`, `sendEntregaLogistica`, `sendSolicitudRepuestos`, `sendCulminadoODP`, `sendCoordinacionCliente`, `sendRectificacionIngreso`, `sendStatusChange`). El vault solo describe 4. |
+| **`workflow_states`: 9 registros vs 7 canónicos** | `Database/workflow_states.md` | **Aclarado** | La migración `006_seed_workflow.sql` siembra 9 estados; `Coordinación con el cliente`, `En espera de repuesto` y `En espera de repuesto adicional` son legacy de compatibilidad. La cadena operativa canónica es de 7 estados y `Servicio culminado` se consolida en `022`/`024`. |
 | **Nomenclatura legacy vs canónica de estado final de taller** | `Historial de Migraciones.md` (022 vs 024), `Workflow de Taller.md`, `workflow_states.md` | Confirmado documentalmente (resuelto en 024) | La migración 022 usó `Listo para entrega`, mientras la migración 024 unificó el nombre canónico en `Servicio culminado` manteniendo compatibilidad retroactiva. |
+
+## 3.1 Correcciones Aplicadas en `DOCUMENTACION_PROYECTO/`
+
+| Documento | Corrección |
+|---|---|
+| `04_DOCUMENTACION_TECNICA/documentacion_tecnica.md` | Versiones exactas del stack, métodos reales del mailer, alcance real de `createAdminClient()`, ubicaciones de componentes, campos de `equipment_records`, tablas faltantes y aclaración de estados. |
+| `00_INDICE/README.md` y `MAPA_GENERAL.md` | Conteos verificados y corrección de `parts_deliveries` como columna JSONB. |
+| `03_FLUJOS/flujo_recepcion.md` | Flujo de ingreso/lote, rectificación, `quote_status` y entrega final verificados en código. |
+| `07_PORTAL_INTERACTIVO/index.html` | Rutas de API públicas, nombres de módulos y estados `parts_status` corregidos. |
 
 ## 4. Wikilinks sin Nota Destino (`[[...]]` Huérfanos)
 

@@ -2,7 +2,20 @@
 
 > **Sistema:** SYNAPSE v2.6.1 — Gestión de Taller de Máquinas de Soldar  
 > **Fecha de generación:** 2026-11-29  
+> **Última revisión contra código:** 2026-11-29  
 > **Motor de diagramación:** Archify 3.3.2 (perfil `showcase`)
+
+### Estado de Verificación del Repositorio
+
+| Elemento | Cantidad verificada |
+|----------|--------------------:|
+| Migraciones SQL (`supabase/migrations/`) | 27 (`001`–`027`) |
+| Rutas de página (`app/**/page.tsx`) | 17 |
+| Rutas del grupo `(dashboard)` | 13 |
+| API Routes (`app/api/**/route.ts`) | 39 |
+| Componentes React (`components/**/*.tsx`) | 33 |
+| Tablas PostgreSQL + 1 vista | 11 tablas + `equipment_with_status` |
+| Archivos del vault auditado | 39 `.md` (36 con contenido, 3 vacíos) |
 
 ---
 
@@ -38,8 +51,7 @@
 - [07_flujo_informacion.html](../03_FLUJOS/diagramas/07_flujo_informacion.html)
 - [08_secuencia_transicion_occ.html](../03_FLUJOS/diagramas/08_secuencia_transicion_occ.html)
 - [09_secuencia_qr_publico.html](../03_FLUJOS/diagramas/09_secuencia_qr_publico.html)
-- [10a_estados_taller_fase1.html](../03_FLUJOS/diagramas/10a_estados_taller_fase1.html)
-- [10b_estados_taller_fase2.html](../03_FLUJOS/diagramas/10b_estados_taller_fase2.html)
+- [10_estados_taller_completo.html](../03_FLUJOS/diagramas/10_estados_taller_completo.html) *(fusión de 10a Recepción→Aprobación + 10b Reparación→Entrega)*
 - [11_estados_logistica_repuestos.html](../03_FLUJOS/diagramas/11_estados_logistica_repuestos.html)
 
 ### 04 · Documentación Técnica (`04_DOCUMENTACION_TECNICA/`)

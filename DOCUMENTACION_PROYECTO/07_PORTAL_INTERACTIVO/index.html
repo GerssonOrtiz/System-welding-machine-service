@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYNAPSE v2.6.1 â€” Portal Interactivo de DocumentaciÃ³n</title>
+  <title>SYNAPSE v2.6.1 — Portal Interactivo de Documentación</title>
   <style>
     :root {
       --bg-forge: #050811;
@@ -502,23 +502,23 @@
   <aside>
     <div class="brand">
       <span class="tag">SYNAPSE v2.6.1</span>
-      <h1>Portal de DocumentaciÃ³n</h1>
-      <p>Sistema de GestiÃ³n de Taller de MÃ¡quinas de Soldar</p>
+      <h1>Portal de Documentación</h1>
+      <p>Sistema de Gestión de Taller de Máquinas de Soldar</p>
     </div>
 
     <nav>
       <div class="nav-label">General</div>
       <button class="nav-btn active" data-section="inicio">Inicio <span class="badge">Overview</span></button>
       <button class="nav-btn" data-section="grafo">Grafo Obsidian <span class="badge">Interactivo</span></button>
-      <button class="nav-btn" data-section="resumen">Resumen Ejecutivo <span class="badge">AuditorÃ­a</span></button>
+      <button class="nav-btn" data-section="resumen">Resumen Ejecutivo <span class="badge">Auditoría</span></button>
 
       <div class="nav-label">Diagramas Archify</div>
       <button class="nav-btn" data-section="arquitectura">Arquitectura & Mapas <span class="badge">9</span></button>
       <button class="nav-btn" data-section="flujos">Flujos & Estados <span class="badge">8</span></button>
 
-      <div class="nav-label">DocumentaciÃ³n</div>
-      <button class="nav-btn" data-section="tecnica">DocumentaciÃ³n TÃ©cnica <span class="badge">22 Â§</span></button>
-      <button class="nav-btn" data-section="comercial">PresentaciÃ³n Comercial <span class="badge">Negocio</span></button>
+      <div class="nav-label">Documentación</div>
+      <button class="nav-btn" data-section="tecnica">Documentación Técnica <span class="badge">22 §</span></button>
+      <button class="nav-btn" data-section="comercial">Presentación Comercial <span class="badge">Negocio</span></button>
 
       <div class="nav-label">Consulta</div>
       <button class="nav-btn" data-section="glosario">Glosario <span class="badge">12</span></button>
@@ -530,15 +530,15 @@
     <!-- INICIO -->
     <section id="inicio" class="section active">
       <div class="page-header">
-        <h2>SYNAPSE v2.6.1 â€” Centro de DocumentaciÃ³n</h2>
-        <p>DocumentaciÃ³n integral generada a partir de <code>vault_context/</code> y diagramas validados con Archify 3.3.2.</p>
+        <h2>SYNAPSE v2.6.1 — Centro de Documentación</h2>
+        <p>Documentación integral generada a partir de <code>vault_context/</code> y diagramas validados con Archify 3.3.2.</p>
       </div>
 
       <div class="grid">
         <div class="card">
           <h3>Diagramas Archify</h3>
           <div class="kpi-val">16</div>
-          <p>Todos validados con <code>validate â†’ deliver â†’ check â†’ browser-check</code> en calidad <code>showcase</code>.</p>
+          <p>Todos validados con <code>validate → deliver → check → browser-check</code> en calidad <code>showcase</code>.</p>
         </div>
         <div class="card">
           <h3>Archivos del Vault</h3>
@@ -548,12 +548,12 @@
         <div class="card">
           <h3>Roles RBAC</h3>
           <div class="kpi-val">6 + QR</div>
-          <p><code>superadmin</code>, <code>admin</code>, <code>operaciones</code>, <code>recepcion</code>, <code>almacen</code>, <code>visualizador</code> y acceso pÃºblico QR.</p>
+          <p><code>superadmin</code>, <code>admin</code>, <code>operaciones</code>, <code>recepcion</code>, <code>almacen</code>, <code>visualizador</code> y acceso público QR.</p>
         </div>
         <div class="card">
-          <h3>Estado CanÃ³nico</h3>
+          <h3>Estado Canónico</h3>
           <div class="kpi-val">7 Fases</div>
-          <p>Workflow de taller desacoplado de logÃ­stica de repuestos (<code>parts_status</code>, Mig. 019).</p>
+          <p>Workflow de taller desacoplado de logística de repuestos (<code>parts_status</code>, Mig. 019).</p>
         </div>
       </div>
 
@@ -564,12 +564,12 @@
             <li><strong>Next.js 16 (App Router)</strong> + Edge Proxy (<code>proxy.ts</code>)</li>
             <li><strong>Server-First Auth</strong> con <code>getUser()</code> en <code>layout.tsx</code></li>
             <li><strong>Supabase PostgreSQL</strong> + RLS + Realtime WebSockets</li>
-            <li><strong>OCC</strong> (<code>expected_status_id</code> â†’ HTTP 409)</li>
+            <li><strong>OCC</strong> (<code>expected_status_id</code> → HTTP 409)</li>
             <li><strong>Resend API</strong> con hilos continuos RFC 2822 sin rollback</li>
           </ul>
         </div>
         <div class="card">
-          <h3>NavegaciÃ³n RÃ¡pida a Documentos</h3>
+          <h3>Navegación Rápida a Documentos</h3>
           <ul>
             <li><a class="doc-link" href="../00_INDICE/README.md" target="_blank">00_INDICE/README.md</a></li>
             <li><a class="doc-link" href="../01_ANALISIS/auditoria_vault.md" target="_blank">01_ANALISIS/auditoria_vault.md</a></li>
@@ -585,8 +585,8 @@
     <!-- GRAFO OBSIDIAN -->
     <section id="grafo" class="section">
       <div class="page-header">
-        <h2>Grafo de Conocimiento â€” Segundo Cerebro</h2>
-        <p>Mapa interactivo de mÃ³dulos, flujos, documentaciÃ³n vault y arquitectura. Haz clic en un nodo para explorar sus conexiones.</p>
+        <h2>Grafo de Conocimiento — Segundo Cerebro</h2>
+        <p>Mapa interactivo de módulos, flujos, documentación vault y arquitectura. Haz clic en un nodo para explorar sus conexiones.</p>
       </div>
 
       <div class="graph-controls">
@@ -594,15 +594,15 @@
         <div class="graph-filters">
           <button class="graph-filter-btn active" data-cat="all"><span class="dot" style="background:#94A3B8"></span>Todos</button>
           <button class="graph-filter-btn" data-cat="flujo"><span class="dot" style="background:#00D2FF"></span>Flujos</button>
-          <button class="graph-filter-btn" data-cat="modulo"><span class="dot" style="background:#6366F1"></span>MÃ³dulos</button>
+          <button class="graph-filter-btn" data-cat="modulo"><span class="dot" style="background:#6366F1"></span>Módulos</button>
           <button class="graph-filter-btn" data-cat="vault"><span class="dot" style="background:#10B981"></span>Vault</button>
           <button class="graph-filter-btn" data-cat="arq"><span class="dot" style="background:#F59E0B"></span>Arquitectura</button>
           <button class="graph-filter-btn" data-cat="db"><span class="dot" style="background:#F43F5E"></span>Base de Datos</button>
         </div>
         <div class="graph-actions">
-          <button class="graph-action-btn" id="graph-zoom-in">ï¼‹</button>
-          <button class="graph-action-btn" id="graph-zoom-out">ï¼</button>
-          <button class="graph-action-btn" id="graph-reset">â†º Reset</button>
+          <button class="graph-action-btn" id="graph-zoom-in">＋</button>
+          <button class="graph-action-btn" id="graph-zoom-out">－</button>
+          <button class="graph-action-btn" id="graph-reset">↺ Reset</button>
         </div>
       </div>
 
@@ -612,7 +612,7 @@
           <div class="graph-tooltip" id="graph-tooltip"></div>
           <div class="graph-legend">
             <span><span class="dot" style="background:#00D2FF"></span>Flujos</span>
-            <span><span class="dot" style="background:#6366F1"></span>MÃ³dulos</span>
+            <span><span class="dot" style="background:#6366F1"></span>Módulos</span>
             <span><span class="dot" style="background:#10B981"></span>Vault</span>
             <span><span class="dot" style="background:#F59E0B"></span>Arquitectura</span>
             <span><span class="dot" style="background:#F43F5E"></span>Base de Datos</span>
@@ -627,24 +627,24 @@
     <!-- RESUMEN EJECUTIVO -->
     <section id="resumen" class="section">
       <div class="page-header">
-        <h2>Resumen Ejecutivo y Hallazgos de AuditorÃ­a</h2>
-        <p>ClasificaciÃ³n rigurosa entre elementos confirmados, inferidos, pendientes y contradictorios.</p>
+        <h2>Resumen Ejecutivo y Hallazgos de Auditoría</h2>
+        <p>Clasificación rigurosa entre elementos confirmados, inferidos, pendientes y contradictorios.</p>
       </div>
 
       <div class="card" style="margin-bottom: 18px;">
-        <h3>Decisiones ArquitectÃ³nicas Confirmadas (ADR)</h3>
+        <h3>Decisiones Arquitectónicas Confirmadas (ADR)</h3>
         <table>
           <thead>
-            <tr><th>DecisiÃ³n</th><th>Detalle</th><th>Estado</th></tr>
+            <tr><th>Decisión</th><th>Detalle</th><th>Estado</th></tr>
           </thead>
           <tbody>
             <tr><td>Server-First Auth</td><td><code>getUser()</code> en <code>app/(dashboard)/layout.tsx</code> en lugar de <code>getSession()</code> en cliente</td><td><span class="pill ok">Confirmado</span></td></tr>
             <tr><td>Edge Proxy</td><td><code>proxy.ts</code> retorna 401 JSON en <code>/api/*</code> y restringe <code>/admin/*</code></td><td><span class="pill ok">Confirmado</span></td></tr>
-            <tr><td>Desacoplamiento LogÃ­stico</td><td><code>parts_status</code> paralelo a <code>current_status_id</code> (MigraciÃ³n 019)</td><td><span class="pill ok">Confirmado</span></td></tr>
-            <tr><td>Concurrencia Optimista</td><td>UPDATE condicional con <code>expected_status_id</code> â†’ 409 Conflict</td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Desacoplamiento Logístico</td><td><code>parts_status</code> paralelo a <code>current_status_id</code> (Migración 019)</td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Concurrencia Optimista</td><td>UPDATE condicional con <code>expected_status_id</code> → 409 Conflict</td><td><span class="pill ok">Confirmado</span></td></tr>
             <tr><td>Resiliencia de Correo</td><td>Sin rollback de BD si Resend falla; hilos RFC 2822 por <code>batch_id</code></td><td><span class="pill ok">Confirmado</span></td></tr>
-            <tr><td>UnificaciÃ³n Terminal</td><td><code>Servicio culminado</code> como estado canÃ³nico (MigraciÃ³n 024)</td><td><span class="pill ok">Confirmado</span></td></tr>
-            <tr><td>Service Role PÃºblico</td><td><code>createAdminClient()</code> exclusivo para <code>.select()</code> bajo <code>/api/public/*</code></td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Unificación Terminal</td><td><code>Servicio culminado</code> como estado canónico (Migración 024)</td><td><span class="pill ok">Confirmado</span></td></tr>
+            <tr><td>Service Role Controlado</td><td><code>createAdminClient()</code> en <code>/api/public/*</code> (solo <code>.select()</code>), <code>/api/users/*</code> y <code>force-status</code> tras verificar superadmin</td><td><span class="pill ok">Confirmado</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -653,13 +653,13 @@
         <h3>Inconsistencias y Brechas Detectadas</h3>
         <table>
           <thead>
-            <tr><th>Elemento</th><th>Hallazgo</th><th>ClasificaciÃ³n</th></tr>
+            <tr><th>Elemento</th><th>Hallazgo</th><th>Clasificación</th></tr>
           </thead>
           <tbody>
             <tr><td>3 archivos del vault</td><td><code>Capa de API (Endpoints).md</code>, <code>qrcode.react.md</code>, <code>app/(dashboard)/equipos.md</code> tienen 0 bytes</td><td><span class="pill warn">Pendiente</span></td></tr>
-            <tr><td>Migraciones 026 y 027</td><td>Verificadas en cÃ³digo: <code>026_performance_indexes.sql</code> y <code>027_quote_status_parallel.sql</code> (cotizaciones paralelas); documentadas en <code>DOCUMENTACION_PROYECTO/</code></td><td><span class="pill ok">Actualizado</span></td></tr>
-            <tr><td><code>UserManager.tsx</code></td><td>Verificado en cÃ³digo: no existe archivo separado; la gestiÃ³n de usuarios vive en <code>app/(dashboard)/admin/usuarios/page.tsx</code></td><td><span class="pill ok">Resuelto</span></td></tr>
-            <tr><td>Flujo de RecepciÃ³n</td><td>Ingreso individual/lote, rectificaciÃ³n inicial, <code>quote_status</code> paralelo y entrega final documentados en <code>03_FLUJOS/flujo_recepcion.md</code></td><td><span class="pill ok">Actualizado</span></td></tr>
+            <tr><td>Migraciones 026 y 027</td><td>Verificadas en código: <code>026_performance_indexes.sql</code> y <code>027_quote_status_parallel.sql</code> (cotizaciones paralelas); documentadas en <code>DOCUMENTACION_PROYECTO/</code></td><td><span class="pill ok">Actualizado</span></td></tr>
+            <tr><td><code>UserManager.tsx</code></td><td>Verificado en código: no existe archivo separado; la gestión de usuarios vive en <code>app/(dashboard)/admin/usuarios/page.tsx</code></td><td><span class="pill ok">Resuelto</span></td></tr>
+            <tr><td>Flujo de Recepción</td><td>Ingreso individual/lote, rectificación inicial, <code>quote_status</code> paralelo y entrega final documentados en <code>03_FLUJOS/flujo_recepcion.md</code></td><td><span class="pill ok">Actualizado</span></td></tr>
             <tr><td>Tablas sin ficha vault</td><td><code>technicians</code>, <code>catalog_brands</code>, <code>catalog_models</code>, <code>parts</code>, vista <code>equipment_with_status</code></td><td><span class="pill warn">Pendiente</span></td></tr>
             <tr><td>Dominio y PDFs</td><td>Dominio interno <code>@cabelab.local</code> y alojamiento de PDFs en Google Drive</td><td><span class="pill info">Inferido</span></td></tr>
           </tbody>
@@ -675,21 +675,21 @@
       </div>
 
       <div class="diagram-toolbar" id="arch-toolbar">
-        <button class="diag-chip active" data-src="../02_ARQUITECTURA/diagramas/01_contexto_general.html">01 Â· Contexto General</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/02_arquitectura_global.html">02 Â· Arquitectura Global</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/03_componentes_ui.html">03 Â· Componentes UI</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/04_comunicacion_integraciones.html">04 Â· ComunicaciÃ³n e Integraciones</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/05_infraestructura.html">05 Â· Infraestructura</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/arbol_jerarquico_proyecto.html">K1 Â· Ãrbol JerÃ¡rquico</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_modulos_subsistemas.html">K2 Â· Mapa de MÃ³dulos</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_dependencias.html">K3 Â· Mapa de Dependencias</button>
-        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_documentos_vault.html">K4 Â· Mapa del Vault</button>
+        <button class="diag-chip active" data-src="../02_ARQUITECTURA/diagramas/01_contexto_general.html">01 · Contexto General</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/02_arquitectura_global.html">02 · Arquitectura Global</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/03_componentes_ui.html">03 · Componentes UI</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/04_comunicacion_integraciones.html">04 · Comunicación e Integraciones</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/05_infraestructura.html">05 · Infraestructura</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/arbol_jerarquico_proyecto.html">K1 · Árbol Jerárquico</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_modulos_subsistemas.html">K2 · Mapa de Módulos</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_dependencias.html">K3 · Mapa de Dependencias</button>
+        <button class="diag-chip" data-src="../02_ARQUITECTURA/diagramas/mapa_documentos_vault.html">K4 · Mapa del Vault</button>
       </div>
 
       <div class="viewer-shell">
         <div class="viewer-bar">
-          <span id="arch-title">01 Â· Contexto General</span>
-          <a id="arch-ext" href="../02_ARQUITECTURA/diagramas/01_contexto_general.html" target="_blank">Abrir en pestaÃ±a nueva â†—</a>
+          <span id="arch-title">01 · Contexto General</span>
+          <a id="arch-ext" href="../02_ARQUITECTURA/diagramas/01_contexto_general.html" target="_blank">Abrir en pestaña nueva ↗</a>
         </div>
         <iframe id="arch-frame" src="../02_ARQUITECTURA/diagramas/01_contexto_general.html" title="Visor de Arquitectura"></iframe>
       </div>
@@ -699,70 +699,70 @@
     <section id="flujos" class="section">
       <div class="page-header">
         <h2>Diagramas de Flujos, Secuencias y Estados</h2>
-        <p>Workflow operativo, flujo de informaciÃ³n, secuencias OCC / QR y ciclos de vida.</p>
+        <p>Workflow operativo, flujo de información, secuencias OCC / QR y ciclos de vida.</p>
       </div>
 
       <div class="diagram-toolbar" id="flow-toolbar">
-        <button class="diag-chip active" data-src="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html">06 Â· Flujo Operativo Taller</button>
-        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/07_flujo_informacion.html">07 Â· Flujo de InformaciÃ³n</button>
-        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/08_secuencia_transicion_occ.html">08 Â· Secuencia OCC</button>
-        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/09_secuencia_qr_publico.html">09 Â· Secuencia QR PÃºblico</button>
-        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/10a_estados_taller_fase1.html">10a Â· Estados Taller (01â†’04)</button>
-        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/10b_estados_taller_fase2.html">10b Â· Estados Taller (04â†’07)</button>
-        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/11_estados_logistica_repuestos.html">11 Â· LogÃ­stica Repuestos</button>
+        <button class="diag-chip active" data-src="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html">06 · Flujo Operativo Taller</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/07_flujo_informacion.html">07 · Flujo de Información</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/08_secuencia_transicion_occ.html">08 · Secuencia OCC</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/09_secuencia_qr_publico.html">09 · Secuencia QR Público</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/10a_estados_taller_fase1.html">10a · Estados Taller (01→04)</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/10b_estados_taller_fase2.html">10b · Estados Taller (04→07)</button>
+        <button class="diag-chip" data-src="../03_FLUJOS/diagramas/11_estados_logistica_repuestos.html">11 · Logística Repuestos</button>
       </div>
 
       <div class="viewer-shell">
         <div class="viewer-bar">
-          <span id="flow-title">06 Â· Flujo Operativo Taller</span>
-          <a id="flow-ext" href="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html" target="_blank">Abrir en pestaÃ±a nueva â†—</a>
+          <span id="flow-title">06 · Flujo Operativo Taller</span>
+          <a id="flow-ext" href="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html" target="_blank">Abrir en pestaña nueva ↗</a>
         </div>
         <iframe id="flow-frame" src="../03_FLUJOS/diagramas/06_flujo_operativo_taller.html" title="Visor de Flujos"></iframe>
       </div>
     </section>
 
-    <!-- DOCUMENTACIÃ“N TÃ‰CNICA -->
+    <!-- DOCUMENTACIÓN TÉCNICA -->
     <section id="tecnica" class="section">
       <div class="page-header">
-        <h2>DocumentaciÃ³n TÃ©cnica (22 Secciones)</h2>
-        <p>SÃ­ntesis estructural del documento completo disponible en <code>04_DOCUMENTACION_TECNICA/documentacion_tecnica.md</code>.</p>
+        <h2>Documentación Técnica (22 Secciones)</h2>
+        <p>Síntesis estructural del documento completo disponible en <code>04_DOCUMENTACION_TECNICA/documentacion_tecnica.md</code>.</p>
       </div>
 
       <div class="grid">
         <div class="card">
-          <h3>01â€“04 Â· Fundamentos y Seguridad</h3>
+          <h3>01–04 · Fundamentos y Seguridad</h3>
           <ul>
             <li>Principios: Server-First, Desacoplamiento, OCC, Trazabilidad</li>
             <li>Stack: Next.js 16, React, SWR, Tailwind, Supabase, Resend, Zod</li>
-            <li>Edge Proxy (<code>proxy.ts</code>): exenciones pÃºblicas y 401 JSON</li>
+            <li>Edge Proxy (<code>proxy.ts</code>): exenciones públicas y 401 JSON</li>
             <li>Server-First Auth con <code>getUser()</code> y 6 roles RBAC</li>
           </ul>
         </div>
         <div class="card">
-          <h3>05â€“08 Â· LÃ³gica de Dominio y APIs</h3>
+          <h3>05–08 · Lógica de Dominio y APIs</h3>
           <ul>
-            <li>Workflow de Taller de 7 estados canÃ³nicos</li>
-            <li>OCC: <code>expected_status_id</code> y resoluciÃ³n de colisiones 409</li>
-            <li>LogÃ­stica paralela: <code>SIN_REPUESTOS</code> â†” <code>PARCIAL</code> â†” <code>COMPLETO</code></li>
+            <li>Workflow de Taller de 7 estados canónicos</li>
+            <li>OCC: <code>expected_status_id</code> y resolución de colisiones 409</li>
+            <li>Logística paralela: <code>SIN_REPUESTOS</code> ↔ <code>PARCIAL</code> ↔ <code>COMPLETO</code></li>
             <li>APIs: Equipment, Parts, Public, Stats &amp; Predictivo, Users &amp; Auth</li>
           </ul>
         </div>
         <div class="card">
-          <h3>09â€“14 Â· Datos, MensajerÃ­a y UI</h3>
+          <h3>09–14 · Datos, Mensajería y UI</h3>
           <ul>
             <li>PostgreSQL + RLS endurecido (Mig. 023 y 025) + triggers inmutables</li>
             <li>Hilos RFC 2822 por <code>batch_id</code> con tolerancia a fallos</li>
-            <li>QR PÃºblico en <code>/doc/[serial]</code> y <code>/doc/fr/[fr]</code></li>
-            <li>Cyber Glassmorphism (<code>#050811</code>, <code>#0E1424</code> sÃ³lido en dropdowns)</li>
+            <li>QR Público en <code>/doc/[serial]</code> y <code>/doc/fr/[fr]</code></li>
+            <li>Cyber Glassmorphism (<code>#050811</code>, <code>#0E1424</code> sólido en dropdowns)</li>
           </ul>
         </div>
         <div class="card">
-          <h3>15â€“22 Â· Predictivo, DNA y Brechas</h3>
+          <h3>15–22 · Predictivo, DNA y Brechas</h3>
           <ul>
-            <li>Motor predictivo: percentiles p20/p80, dÃ­as hÃ¡biles, NLP de retrasos</li>
-            <li>Expediente DNA histÃ³rico por <code>serial_number</code></li>
-            <li>Prioridades VIP (0â€“3 estrellas, Mig. 011)</li>
-            <li>SecciÃ³n 19 documenta explÃ­citamente vacÃ­os y contradicciones</li>
+            <li>Motor predictivo: percentiles p20/p80, días hábiles, NLP de retrasos</li>
+            <li>Expediente DNA histórico por <code>serial_number</code></li>
+            <li>Prioridades VIP (0–3 estrellas, Mig. 011)</li>
+            <li>Sección 19 documenta explícitamente vacíos y contradicciones</li>
           </ul>
         </div>
       </div>
@@ -770,66 +770,66 @@
       <div class="card">
         <h3>Documento Completo</h3>
         <p>Accede a las 22 secciones detalladas con tablas de endpoints, esquemas, reglas de negocio y glosario completo.</p>
-        <a class="doc-link" href="../04_DOCUMENTACION_TECNICA/documentacion_tecnica.md" target="_blank">Abrir documentacion_tecnica.md â†—</a>
+        <a class="doc-link" href="../04_DOCUMENTACION_TECNICA/documentacion_tecnica.md" target="_blank">Abrir documentacion_tecnica.md ↗</a>
       </div>
     </section>
 
-    <!-- PRESENTACIÃ“N COMERCIAL -->
+    <!-- PRESENTACIÓN COMERCIAL -->
     <section id="comercial" class="section">
       <div class="page-header">
-        <h2>DocumentaciÃ³n Comercial y de Negocio</h2>
-        <p>Enfoque claro y sin jerga tÃ©cnica para direcciÃ³n y operaciÃ³n, disponible en <code>05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md</code>.</p>
+        <h2>Documentación Comercial y de Negocio</h2>
+        <p>Enfoque claro y sin jerga técnica para dirección y operación, disponible en <code>05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md</code>.</p>
       </div>
 
       <div class="grid">
         <div class="card">
           <h3>Propuesta de Valor</h3>
-          <p>Control integral de mÃ¡quinas de soldar desde recepciÃ³n hasta entrega, eliminando puntos ciegos entre taller, almacÃ©n y cliente final.</p>
+          <p>Control integral de máquinas de soldar desde recepción hasta entrega, eliminando puntos ciegos entre taller, almacén y cliente final.</p>
         </div>
         <div class="card">
           <h3>Diferenciadores Operativos</h3>
           <ul>
             <li>Tablero en tiempo real sin recargas manuales</li>
-            <li>Taller y almacÃ©n trabajan en paralelo sin bloqueos</li>
-            <li>Consulta mÃ³vil pÃºblica con cÃ³digo QR</li>
-            <li>Historial clÃ­nico acumulado (Expediente DNA)</li>
+            <li>Taller y almacén trabajan en paralelo sin bloqueos</li>
+            <li>Consulta móvil pública con código QR</li>
+            <li>Historial clínico acumulado (Expediente DNA)</li>
           </ul>
         </div>
         <div class="card">
           <h3>Transparencia Comercial</h3>
-          <p>No se inventan cifras de ROI, costos ni SLAs que no estÃ©n respaldados en el vault; las Ã¡reas pendientes quedan explÃ­citamente declaradas.</p>
+          <p>No se inventan cifras de ROI, costos ni SLAs que no estén respaldados en el vault; las áreas pendientes quedan explícitamente declaradas.</p>
         </div>
       </div>
 
       <div class="card">
         <h3>Documento Completo</h3>
-        <a class="doc-link" href="../05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md" target="_blank">Abrir presentacion_comercial.md â†—</a>
+        <a class="doc-link" href="../05_DOCUMENTACION_COMERCIAL/presentacion_comercial.md" target="_blank">Abrir presentacion_comercial.md ↗</a>
       </div>
     </section>
 
     <!-- GLOSARIO -->
     <section id="glosario" class="section">
       <div class="page-header">
-        <h2>Glosario TÃ©cnico y Operativo</h2>
-        <p>TÃ©rminos clave del dominio SYNAPSE v2.6.1.</p>
+        <h2>Glosario Técnico y Operativo</h2>
+        <p>Términos clave del dominio SYNAPSE v2.6.1.</p>
       </div>
 
       <div class="card">
         <table>
-          <thead><tr><th>TÃ©rmino</th><th>DefiniciÃ³n</th></tr></thead>
+          <thead><tr><th>Término</th><th>Definición</th></tr></thead>
           <tbody>
-            <tr><td><code>OCC</code></td><td>Optimistic Concurrency Control â€” validaciÃ³n vÃ­a <code>expected_status_id</code> que devuelve 409 ante colisiones</td></tr>
-            <tr><td><code>ODP</code></td><td>Orden de DiagnÃ³stico y Presupuesto â€” informe preliminar PDF generado tras diagnÃ³stico</td></tr>
-            <tr><td><code>VRD</code></td><td>VerificaciÃ³n, RevisiÃ³n y DevoluciÃ³n â€” certificado/informe tÃ©cnico final de cierre</td></tr>
-            <tr><td><code>FR</code></td><td>Folio de RecepciÃ³n â€” cÃ³digo correlativo de ingreso del equipo</td></tr>
-            <tr><td><code>DNA</code></td><td>Expediente histÃ³rico acumulado de una mÃ¡quina fÃ­sica por su nÃºmero de serie</td></tr>
-            <tr><td><code>batch_id</code></td><td>UUID que agrupa mÃºltiples equipos ingresados juntos bajo un Ãºnico hilo de correo</td></tr>
-            <tr><td><code>parts_status</code></td><td>Estado logÃ­stico desacoplado: <code>SIN_REPUESTOS</code>, <code>PARCIAL</code>, <code>COMPLETO</code></td></tr>
-            <tr><td><code>TOCTOU</code></td><td>Time Of Check to Time Of Use â€” condiciÃ³n de carrera mitigada por OCC</td></tr>
-            <tr><td><code>RLS</code></td><td>Row Level Security â€” polÃ­ticas de aislamiento de filas por rol en PostgreSQL/Supabase</td></tr>
-            <tr><td><code>RFC 2822</code></td><td>EstÃ¡ndar de cabeceras de correo (<code>In-Reply-To</code>, <code>References</code>) para hilos continuos</td></tr>
+            <tr><td><code>OCC</code></td><td>Optimistic Concurrency Control — validación vía <code>expected_status_id</code> que devuelve 409 ante colisiones</td></tr>
+            <tr><td><code>ODP</code></td><td>Orden de Diagnóstico y Presupuesto — informe preliminar PDF generado tras diagnóstico</td></tr>
+            <tr><td><code>VRD</code></td><td>Verificación, Revisión y Devolución — certificado/informe técnico final de cierre</td></tr>
+            <tr><td><code>FR</code></td><td>Folio de Recepción — código correlativo de ingreso del equipo</td></tr>
+            <tr><td><code>DNA</code></td><td>Expediente histórico acumulado de una máquina física por su número de serie</td></tr>
+            <tr><td><code>batch_id</code></td><td>UUID que agrupa múltiples equipos ingresados juntos bajo un único hilo de correo</td></tr>
+            <tr><td><code>parts_status</code></td><td>Estado logístico desacoplado: <code>SIN_REPUESTOS</code>, <code>PARCIAL</code>, <code>COMPLETO</code></td></tr>
+            <tr><td><code>TOCTOU</code></td><td>Time Of Check to Time Of Use — condición de carrera mitigada por OCC</td></tr>
+            <tr><td><code>RLS</code></td><td>Row Level Security — políticas de aislamiento de filas por rol en PostgreSQL/Supabase</td></tr>
+            <tr><td><code>RFC 2822</code></td><td>Estándar de cabeceras de correo (<code>In-Reply-To</code>, <code>References</code>) para hilos continuos</td></tr>
             <tr><td><code>Service Role</code></td><td>Llave administrativa de Supabase restringida en <code>/api/public/*</code> a lecturas <code>.select()</code></td></tr>
-            <tr><td><code>Cyber Glassmorphism</code></td><td>Sistema visual oscuro con transparencias calibradas y dropdowns sÃ³lidos <code>#0E1424</code></td></tr>
+            <tr><td><code>Cyber Glassmorphism</code></td><td>Sistema visual oscuro con transparencias calibradas y dropdowns sólidos <code>#0E1424</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -843,27 +843,27 @@
       </div>
 
       <div class="card">
-        <h3>CategorÃ­as Fuente</h3>
+        <h3>Categorías Fuente</h3>
         <table>
           <thead><tr><th>Carpeta del Vault</th><th>Archivos</th><th>Estado</th></tr></thead>
           <tbody>
             <tr><td><code>00_Index/</code></td><td><code>MOC.md</code></td><td><span class="pill ok">1 con contenido</span></td></tr>
             <tr><td><code>Arquitectura/</code></td><td>Arquitectura, OCC, Cyber Glassmorphism, Edge Proxy, Hilos RFC 2822, Server-First Auth</td><td><span class="pill ok">6 con contenido</span></td></tr>
-            <tr><td><code>Dominio/</code></td><td>Reglas de Negocio, Expediente DNA, LogÃ­stica, Public QR, Workflow de Taller</td><td><span class="pill ok">5 con contenido</span></td></tr>
+            <tr><td><code>Dominio/</code></td><td>Reglas de Negocio, Expediente DNA, Logística, Public QR, Workflow de Taller</td><td><span class="pill ok">5 con contenido</span></td></tr>
             <tr><td><code>API/</code></td><td>Equipment, Parts &amp; Logistics, Public, Stats &amp; Predictivo, Users &amp; Auth, Workflow</td><td><span class="pill ok">6 con contenido</span></td></tr>
             <tr><td><code>Database/</code></td><td>Base de Datos, equipment_records, Migraciones, non_business_days, parts_deliveries, status_history, user_profiles, workflow_states, workflow_transitions</td><td><span class="pill ok">9 con contenido</span></td></tr>
             <tr><td><code>Componentes/</code></td><td>Admin Managers, AuditoriaModelos, EquipmentDetail, Modales, PizarraBoard, PizarraCard</td><td><span class="pill ok">6 con contenido</span></td></tr>
             <tr><td><code>Infraestructura/</code></td><td>Hooks Reactivos, Mailer Service, Supabase Clients</td><td><span class="pill ok">3 con contenido</span></td></tr>
-            <tr><td>RaÃ­z y <code>app/</code></td><td><code>Capa de API (Endpoints).md</code>, <code>qrcode.react.md</code>, <code>app/(dashboard)/equipos.md</code></td><td><span class="pill warn">3 vacÃ­os (0 bytes)</span></td></tr>
+            <tr><td>Raíz y <code>app/</code></td><td><code>Capa de API (Endpoints).md</code>, <code>qrcode.react.md</code>, <code>app/(dashboard)/equipos.md</code></td><td><span class="pill warn">3 vacíos (0 bytes)</span></td></tr>
           </tbody>
         </table>
-        <a class="doc-link" href="../08_REFERENCIAS/referencias.md" target="_blank">Ver catÃ¡logo completo en referencias.md â†—</a>
+        <a class="doc-link" href="../08_REFERENCIAS/referencias.md" target="_blank">Ver catálogo completo en referencias.md ↗</a>
       </div>
     </section>
   </main>
 
   <script>
-    // NavegaciÃ³n principal
+    // Navegación principal
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
@@ -897,58 +897,58 @@
     bindToolbar('arch-toolbar', 'arch-frame', 'arch-title', 'arch-ext');
     bindToolbar('flow-toolbar', 'flow-frame', 'flow-title', 'flow-ext');
 
-    // â”€â”€â”€ GRAFO OBSIDIAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── GRAFO OBSIDIAN ────────────────────────────────────────────────────────
     (function () {
       /* ---- DATA ---- */
       const CAT_COLOR = { flujo: '#00D2FF', modulo: '#6366F1', vault: '#10B981', arq: '#F59E0B', db: '#F43F5E' };
-      const CAT_LABEL = { flujo: 'Flujo', modulo: 'MÃ³dulo', vault: 'Vault', arq: 'Arquitectura', db: 'Base de Datos' };
+      const CAT_LABEL = { flujo: 'Flujo', modulo: 'Módulo', vault: 'Vault', arq: 'Arquitectura', db: 'Base de Datos' };
       const CAT_R    = { flujo: 22, modulo: 18, vault: 16, arq: 20, db: 16 };
 
       const NODES = [
         // Flujos
-        { id: 'flujo-recepcion',    cat: 'flujo',  label: 'Flujo RecepciÃ³n',        desc: 'Ingreso individual/lote, rectificaciÃ³n inicial, quote_status paralelo y entrega final. Rol recepcion.' },
-        { id: 'workflow-taller',    cat: 'flujo',  label: 'Workflow Taller',         desc: 'Cadena canÃ³nica de 7 estados: diagnÃ³stico â†’ aprobado â†’ mantenimiento â†’ culminado â†’ entregado.' },
-        { id: 'logistica-repuestos',cat: 'flujo',  label: 'LogÃ­stica Repuestos',     desc: 'parts_status paralelo (Mig. 019): PENDIENTE, SOLICITADO, EN_TRANSITO, RECIBIDO.' },
-        { id: 'qr-publico',         cat: 'flujo',  label: 'Flujo QR PÃºblico',        desc: 'Acceso pÃºblico vÃ­a /api/public/[fr_number] con createAdminClient() de solo lectura.' },
-        { id: 'occ-concurrencia',   cat: 'flujo',  label: 'OCC Concurrencia',        desc: 'UPDATE condicional con expected_status_id â†’ HTTP 409 Conflict si estado difiere.' },
+        { id: 'flujo-recepcion',    cat: 'flujo',  label: 'Flujo Recepción',        desc: 'Ingreso individual/lote, rectificación inicial, quote_status paralelo y entrega final. Rol recepcion.' },
+        { id: 'workflow-taller',    cat: 'flujo',  label: 'Workflow Taller',         desc: 'Cadena canónica de 7 estados: diagnóstico → aprobado → mantenimiento → culminado → entregado.' },
+        { id: 'logistica-repuestos',cat: 'flujo',  label: 'Logística Repuestos',     desc: 'parts_status paralelo (Mig. 019): SIN_REPUESTOS, PARCIAL, COMPLETO.' },
+        { id: 'qr-publico',         cat: 'flujo',  label: 'Flujo QR Público',        desc: 'Acceso público vía /api/public/equipment/fr/[fr] y /api/public/equipment/serial/[serial] con createAdminClient() de solo lectura.' },
+        { id: 'occ-concurrencia',   cat: 'flujo',  label: 'OCC Concurrencia',        desc: 'UPDATE condicional con expected_status_id → HTTP 409 Conflict si estado difiere.' },
         { id: 'hilo-correo',        cat: 'flujo',  label: 'Hilo Correo RFC 2822',    desc: 'Resend API: hilos continuos por batch_id. Sin rollback de BD si Resend falla.' },
-        // MÃ³dulos
-        { id: 'mod-equipos',        cat: 'modulo', label: 'MÃ³dulo Equipos',          desc: 'app/(dashboard)/equipos/ â€” vista de expediente individual con EquipmentDetail.tsx.' },
-        { id: 'mod-pizarra',        cat: 'modulo', label: 'MÃ³dulo Pizarra',          desc: 'app/(dashboard)/dashboard/ â€” board kanban PizarraBoard + PizarraCard, Realtime WebSockets.' },
-        { id: 'mod-taller',         cat: 'modulo', label: 'MÃ³dulo Taller',           desc: 'app/(dashboard)/taller/ â€” filtra equipos en dos columnas (diagnÃ³stico | aprobado/mantenimiento).' },
-        { id: 'mod-dashboard',      cat: 'modulo', label: 'Dashboard Principal',     desc: 'RaÃ­z del Ã¡rea autenticada. Layout server-first con getUser() en app/(dashboard)/layout.tsx.' },
-        { id: 'mod-dna',            cat: 'modulo', label: 'MÃ³dulo DNA / Historial',  desc: 'app/(dashboard)/historial/ â€” Expediente DNA con historial completo de estados.' },
-        { id: 'mod-estadisticas',   cat: 'modulo', label: 'MÃ³dulo EstadÃ­sticas',     desc: 'app/(dashboard)/estadisticas/ â€” mÃ©tricas y grÃ¡ficos de gestiÃ³n de servicio.' },
-        { id: 'mod-auditoria',      cat: 'modulo', label: 'MÃ³dulo AuditorÃ­a',        desc: 'app/(dashboard)/auditoria-modelos/ â€” auditorÃ­a de modelos y trazabilidad.' },
-        { id: 'mod-admin',          cat: 'modulo', label: 'Admin Panel',             desc: 'app/(dashboard)/admin/ â€” gestiÃ³n de usuarios, catÃ¡logos y configuraciÃ³n.' },
-        { id: 'mod-buscar',         cat: 'modulo', label: 'MÃ³dulo BÃºsqueda',         desc: 'app/(dashboard)/buscar/ â€” bÃºsqueda global por fr_number, serial_number, cliente.' },
-        { id: 'api-equipment',      cat: 'modulo', label: 'API Equipment',           desc: '/api/equipment â€” CRUD completo, importaciÃ³n xlsx, exportaciÃ³n CSV, update-quote-status.' },
-        { id: 'api-stats',          cat: 'modulo', label: 'API Stats',               desc: '/api/stats â€” mÃ©tricas agregadas de servicios y tiempos de atenciÃ³n.' },
-        { id: 'api-users',          cat: 'modulo', label: 'API Users',               desc: '/api/users â€” gestiÃ³n de usuarios autenticados (superadmin/admin).' },
-        { id: 'api-workflow',       cat: 'modulo', label: 'API Workflow',            desc: '/api/workflow â€” transiciones de estado con OCC y validaciÃ³n de roles.' },
-        { id: 'api-public',         cat: 'modulo', label: 'API Public',              desc: '/api/public/[fr_number] â€” lectura pÃºblica de expediente vÃ­a QR, sin auth.' },
+        // Módulos
+        { id: 'mod-equipos',        cat: 'modulo', label: 'Módulo Equipos',          desc: 'app/(dashboard)/equipos/ — vista de expediente individual con EquipmentDetail.tsx.' },
+        { id: 'mod-pizarra',        cat: 'modulo', label: 'Módulo Pizarra',          desc: 'app/(dashboard)/pizarra/ + components/pizarra/ — board kanban PizarraBoard + PizarraCard, Realtime WebSockets.' },
+        { id: 'mod-taller',         cat: 'modulo', label: 'Módulo Taller',           desc: 'app/(dashboard)/taller/ — filtra equipos en dos columnas (diagnóstico | aprobado/mantenimiento).' },
+        { id: 'mod-dashboard',      cat: 'modulo', label: 'Dashboard Principal',     desc: 'Raíz del área autenticada. Layout server-first con getUser() en app/(dashboard)/layout.tsx.' },
+        { id: 'mod-dna',            cat: 'modulo', label: 'Módulo DNA / Historial',  desc: 'app/(dashboard)/dna/ — Expediente DNA por serial_number; app/(dashboard)/historial/ es el listado histórico general.' },
+        { id: 'mod-estadisticas',   cat: 'modulo', label: 'Módulo Estadísticas',     desc: 'app/(dashboard)/estadisticas/ — métricas y gráficos de gestión de servicio.' },
+        { id: 'mod-auditoria',      cat: 'modulo', label: 'Módulo Auditoría',        desc: 'app/(dashboard)/auditoria-modelos/ — auditoría de modelos y trazabilidad.' },
+        { id: 'mod-admin',          cat: 'modulo', label: 'Admin Panel',             desc: 'app/(dashboard)/admin/ — gestión de usuarios, catálogos y configuración.' },
+        { id: 'mod-buscar',         cat: 'modulo', label: 'Módulo Búsqueda',         desc: 'app/(dashboard)/buscar/ — búsqueda global por fr_number, serial_number, cliente.' },
+        { id: 'api-equipment',      cat: 'modulo', label: 'API Equipment',           desc: '/api/equipment — CRUD, ingreso individual/lote, importación xlsx, exportación xlsx/CSV y quote_status.' },
+        { id: 'api-stats',          cat: 'modulo', label: 'API Stats',               desc: '/api/stats — métricas agregadas de servicios y tiempos de atención.' },
+        { id: 'api-users',          cat: 'modulo', label: 'API Users',               desc: '/api/users — gestión de usuarios autenticados (superadmin/admin).' },
+        { id: 'api-workflow',       cat: 'modulo', label: 'API Workflow',            desc: '/api/workflow — transiciones de estado con OCC y validación de roles.' },
+        { id: 'api-public',         cat: 'modulo', label: 'API Public',              desc: '/api/public/equipment/fr/[fr] y /api/public/equipment/serial/[serial] — lectura pública vía QR, sin auth.' },
         // Vault
         { id: 'vault-arquitectura', cat: 'vault',  label: 'Vault: Arquitectura',    desc: '6 archivos: Arquitectura General, OCC, Cyber Glassmorphism, Edge Proxy, Hilos RFC 2822, Server-First Auth.' },
-        { id: 'vault-dominio',      cat: 'vault',  label: 'Vault: Dominio',         desc: '5 archivos: Reglas de Negocio, Expediente DNA, LogÃ­stica, Public QR, Workflow de Taller.' },
+        { id: 'vault-dominio',      cat: 'vault',  label: 'Vault: Dominio',         desc: '5 archivos: Reglas de Negocio, Expediente DNA, Logística, Public QR, Workflow de Taller.' },
         { id: 'vault-api',          cat: 'vault',  label: 'Vault: API',             desc: '6 archivos: Equipment, Parts & Logistics, Public, Stats & Predictivo, Users & Auth, Workflow.' },
         { id: 'vault-componentes',  cat: 'vault',  label: 'Vault: Componentes',     desc: '6 archivos: Admin Managers, AuditoriaModelos, EquipmentDetail, Modales, PizarraBoard, PizarraCard.' },
         { id: 'vault-database',     cat: 'vault',  label: 'Vault: Database',        desc: '9 archivos: tablas principales, migraciones, non_business_days, workflow_states, workflow_transitions.' },
         { id: 'vault-infra',        cat: 'vault',  label: 'Vault: Infraestructura', desc: '3 archivos: Hooks Reactivos, Mailer Service, Supabase Clients.' },
         // Arquitectura
-        { id: 'edge-proxy',         cat: 'arq',    label: 'Edge Proxy',             desc: 'proxy.ts (middleware): 401 JSON en /api/* sin sesiÃ³n; restringe /admin/* a superadmin/admin.' },
-        { id: 'server-auth',        cat: 'arq',    label: 'Server-First Auth',      desc: 'getUser() en app/(dashboard)/layout.tsx â€” no getSession() en cliente. SSR seguro.' },
+        { id: 'edge-proxy',         cat: 'arq',    label: 'Edge Proxy',             desc: 'proxy.ts: 401 JSON en /api/* sin sesión; /admin/usuarios, /admin/workflow y /admin/configuracion solo superadmin.' },
+        { id: 'server-auth',        cat: 'arq',    label: 'Server-First Auth',      desc: 'getUser() en app/(dashboard)/layout.tsx — no getSession() en cliente. SSR seguro.' },
         { id: 'supabase',           cat: 'arq',    label: 'Supabase',               desc: 'PostgreSQL + RLS + Realtime WebSockets. createServerClient() / createAdminClient().' },
-        { id: 'resend-mailer',      cat: 'arq',    label: 'Resend Mailer',          desc: 'lib/mailer.ts â€” Resend API. Hilos RFC 2822 sin rollback si falla el envÃ­o.' },
-        { id: 'workflow-engine',    cat: 'arq',    label: 'Workflow Engine',        desc: 'lib/workflow.ts â€” mÃ¡quina de estados con transiciones y validaciÃ³n de roles.' },
-        { id: 'cyber-glassmorphism',cat: 'arq',    label: 'Cyber Glassmorphism',    desc: 'Sistema visual: bg #050811, transparencias calibradas, dropdowns sÃ³lidos #0E1424, accent cyan.' },
+        { id: 'resend-mailer',      cat: 'arq',    label: 'Resend Mailer',          desc: 'lib/mail/mailer.ts — Resend API. Hilos RFC 2822 sin rollback si falla el envío.' },
+        { id: 'workflow-engine',    cat: 'arq',    label: 'Workflow Engine',        desc: 'lib/workflow/engine.ts — máquina de estados con transiciones y validación de roles.' },
+        { id: 'cyber-glassmorphism',cat: 'arq',    label: 'Cyber Glassmorphism',    desc: 'Sistema visual: bg #050811, transparencias calibradas, dropdowns sólidos #0E1424, accent cyan.' },
         // Base de Datos
         { id: 'tbl-equipment-records',  cat: 'db', label: 'equipment_records',      desc: 'Tabla principal: fr_number, serial_number, current_status_id, parts_status, quote_status, OCC.' },
-        { id: 'tbl-workflow-states',    cat: 'db', label: 'workflow_states',         desc: '9 estados en seed (006), cadena canÃ³nica de 7. Incluye legacy y Control de Calidad.' },
+        { id: 'tbl-workflow-states',    cat: 'db', label: 'workflow_states',         desc: '9 estados en seed (006), cadena canónica de 7. Incluye legacy y Control de Calidad.' },
         { id: 'tbl-status-history',     cat: 'db', label: 'status_history',          desc: 'Historial inmutable de transiciones de estado por equipo. Base del Expediente DNA.' },
-        { id: 'tbl-parts-deliveries',   cat: 'db', label: 'parts_deliveries',        desc: 'Entregas de repuestos por equipo. Ligada a parts_status paralelo (Mig. 019).' },
+        { id: 'tbl-parts-deliveries',   cat: 'db', label: 'parts_deliveries',        desc: 'Columna JSONB append-only en equipment_records (Mig. 019). No es una tabla independiente.' },
         { id: 'tbl-user-profiles',      cat: 'db', label: 'user_profiles',           desc: 'Perfil de usuario con rol: superadmin, admin, operaciones, recepcion, almacen, visualizador.' },
-        { id: 'mig-027',                cat: 'db', label: 'Mig. 027: quote_status',  desc: '027_quote_status_parallel.sql â€” columna quote_status: PENDIENTE, EN_COTIZACION, COTIZACION_LISTA.' },
-        { id: 'mig-026',                cat: 'db', label: 'Mig. 026: Ãndices',       desc: '026_performance_indexes.sql â€” 4 Ã­ndices: fr_number, serial_number, status+date_in, OCC.' },
+        { id: 'mig-027',                cat: 'db', label: 'Mig. 027: quote_status',  desc: '027_quote_status_parallel.sql — columna quote_status: PENDIENTE, EN_COTIZACION, COTIZACION_LISTA.' },
+        { id: 'mig-026',                cat: 'db', label: 'Mig. 026: Índices',       desc: '026_performance_indexes.sql - UPPER(fr_number), UPPER(serial_number), (current_status_id, date_in) y OCC (id, current_status_id).' },
       ];
 
       const EDGES_RAW = [
@@ -1167,7 +1167,7 @@
             ctx.font        = `${isSelected ? 600 : 400} ${zoom > 0.8 ? 11 : 9}px -apple-system,sans-serif`;
             ctx.textAlign   = 'center';
             ctx.textBaseline= 'top';
-            const shortLabel = n.label.length > 18 ? n.label.substring(0, 16) + 'â€¦' : n.label;
+            const shortLabel = n.label.length > 18 ? n.label.substring(0, 16) + '…' : n.label;
             ctx.fillText(shortLabel, n.x, n.y + r + 4);
           }
         });
@@ -1331,7 +1331,7 @@
       simulateLayout();
       draw();
     })();
-    // â”€â”€â”€ FIN GRAFO OBSIDIAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── FIN GRAFO OBSIDIAN ────────────────────────────────────────────────────
   </script>
 </body>
 </html>

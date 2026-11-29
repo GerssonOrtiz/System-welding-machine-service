@@ -60,7 +60,7 @@
 | `equipment_records.md` | Con contenido | Tabla nuclear de órdenes, URLs, hilos y logística |
 | `Historial de Migraciones.md` | Con contenido | Catálogo SQL de migraciones 001 a 025 |
 | `non_business_days.md` | Con contenido | Feriados y días inhábiles |
-| `parts_deliveries.md` | Con contenido | Log inmutable (append-only) de entregas/devoluciones |
+| `Database/parts_deliveries.md` | Con contenido (contradicho por código) | El vault la describe como log inmutable; en el código es una **columna JSONB** de `equipment_records` (Migración 019) |
 | `status_history.md` | Con contenido | Log inmutable de auditoría vía trigger SQL |
 | `user_profiles.md` | Con contenido | Perfiles RBAC vinculados a Supabase Auth |
 | `workflow_states.md` | Con contenido | Estados del taller (`Servicio culminado`) |
@@ -116,4 +116,20 @@
 
 ---
 
-*Generado: 2026-11-29 · SYNAPSE v2.6.1*
+## 9. Verificación Contra Código Fuente (2026-11-29)
+
+| Elemento | Estado verificado |
+|----------|-------------------|
+| Migraciones SQL | `001`–`027` en `supabase/migrations/` |
+| API Routes | 39 archivos `route.ts` en `app/api/` |
+| Páginas | 17 (`app/**/page.tsx`), 13 dentro de `(dashboard)` |
+| Componentes | 33 archivos `.tsx` en `components/` |
+| Tablas + vista | 11 tablas + `equipment_with_status` |
+| Mailer | 11 métodos exportados en `lib/mail/mailer.ts` |
+| `createAdminClient()` | `/api/public/*` (solo lectura), `/api/users/*` y `force-status` |
+
+**Divergencias principales resueltas:** `parts_deliveries` es columna JSONB (no tabla); la importación Excel no usa Zod; el vault cita 4 funciones del mailer cuando existen 11; `workflow_states` contiene 9 registros con 7 estados canónicos.
+
+---
+
+*Generado: 2026-11-29 · SYNAPSE v2.6.1 · Vault auditado + verificación directa en código fuente*

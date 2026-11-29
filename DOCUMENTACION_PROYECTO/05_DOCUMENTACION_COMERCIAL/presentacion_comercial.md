@@ -1,7 +1,7 @@
 # Presentación Comercial — SYNAPSE v2.6.1
 ## Plataforma de Gestión Integral para Taller de Equipos de Soldadura
 
-> **Nota de rigor:** Este documento describe únicamente las capacidades operativas confirmadas en la documentación del sistema. No incluye proyecciones financieras, porcentajes de ROI, costos de implementación ni métricas de SLA no documentadas.
+> **Nota de rigor:** Este documento describe únicamente las capacidades operativas confirmadas en la documentación del sistema y verificadas en el código fuente el **2026-11-29**. No incluye proyecciones financieras, porcentajes de ROI, costos de implementación ni métricas de SLA no documentadas.
 
 ---
 
@@ -68,7 +68,8 @@ Cada persona dentro de la organización accede únicamente a las funciones que l
 
 ## 5. Beneficios Operativos Comprobables
 
-- **Trazabilidad completa e inmutable:** Cada cambio de estado y cada entrega o devolución de repuestos queda registrada con fecha, usuario y notas, sin posibilidad de alteración posterior.
+- **Trazabilidad completa:** Cada cambio de estado queda registrado por trigger SQL en `status_history`; cada entrega o devolución de repuestos se agrega como evento en `parts_deliveries` con fecha, usuario y notas, sin que la interfaz permita editar o borrar eventos anteriores.
+- **Cotizaciones sin frenar el taller:** El estado de cotización (`PENDIENTE`, `EN_COTIZACION`, `COTIZACION_LISTA`) avanza en paralelo al flujo técnico y no bloquea el diagnóstico ni la reparación.
 - **Continuidad operativa:** El desacoplamiento entre taller y almacén, junto con la tolerancia a fallos en notificaciones externas, evita detenciones innecesarias en la operación diaria.
 - **Transparencia hacia el cliente:** Acceso móvil inmediato vía QR a fichas e informes en PDF y seguimiento ordenado por correo electrónico.
 - **Decisiones basadas en datos reales:** Visibilidad sobre carga actual del taller, equipos con atraso y comportamiento histórico por modelo.
@@ -84,4 +85,4 @@ Para una propuesta comercial formal hacia cliente final o directorio, los siguie
 
 ---
 
-*Generado: 2026-11-29 · SYNAPSE v2.6.1 · Basado en documentación verificada del Vault*
+*Generado: 2026-11-29 · SYNAPSE v2.6.1 · Vault auditado + verificación directa en código fuente*

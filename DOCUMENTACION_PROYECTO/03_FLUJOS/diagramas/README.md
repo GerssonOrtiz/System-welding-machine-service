@@ -21,13 +21,13 @@
 
 | # | Diagrama | Tipo | Archivo | Notas |
 |---|----------|------|---------|-------|
-| 10a | Estados Taller — Recepción a Aprobación (01→04) | lifecycle | [10a_estados_taller_fase1.html](10a_estados_taller_fase1.html) | Split por ancho (7 estados) |
-| 10b | Estados Taller — Reparación a Entrega (04→07) | lifecycle | [10b_estados_taller_fase2.html](10b_estados_taller_fase2.html) | Split por ancho (7 estados) |
+| 10 | Estados Taller — Ciclo Completo (01→07) | lifecycle | [10a_estados_taller_fase1.html](10a_estados_taller_fase1.html) + [10b_estados_taller_fase2.html](10b_estados_taller_fase2.html) | Nodo de enlace: **Aprobado (04)** |
 | 11 | Estados Logística de Repuestos | lifecycle | [11_estados_logistica_repuestos.html](11_estados_logistica_repuestos.html) | |
 
 > [!NOTE]
-> Los diagramas `10a` y `10b` representan juntos el ciclo completo del workflow de taller (7 estados).
-> El estado **Aprobado** (step 04) es el nodo de enlace entre ambos diagramas.
+> Los diagramas `10a` y `10b` representan juntos el **ciclo completo del workflow de taller** (7 estados canónicos).
+> El estado **Aprobado** (04) es el nodo de enlace: 10a cubre Recepción→Aprobación y 10b cubre Reparación→Entrega.
+> El diagrama unificado en Mermaid se encuentra en `04_DOCUMENTACION_TECNICA/documentacion_tecnica.md § 05`.
 
 ---
 

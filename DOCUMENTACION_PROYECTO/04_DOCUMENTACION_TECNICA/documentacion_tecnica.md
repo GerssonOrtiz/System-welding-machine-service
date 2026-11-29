@@ -23,36 +23,70 @@
 
 ## 02. Stack Tecnológico
 
+> **Versiones verificadas en `package.json`** (revisión 2026-11-29).
+
 ### Frontend y Framework
 
 | Tecnología | Versión | Rol |
 |-----------|---------|-----|
-| Next.js | 16 (App Router) | Framework web principal con SSR, RSC y Edge Middleware |
-| React | — | UI interactiva (Server Components + Client Components) |
-| Tailwind CSS | — | Sistema de estilos (Cyber Glassmorphism) |
-| SWR | — | Gestión de caché reactiva y revalidación automática |
-| qrcode.react | — | Generación de códigos QR en componentes cliente |
+| Next.js | `16.2.7` (App Router) | Framework web principal con SSR, RSC y Proxy/Middleware |
+| React / React DOM | `19.2.4` | UI interactiva (Server Components + Client Components) |
+| TypeScript | `^5` | Tipado estático |
+| Tailwind CSS | `3.4.19` | Sistema de estilos (Cyber Glassmorphism) |
+| SWR | `2.4.1` | Gestión de caché reactiva y revalidación automática |
+| qrcode.react | `4.2.0` | Generación de códigos QR en componentes cliente |
+| lucide-react | `1.18.0` | Iconografía de la interfaz |
+| sonner | `2.0.7` | Notificaciones toast |
+| Radix UI | Dialog `1.1.15`, Dropdown `2.1.16`, Select `2.2.6` | Primitivas accesibles para modales y menús |
+| react-hook-form + @hookform/resolvers | `7.77.0` / `5.4.0` | Formularios y validación en cliente |
+| clsx + tailwind-merge | `2.1.1` / `3.6.0` | Composición segura de clases Tailwind |
 
 > [!NOTE]
 > Next.js 16 introduce cambios breaking respecto a versiones anteriores. Ver `node_modules/next/dist/docs/` antes de modificar cualquier código del framework. **[Confirmado — AGENTS.md]**
 
 ### Backend e Infraestructura
 
-| Tecnología | Rol |
-|-----------|-----|
-| Supabase (PostgreSQL) | Base de datos relacional con RLS, Triggers y Realtime WebSockets |
-| Supabase Auth SSR | Autenticación con cookies HTTP-only seguras |
-| Resend API | Correo transaccional con soporte RFC 2822 |
-| Zod | Validación de esquemas en importación masiva Excel `.xlsx` |
+| Tecnología | Versión | Rol |
+|-----------|---------|-----|
+| Supabase (PostgreSQL) | `@supabase/supabase-js 2.107.0` | Base de datos relacional con RLS, Triggers y Realtime WebSockets |
+| Supabase Auth SSR | `@supabase/ssr 0.10.3` | Autenticación con cookies HTTP-only seguras |
+| Resend API | `resend 6.12.4` | Correo transaccional con soporte RFC 2822 |
+| Zod | `4.4.3` | Validación de creación, transiciones, usuarios y modales |
+| xlsx | `0.18.5` | Importación y exportación de Excel `.xlsx` / CSV |
+
+### Variables de Entorno Requeridas
+
+| Variable | Uso |
+|----------|-----|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anónima (cliente y SSR con RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clave service role (solo servidor; bypass de RLS controlado) |
+| `RESEND_API_KEY` | Envío de correos transaccionales |
+| `TZ` | Zona horaria del servidor (por defecto `America/Lima`) |
+
+`lib/env.ts` centraliza la lectura y validación de estas variables. `.env.local` no debe versionarse.
 
 ### Clientes de Supabase (`lib/supabase/`) **[Confirmado — `Supabase Clients.md`]**
 
 | Módulo | Contexto de Uso |
 |--------|----------------|
 | `server.ts` (`createServerClient`) | Server Components, API Routes — lee y sincroniza cookies HTTP-only |
-| `server.ts` (`createAdminClient`) | Endpoints `/api/public/*` exclusivamente; sólo usa `.select()` |
+| `server.ts` (`createAdminClient`) | `/api/public/*` (sólo `.select()`), `/api/users/*` y `force-status`; siempre después de verificar superadmin |
 | `client.ts` (`createClient`) | Componentes cliente; gestiona canal WebSocket Realtime |
-| `middleware.ts` (`updateSession`) | Edge Proxy; valida expiración y refresca tokens perimetralmente |
+| `middleware.ts` (`updateSession`) | Proxy/Middleware; valida expiración y refresca tokens perimetralmente |
+
+### Módulos Transversales (`lib/`) **[Confirmado en código fuente]**
+
+| Módulo | Responsabilidad |
+|--------|-----------------|
+| `lib/api/auth.ts` | `requireAuth()` y `requireSuperadmin()` para API Routes |
+| `lib/workflow/engine.ts` | `WorkflowEngine`: valida transiciones y calcula estados siguientes por rol |
+| `lib/mail/mailer.ts` | Cliente Resend y plantillas de correo RFC 2822 |
+| `lib/stats/model-forecast.ts` | Percentiles, días hábiles, clasificación NLP y estadística por modelo |
+| `lib/validations/equipment.schema.ts` | Esquemas Zod de equipos, transiciones y modales |
+| `lib/validations/user.schema.ts` | Esquemas Zod de login, registro y administración de usuarios |
+| `lib/env.ts` | Validación temprana de variables de entorno |
+| `lib/supabase/client.ts` | Cliente de navegador con `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
 
 ---
 
@@ -134,8 +168,9 @@ app/(dashboard)/layout.tsx
 
 ### Helpers de Autorización en API
 
-- `requireAuth()` — Verifica sesión activa; retorna `401` si no hay sesión
-- `requireSuperadmin()` — Exige `is_superadmin = true`; retorna `403` si falla
+- `requireAuth()` — Valida sesión con `getUser()`, carga `user_profiles` y rechaza cuentas inactivas (`401`/`404`/`403`)
+- `requireSuperadmin()` — Exige `role === 'superadmin'` **y** `is_superadmin = true`; retorna `403` si falla
+- `createAdminClient()` — Bypass de RLS con service role. Se usa en `/api/public/*` (solo lectura), `/api/users/*` y `/api/equipment/[id]/force-status`, siempre después de validar permisos. **[Confirmado en código fuente]**
 
 ---
 
@@ -143,23 +178,42 @@ app/(dashboard)/layout.tsx
 
 ### Máquina de Estados (`current_status_id`) **[Confirmado — `Workflow de Taller.md`, `workflow_states.md`]**
 
-```
-En espera de diagnóstico  (01)
-        ↓ inicia diagnóstico (Mecánico/Operaciones)
-En diagnóstico             (02)
-        ↓ genera ODP — informe preliminar PDF
-Pendiente de aprobación    (03)
-        ↓ Ventas aprueba presupuesto
-Aprobado                   (04)  ──→ [Dispara parts_status = 'SIN_REPUESTOS' en paralelo]
-        ↓ Operaciones inicia trabajo en banco
-En mantenimiento           (05)
-        ↓ ODP adjunta informe final + certificado VRD
-Servicio culminado         (06)  ← ESTADO CANÓNICO (Migración 024; reemplaza "Listo para entrega")
-        ↓ Recepción entrega equipo a cliente
-Entregado                  (07)  ← TERMINAL
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> EsperaDiagnostico : Ingreso (recepcion / admin)
+
+    EsperaDiagnostico : En espera de diagnóstico (01)
+    EnDiagnostico : En diagnóstico (02)
+    PendienteAprobacion : Pendiente de aprobación (03)
+    Aprobado : Aprobado (04)
+    EnMantenimiento : En mantenimiento (05)
+    ServicioCulminado : Servicio culminado (06)
+    Entregado : Entregado (07)
+
+    EsperaDiagnostico --> EnDiagnostico : inicia diagnóstico\n(operaciones)
+    EnDiagnostico --> PendienteAprobacion : genera ODP / PDF
+    PendienteAprobacion --> Aprobado : aprueba presupuesto\n(recepcion / admin)
+    Aprobado --> EnMantenimiento : inicia trabajo en banco\n(operaciones)
+    EnMantenimiento --> ServicioCulminado : informe final + VRD\n(operaciones)
+    EnMantenimiento --> Entregado : bypass directo\n(Mig. 019)
+    ServicioCulminado --> Entregado : entrega al cliente\n(recepcion / operaciones)
+    Entregado --> [*]
+
+    note right of Aprobado
+        Dispara parts_status = SIN_REPUESTOS
+        en paralelo (logística independiente)
+    end note
+    note right of ServicioCulminado
+        Estado canónico (Mig. 024)
+        Reemplaza "Listo para entrega"
+    end note
 ```
 
-**Transición directa (Migración 022):** `En mantenimiento` → `Entregado` (bypass al culminado en casos especiales).
+> [!NOTE]
+> La tabla `workflow_states` conserva **9 registros sembrados** en la migración 006 (`Coordinación con el cliente`, `En espera de repuesto` y `En espera de repuesto adicional` son estados legacy de compatibilidad). La **cadena canónica operativa es de 7 estados**, y `Servicio culminado` se incorpora en las migraciones 022/024. **[Confirmado en código fuente: `006_seed_workflow.sql`, `024_unify_servicio_culminado_state.sql`]**
+
+**Transición directa (Migración 019):** `En mantenimiento` → `Entregado` (bypass al culminado en casos especiales). La migración 022 agregó el paso intermedio `Listo para entrega`, que la migración 024 renombró a `Servicio culminado`.
 
 ### Reglas de Transición
 
@@ -237,6 +291,49 @@ Cada entrega o devolución genera un evento no editable en `parts_deliveries` (a
 ### 7.1 Flujo de Recepción y Cotizaciones Paralelas **[Confirmado en código fuente]**
 
 El rol `recepcion` opera un ciclo completo documentado en detalle en [`03_FLUJOS/flujo_recepcion.md`](../03_FLUJOS/flujo_recepcion.md):
+
+```mermaid
+flowchart TD
+    A["🧾 Ingreso Individual o en Lote\nEquipmentForm.tsx → POST /api/equipment/create\nquote_status = PENDIENTE\ncurrent_status = En espera de diagnóstico"] --> B
+
+    B{"¿Datos correctos?"}
+    B -- "Sí" --> C
+    B -- "Rectificar\n(solo en estado inicial)" --> A
+
+    C["📋 Seguimiento Paralelo de Cotización\nEquipmentDetail.tsx → POST .../update-quote-status\n⚡ No bloquea ni altera current_status_id"]
+
+    C --> D1["PENDIENTE\n(valor por defecto)"]
+    D1 --> D2["EN_COTIZACION\nCotizando / En Proceso"]
+    D2 --> D3["COTIZACION_LISTA\nCotización Lista"]
+
+    C --> E["⚙️ Flujo Técnico de Taller\nworkflow_states → current_status_id\n(avanza independiente de quote_status)"]
+
+    D3 --> F
+    E --> F
+
+    F["✅ Aprobación de Presupuesto\nPendiente de aprobación → Aprobado\nRoles: recepcion / admin / superadmin"]
+
+    F --> G["🔧 Reparación + Logística en paralelo\nEn mantenimiento (taller)\nparts_status (almacén)"]
+
+    G --> H["🏁 Servicio culminado\n(estado canónico — Mig. 024)"]
+
+    H --> I["📦 Entrega al Cliente\nServicio culminado → Entregado TERMINAL\nRoles: recepcion / operaciones / admin"]
+
+    style A fill:#1a2744,stroke:#00D2FF,color:#e2e8f0
+    style C fill:#1a2744,stroke:#38BDF8,color:#e2e8f0
+    style D1 fill:#2d1f44,stroke:#6366F1,color:#e2e8f0
+    style D2 fill:#2d2444,stroke:#6366F1,color:#e2e8f0
+    style D3 fill:#1f3344,stroke:#00D2FF,color:#e2e8f0
+    style E fill:#0f2a1a,stroke:#22c55e,color:#e2e8f0
+    style F fill:#2a1f10,stroke:#f59e0b,color:#e2e8f0
+    style G fill:#0f2a1a,stroke:#22c55e,color:#e2e8f0
+    style H fill:#1a1f10,stroke:#84cc16,color:#e2e8f0
+    style I fill:#1a0f10,stroke:#f43f5e,color:#e2e8f0
+```
+
+> [!NOTE]
+> La cotización paralela (`quote_status`) corre en un carril independiente: `PENDIENTE → EN_COTIZACION → COTIZACION_LISTA`. Esta transición se registra en `status_history` para trazabilidad, pero **nunca bloquea** el avance del `current_status_id` en el flujo técnico de taller. **[Confirmado — Migración 027]**
+
 1. **Ingreso individual o por lote** desde `/equipos` (`EquipmentForm.tsx` → `POST /api/equipment/create`): normaliza campos a mayúsculas, valida FRs únicos, auto-registra marcas/modelos y envía un único correo consolidado con `batch_id`.
 2. **Rectificación inicial** (`PUT /api/equipment/[id]/update`): permitida a `recepcion` únicamente mientras el equipo permanece en `En espera de diagnóstico`.
 3. **Cotización paralela (`quote_status`, Migración 027):** `PENDIENTE` → `EN_COTIZACION` → `COTIZACION_LISTA` vía `POST /api/equipment/[id]/update-quote-status` desde `EquipmentDetail.tsx`, registrando auditoría en `status_history` sin bloquear `current_status_id`.
@@ -259,10 +356,13 @@ El rol `recepcion` opera un ciclo completo documentado en detalle en [`03_FLUJOS
 | POST | `/api/equipment/[id]/update-status` | Transición de workflow con OCC |
 | POST | `/api/equipment/[id]/force-status` | Override forzado (sólo `superadmin`) |
 | POST | `/api/equipment/[id]/update-quote-status` | Estado paralelo de cotización para Recepción (`PENDIENTE`, `EN_COTIZACION`, `COTIZACION_LISTA`) |
-| GET | `/api/equipment/export` | Exportación a Excel `.xlsx` o `.csv` |
+| GET | `/api/equipment/export` | Exportación `.xlsx` (por defecto) o `.csv` vía `?format=` |
 | POST | `/api/equipment/import` | Carga masiva Excel vía `xlsx` con validación imperativa en servidor |
 | GET | `/api/equipment/search` | Búsqueda por FR, serie, cliente, marca o modelo |
 | GET | `/api/equipment/serial/[serial]` | Expediente DNA histórico por serie |
+
+> [!NOTE]
+> `POST /api/equipment/import` parsea el archivo con `xlsx` y valida de forma imperativa; **no usa Zod**, a diferencia de `create`, `update-status`, `force-status` y `update-quote-status`. **[Confirmado en código fuente]**
 
 ### 8.1b Catálogos y Clientes (`/api/clients`, `/api/catalog/`, `/api/workflow/`) **[Confirmado en código fuente]**
 
@@ -290,7 +390,7 @@ El rol `recepcion` opera un ciclo completo documentado en detalle en [`03_FLUJOS
 | GET | `/api/public/equipment/fr/[fr]` | Ficha pública por número FR |
 
 > [!IMPORTANT]
-> Los endpoints `/api/public/` usan exclusivamente `createAdminClient()` con cláusulas `.select()`. Ningún POST, PUT o DELETE está permitido bajo esta ruta.
+> Los endpoints `/api/public/` usan `createAdminClient()` únicamente con cláusulas `.select()`. Ningún POST, PUT o DELETE está permitido bajo esta ruta. `createAdminClient()` también se usa en `/api/users/*` y en `force-status`, siempre después de validar superadmin. **[Confirmado en código fuente]**
 
 ### 8.4 Stats & Predictivo **[Confirmado — `API Stats & Predictivo.md`]**
 
@@ -319,28 +419,40 @@ El rol `recepcion` opera un ciclo completo documentado en detalle en [`03_FLUJOS
 
 ## 09. Base de Datos
 
-### Tablas Principales **[Confirmado — `Base de Datos.md`]**
+### Tablas Principales **[Confirmado en código fuente — `types/database.types.ts` y migraciones]**
 
 | Tabla | Propósito |
 |-------|-----------|
 | `equipment_records` | Tabla nuclear: órdenes de trabajo, estados, URLs, hilos, logística |
-| `workflow_states` | Definición de los 7 estados canónicos del taller |
+| `workflow_states` | Definición de estados (9 sembrados en 006; cadena canónica de 7) |
 | `workflow_transitions` | Matriz de transiciones válidas y `allowed_roles[]` |
 | `status_history` | Log inmutable de auditoría (insert-only, trigger automático) |
-| `parts_deliveries` | Registro inmutable de entregas y devoluciones de repuestos |
 | `user_profiles` | Perfiles RBAC vinculados a `auth.users` de Supabase |
 | `non_business_days` | Feriados para cálculo de lead time en días hábiles |
-| `technicians` | Catálogo de mecánicos [no tiene archivo en vault — pendiente de validar] |
+| `technicians` | Catálogo maestro de mecánicos (`007_technicians.sql`) |
+| `catalog_brands` | Catálogo de marcas (`010_parts_and_compatibility.sql`) |
+| `catalog_models` | Catálogo de modelos por marca (`010`) |
+| `parts_catalog` | Catálogo de repuestos (`010`) |
+| `part_compatibilities` | Compatibilidad repuesto ↔ marca/modelo (`010`) |
 
-### Campos Clave de `equipment_records` **[Confirmado — `equipment_records.md`]**
+**Vista:** `equipment_with_status` — JOIN de `equipment_records` con `workflow_states`; expone `status_name`, `status_color`, `is_terminal`, `days_elapsed`, `phase_1_days`/`phase_2_days`/`phase_3_days`, `assigned_technicians`, `quote_status` y los campos de la tabla base.
+
+> [!IMPORTANT]
+> **`parts_deliveries` no es una tabla independiente.** En el código es una **columna JSONB** de `equipment_records` (Migración 019), con historial append-only por convención de la API. El vault la describe como tabla; esta documentación prevalece sobre el vault en los puntos verificados en código. **[Confirmado en código fuente: `019_service_and_parts_status_separation.sql`, `deliver-parts/route.ts`]**
+
+### Campos Clave de `equipment_records` **[Confirmado en código fuente]**
 
 ```
-Identidad:   id (UUID), fr_number, serial_number, brand, model, client_name
-Timestamps:  date_in, date_diagnostic, date_approved, date_repaired, date_out
-Estados:     current_status_id (FK → workflow_states), priority_level (0-3 VIP)
+Identidad:   id (UUID), fr_number (único), report_number, serial_number, brand, model, client_name
+Servicio:    service_type (GARANTIA_CABELAB | GARANTIA_ESAB | REVISION_GENERAL)
+Estados:     current_status_id (FK → workflow_states), priority_level (0-3 VIP), is_priority
+Cotización:  quote_status (PENDIENTE | EN_COTIZACION | COTIZACION_LISTA) — Migración 027
+Timestamps:  date_in, start_diagnosis_at, end_diagnosis_at, pending_approval_at,
+             approval_at, start_maintenance_at, end_maintenance_at, finalized_at, updated_at
+Técnicos:    assigned_technician_ids (INTEGER[])
 Documentos:  report_url, service_report_url, vrd_certificate_url (Google Drive)
-Logística:   parts_status, approved_parts (JSONB)
-Hilos:       email_thread_id, email_thread_subject, batch_id (UUID)
+Logística:   parts_status, approved_parts (JSONB), parts_deliveries (JSONB)
+Hilos:       email_thread_id, email_thread_subject, email_cc (TEXT[]), batch_id (UUID)
 ```
 
 ### Row Level Security (RLS)
@@ -366,12 +478,13 @@ El vault documenta 25 migraciones (001–025). En `supabase/migrations/` existen
 ```
 POST /api/equipment/create (lote N equipos)
   → batch_id generado
-  → 1 único correo consolidado (sendIngresoTaller)
+  → 1 único correo consolidado (mailer.sendBatchEquipmentEntry)
   → email_thread_id = <Message-ID normalizado>
   → email_thread_subject = "[Asunto Base]"
   
 POST /api/equipment/[id]/update-status (cada transición)
-  → sendTransicionEstado(email_thread_id, email_thread_subject)
+  → mailer.sendInformeODP / sendAprobacionVentas / sendSolicitudRepuestos /
+    sendCulminadoODP / sendCoordinacionCliente según el salto
   → Cabeceras: In-Reply-To + References
   → Asunto: "RE: [Asunto Base]"
   → Hilo continuo en Gmail / Outlook
@@ -379,12 +492,21 @@ POST /api/equipment/[id]/update-status (cada transición)
 
 ### Funciones del Mailer Service (`lib/mail/mailer.ts`)
 
+El módulo exporta el objeto `mailer`; todos los métodos capturan errores y devuelven `MailerResult` sin hacer rollback de la base de datos.
+
 | Función | Disparador |
 |---------|-----------|
-| `sendIngresoTaller()` | Creación de orden (individual o lote) |
-| `sendTransicionEstado()` | Cambio de `current_status_id` |
+| `sendBatchEquipmentEntry()` | Creación de orden individual o en lote (correo consolidado) |
+| `sendEquipmentEntry()` | Alias compatible para un solo equipo |
+| `sendInformeODP()` | Transición con informe de diagnóstico/ODP |
+| `sendAprobacionVentas()` | Aprobación de presupuesto por Ventas |
+| `sendSolicitudRepuestos()` | Solicitud de repuestos al Almacén |
 | `sendEntregaLogistica()` | `deliver-parts` por Almacén |
 | `sendReboteRepuestos()` | `return-parts` (devolución) |
+| `sendCulminadoODP()` | Cierre técnico / Servicio culminado |
+| `sendCoordinacionCliente()` | Coordinación con el cliente |
+| `sendRectificacionIngreso()` | Rectificación de datos de ingreso |
+| `sendStatusChange()` | Fallback genérico (override `force-status` u otras transiciones) |
 
 ### Tolerancia a Fallos
 Si Resend falla: se captura el error, se emite log informativo, se retorna `{ success: true, warning: '...' }`. **La base de datos no hace rollback.** La continuidad operativa del taller siempre tiene prioridad sobre la notificación.
@@ -407,8 +529,8 @@ Si Resend falla: se captura el error, se emite log informativo, se retorna `{ su
 
 ### Seguridad del Acceso Público
 - CORS abierto (acceso desde cualquier navegador móvil)
-- Exento en Edge Proxy
-- `createAdminClient()` con exclusividad `.select()` — sin escritura posible
+- Exento en el Proxy (`/doc` y `/api/public`)
+- `createAdminClient()` limitado a `.select()` — sin escritura posible en esta ruta
 
 ---
 
@@ -418,13 +540,16 @@ Si Resend falla: se captura el error, se emite log informativo, se retorna `{ su
 
 | Componente | Ubicación | Función |
 |-----------|-----------|---------|
-| `PizarraBoard` | `app/(dashboard)/pizarra/` | Tablero Kanban en tiempo real (WebSocket) |
-| `PizarraCard` | — | Tarjeta de equipo con chip de `parts_status` |
-| `EquipmentDetail` | — | Vista detallada; genera QR; sube informes PDF |
-| `StatusChangeModal` | — | Modal de transición workflow con OCC |
-| `AuditoriaModelos` | — | Vista analítica: KPIs, Gantt por fase, Forecast, NLP |
-| `Admin Managers` | `app/(dashboard)/admin/` | `TechnicianManager`, `HolidayCalendarManager`, `BrandModelManager`, `PartManager` (gestión de usuarios integrada en `admin/usuarios/page.tsx`) |
-| `Modales de Workflow` | — | ModalEntregaRepuestos, ModalDevolucionRepuestos, ModalEntregaLogistica |
+| `PizarraBoard` | `components/pizarra/PizarraBoard.tsx` | Tablero Kanban en tiempo real (WebSocket) |
+| `PizarraCard` | `components/pizarra/PizarraCard.tsx` | Tarjeta de equipo con chip de `parts_status` y prioridad VIP |
+| `EquipmentDetail` | `components/equipment/EquipmentDetail.tsx` | Vista detallada; genera QR; sube informes PDF |
+| `EquipmentForm` / `EquipmentTable` | `components/equipment/` | Ingreso individual/lote y listado operativo |
+| `StatusChangeModal` | `components/equipment/StatusChangeModal.tsx` | Modal de transición workflow con OCC |
+| `AuditoriaModelos` | `app/(dashboard)/auditoria-modelos/page.tsx` + `components/auditoria/` | Vista analítica: KPIs, Gantt por fase, Forecast, NLP |
+| `Admin Managers` | `components/admin/` | `TechnicianManager`, `HolidayCalendarManager`, `BrandModelManager`, `PartManager` (usuarios integrado en `admin/usuarios/page.tsx`) |
+| `Modales de Workflow` | `components/equipment/modals/` | 7 modales: `ModalAprobacionVentas`, `ModalCoordinacionCliente`, `ModalCulminadoODP`, `ModalDevolucionRepuestos`, `ModalEntregaLogistica`, `ModalEntregaRepuestos`, `ModalInformeODP` |
+| UI base | `components/ui/` | `CabelabLogo`, `EmptyState`, `ToasterProvider` |
+| Layout | `components/layout/` | `DashboardShell`, `Navbar`, `Sidebar` |
 
 > [!NOTE]
 > Verificado en código: `components/admin/UserManager.tsx` no existe como archivo separado; la administración de usuarios reside en `app/(dashboard)/admin/usuarios/page.tsx`. **[Confirmado en código fuente]**
@@ -435,12 +560,15 @@ Si Resend falla: se captura el error, se emite log informativo, se retorna `{ su
 
 **[Confirmado — `Hooks Reactivos.md`]**
 
-| Hook | Propósito |
-|------|-----------|
-| `useUser` / `UserProvider` | Contexto de identidad en cliente (perfil pre-validado en servidor) |
-| `useRealtimePizarra` | Canal WebSocket Realtime; muta caché SWR en eventos INSERT/UPDATE |
-| `useEquipmentList` | Paginación, filtros facetados y revalidación reactiva |
-| `usePageTitle` | Sincroniza título del navegador con la vista activa |
+| Hook | Archivo | Propósito |
+|------|---------|-----------|
+| `useUser` / `UserProvider` | `hooks/useUser.tsx` | Contexto de identidad en cliente (perfil pre-validado en servidor) |
+| `useRealtimePizarra` | `hooks/useRealtimePizarra.ts` | Canal WebSocket Realtime; muta caché SWR en eventos INSERT/UPDATE |
+| `useEquipmentList` | `hooks/useEquipmentList.ts` | Paginación, filtros facetados y revalidación reactiva |
+| `useDashboardStats` | `hooks/useEquipmentList.ts` | KPIs globales desde `/api/stats` |
+| `useEquipmentSearch` | `hooks/useEquipmentList.ts` | Búsqueda con debounce contra `/api/equipment/search` |
+| `useEquipmentDetail` | `hooks/useEquipmentList.ts` | Detalle, historial y próximos estados de un equipo |
+| `usePageTitle` | `hooks/usePageTitle.ts` | Sincroniza título del navegador con la vista activa |
 
 ---
 
@@ -464,9 +592,11 @@ Menús flotantes, modales y listas desplegables usan **fondo 100% sólido** (`#0
 
 ### Tarjetas de Vidrio (`.glass-card`)
 ```css
-background: rgba(12, 17, 32, 0.82);
-backdrop-filter: blur(28px);
-filter: saturate(200%);
+background: rgba(12, 17, 32, 0.78);
+backdrop-filter: blur(28px) saturate(190%);
+border: 1px solid rgba(255, 255, 255, 0.09);
+box-shadow: 0 14px 44px 0 rgba(0, 0, 0, 0.65),
+            inset 0 1px 1px 0 rgba(255, 255, 255, 0.12);
 ```
 
 ---
@@ -484,8 +614,20 @@ filter: saturate(200%);
   - **Lead time estimado** en días hábiles (descontando `non_business_days`)
   - **Categorización NLP** de motivos de retraso extraídos de notas en `status_history`
 
+### Implementación (`lib/stats/model-forecast.ts`)
+
+| Función | Propósito |
+|---------|-----------|
+| `diffDays()` | Diferencia en días entre dos fechas ISO |
+| `median()` / `average()` | Estadística descriptiva de muestras |
+| `percentile()` | Percentiles p20/p80 por fase |
+| `addBusinessDays()` | Suma de días hábiles descontando fines de semana y `non_business_days` |
+| `classifyDelayFactors()` | Clasificación NLP de motivos de retraso |
+| `computeModelDeepStats()` | Desglose avanzado por modelo |
+| `computeModelSummaries()` | Resumen comparativo entre modelos |
+
 > [!NOTE]
-> No hay resultados de benchmarks, pruebas de carga (K6) ni SLAs documentados en el vault. Métricas de rendimiento están **pendientes de validar**.
+> No hay resultados de benchmarks, pruebas de carga (K6) ni SLAs documentados en el vault. Existe `DOC_PERFORMANCE_LOAD_TEST_K6.md` en la raíz, pero sus resultados están **pendientes de validar**.
 
 ---
 
@@ -525,13 +667,15 @@ Los equipos tienen un campo `priority_level` con rango `0-3 estrellas`:
 | 005 | RLS inicial (aislamiento por rol) |
 | 013 | Hilos RFC 2822 (`email_thread_id`) |
 | 018 | Lotes (`batch_id`) y asunto invariado |
-| 019 | **Desacoplamiento taller/repuestos** (hito arquitectónico) |
-| 022 | Transición directa mantenimiento → Entregado |
+| 019 | **Desacoplamiento taller/repuestos** (hito arquitectónico); añade `parts_status`, `approved_parts` y `parts_deliveries` (JSONB) |
+| 020 | Tabla `non_business_days` para lead time en días hábiles |
+| 021 | URLs de informe de servicio y certificado VRD |
+| 022 | Transición directa mantenimiento → Listo para entrega |
 | 023 | Fix RLS catálogo case-insensitive |
 | 024 | **Unificación `Servicio culminado`** (estado canónico terminal técnico) |
 | 025 | Endurecimiento RLS en `status_history` |
-| 026 | Índices de rendimiento (`fr_number`, `serial_number`, OCC, pizarra) |
-| 027 | **Flujo paralelo de cotizaciones** (`quote_status` para Recepción) |
+| 026 | Índices de rendimiento (`UPPER(fr_number)`, `UPPER(serial_number)`, `current_status_id + date_in`, OCC) |
+| 027 | **Flujo paralelo de cotizaciones** (`quote_status` para Recepción) y actualización de `equipment_with_status` |
 
 ---
 
@@ -542,15 +686,16 @@ Los equipos tienen un campo `priority_level` con rango `0-3 estrellas`:
 
 | Elemento | Estado | Acción Recomendada |
 |---------|--------|--------------------|
-| `Capa de API (Endpoints).md` | Archivo vacío (0 bytes) | Completar con endpoints completos del sistema |
-| `qrcode.react.md` | Archivo vacío (0 bytes) | Documentar versión, configuración y opciones QR usadas |
-| `app/(dashboard)/equipos.md` | Archivo vacío (0 bytes) | Documentar la vista `/equipos` y sus filtros |
-| `UserManager.tsx` | **Resuelto en código:** no existe archivo separado; la gestión reside en `app/(dashboard)/admin/usuarios/page.tsx` | Documentar en `Admin Managers.md` |
-| Mig. 026 (`performance_indexes`) | **Documentado en `DOCUMENTACION_PROYECTO/`** (pendiente en Vault) | Actualizar `Historial de Migraciones.md` |
-| Mig. 027 (`quote_status_parallel`) | **Documentado en `DOCUMENTACION_PROYECTO/` y `flujo_recepcion.md`** (pendiente en Vault) | Actualizar `Historial de Migraciones.md` |
-| Tablas sin vault: `technicians`, `catalog_brands`, `catalog_models`, `parts` | No documentadas | Crear archivos en `Database/` |
-| Vista `equipment_with_status` | Mencionada en Mig. 011 pero sin archivo vault | Documentar campos y uso |
-| Benchmarks de rendimiento | No documentados | Ejecutar pruebas de carga si se requieren SLAs |
+| `Capa de API (Endpoints).md` | Archivo vacío (0 bytes) en el vault | **Cubierto aquí (§08)** con la tabla completa de endpoints verificada en código |
+| `qrcode.react.md` | Archivo vacío (0 bytes) en el vault | **Resuelto:** `qrcode.react 4.2.0` en `package.json`; uso en `QRPrintModal.tsx` |
+| `app/(dashboard)/equipos.md` | Archivo vacío (0 bytes) en el vault | **Cubierto** en `03_FLUJOS/flujo_recepcion.md` y §03 |
+| `UserManager.tsx` | **Resuelto en código:** no existe archivo separado; la gestión reside en `app/(dashboard)/admin/usuarios/page.tsx` | Documentar en `Admin Managers.md` (pendiente en vault) |
+| Mig. 026 (`performance_indexes`) | **Documentado aquí y en `DOCUMENTACION_PROYECTO/`** (pendiente en vault) | Actualizar `Historial de Migraciones.md` |
+| Mig. 027 (`quote_status_parallel`) | **Documentado aquí y en `flujo_recepcion.md`** (pendiente en vault) | Actualizar `Historial de Migraciones.md` |
+| Tablas sin ficha en vault: `technicians`, `catalog_brands`, `catalog_models`, `parts_catalog`, `part_compatibilities` | **Documentadas aquí (§09)** | Crear fichas en `Database/` si se desea paridad documental |
+| Vista `equipment_with_status` | **Documentada aquí (§09)** | Crear ficha en `Database/` si se desea paridad documental |
+| `parts_deliveries` como tabla | **Contradictorio:** el vault la describe como tabla; el código la implementa como columna JSONB de `equipment_records` | Corregir la nota del vault |
+| Benchmarks de rendimiento | No documentados; existe `DOC_PERFORMANCE_LOAD_TEST_K6.md` sin resultados consolidados | Ejecutar pruebas de carga si se requieren SLAs |
 | Costos de infraestructura | No documentados | Verificar con proveedor Supabase/Vercel |
 
 ---
@@ -580,14 +725,14 @@ Ver diagramas interactivos en `02_ARQUITECTURA/diagramas/`:
 | **TOCTOU** | Time Of Check to Time Of Use — condición de carrera que OCC previene |
 | **RLS** | Row Level Security — aislamiento de datos por rol en PostgreSQL/Supabase |
 | **RFC 2822** | Estándar de formato de mensajes de correo electrónico (define In-Reply-To, References) |
-| **Service Role** | Supabase service role key con acceso admin a la DB (uso restringido a `/api/public/`) |
+| **Service Role** | Supabase service role key con acceso admin a la DB (uso restringido a `/api/public/*` solo lectura, `/api/users/*` y `force-status` tras validar superadmin) |
 | **Cyber Glassmorphism** | Sistema de diseño visual oscuro con transparencias calibradas y acentos eléctricos |
 
 ---
 
 ## 22. Referencias del Vault
 
-> Todos los datos de esta documentación provienen exclusivamente de los archivos en `vault_context/`. No se ha inventado ninguna especificación.
+> Esta documentación parte de los archivos de `vault_context/` y fue contrastada con el código fuente el **2026-11-29**. Donde el vault y el código difieren, prevalece el código y se indica explícitamente. No se ha inventado ninguna especificación.
 
 | Archivo | Sección(es) relacionada(s) |
 |---------|---------------------------|
@@ -618,6 +763,26 @@ Ver diagramas interactivos en `02_ARQUITECTURA/diagramas/`:
 | `workflow_states.md` | §05 |
 | `workflow_transitions.md` | §05 |
 
+### Fuentes de Código y Documentos Raíz Verificados
+
+| Fuente | Uso en esta documentación |
+|--------|---------------------------|
+| `package.json` | Versiones exactas del stack (§02) |
+| `proxy.ts` | Rutas públicas, 401 JSON y barrera superadmin (§03, §04) |
+| `lib/supabase/server.ts` | `createServerClient` / `createAdminClient` (§02, §04) |
+| `lib/api/auth.ts` | `requireAuth` / `requireSuperadmin` (§04) |
+| `lib/workflow/engine.ts` | Validación de transiciones y próximos estados (§05) |
+| `lib/mail/mailer.ts` | Funciones y tolerancia a fallos de correo (§10) |
+| `lib/stats/model-forecast.ts` | Percentiles, días hábiles y NLP (§15) |
+| `supabase/migrations/001–027` | Esquema, RLS, triggers e índices (§09, §18) |
+| `types/database.types.ts` | Contrato real de tablas y vista (§09) |
+| `types/equipment.ts` / `types/user.ts` | Enums, permisos y estados por rol (§04, §05, §07) |
+| `app/api/**/route.ts` | Inventario real de endpoints (§08) |
+| `PROJECT_CONTEXT.md` | Contexto histórico y decisiones del proyecto |
+| `DOC_PERFORMANCE_LOAD_TEST_K6.md` | Pruebas de carga (resultados pendientes) |
+| `PRESENTACION_CLIENTE_SYNAPSE.md` | Material comercial complementario |
+| `plan_ejecucion_synapse.md` | Plan de ejecución y alcance aprobado |
+
 ---
 
-*Generado: 2026-11-29 · SYNAPSE v2.6.1 · Basado íntegramente en vault_context/ auditado*
+*Generado: 2026-11-29 · SYNAPSE v2.6.1 · Vault auditado + verificación directa en código fuente*
