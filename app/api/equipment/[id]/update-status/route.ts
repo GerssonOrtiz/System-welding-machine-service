@@ -11,17 +11,39 @@ import {
   coordinacionClienteSchema,
 } from '@/lib/validations/equipment.schema'
 import type { ApprovedPartItem } from '@/types/equipment'
+import { isAuthorizedLoadTestBypass } from '@/lib/security/load-test'
+import { hasPdfSignature, isWithinSizeLimit } from '@/lib/security/input'
 
 // Estados que disparan correos específicos (en minúsculas para comparación)
 const ESTADO_INFORME_ODP            = 'pendiente de aprobación'
 const ESTADO_APROBACION_VENTAS      = 'aprobado'
 const ESTADO_ESPERA_REPUESTO        = 'en espera de repuesto'
 const ESTADO_COORDINACION_CLIENTE   = 'coordinación con el cliente'
+const MAX_PDF_ATTACHMENT_BYTES = 10 * 1024 * 1024
+const MAX_MULTIPART_BODY_BYTES = 32 * 1024 * 1024
+
+function sanitizeAttachmentFilename(name: string, fallback: string): string {
+  const safe = name
+    .replaceAll('/', '_')
+    .replaceAll('\\', '_')
+    .replaceAll('"', '_')
+    .replace(/[\x00-\x1f\x7f]/g, '_')
+    .slice(0, 120)
+  return safe || fallback
+}
 
 // 'Servicio culminado' es el estado canónico; 'listo para entrega' se mantiene
 // por retrocompatibilidad con registros antiguos en la BD.
 function isCulminadoODP(stateName: string): boolean {
   return stateName === 'servicio culminado' || stateName === 'listo para entrega'
+}
+
+function calcPartsStatus(parts: ApprovedPartItem[]): string {
+  if (!parts || parts.length === 0) return 'SIN_REPUESTOS'
+  const allDelivered = parts.every((p) => (p.cantidad_entregada ?? 0) >= (p.cantidad_solicitada ?? 1))
+  if (allDelivered) return 'ENTREGADO'
+  const someDelivered = parts.some((p) => (p.cantidad_entregada ?? 0) > 0)
+  return someDelivered ? 'PARCIAL' : 'PENDIENTE'
 }
 
 export async function POST(
@@ -48,6 +70,10 @@ export async function POST(
     let vrdFilename = 'certificado_vrd.pdf'
 
     if (isFormData) {
+      const declaredLength = request.headers.get('content-length')
+      if (declaredLength && !isWithinSizeLimit(Number(declaredLength), MAX_MULTIPART_BODY_BYTES)) {
+        return NextResponse.json({ success: false, error: 'La solicitud excede el tamaño máximo permitido.' }, { status: 413 })
+      }
       const formData = await request.formData()
       formData.forEach((value, key) => {
         if (key !== 'pdf' && key !== 'service_report_file' && key !== 'vrd_file') rawBody[key] = value
@@ -61,20 +87,37 @@ export async function POST(
           rawBody.assigned_technician_ids = []
         }
       }
+      const attachmentValues = [formData.get('pdf'), formData.get('service_report_file'), formData.get('vrd_file')]
+      if (attachmentValues.some((value) => value !== null && typeof value === 'string')) {
+        return NextResponse.json({ success: false, error: 'Los adjuntos deben ser archivos PDF.' }, { status: 400 })
+      }
+      const uploadedFiles = attachmentValues.filter((value): value is File => value instanceof File)
+      if (uploadedFiles.some((file) => !isWithinSizeLimit(file.size, MAX_PDF_ATTACHMENT_BYTES))) {
+        return NextResponse.json({ success: false, error: 'Cada PDF debe pesar como máximo 10 MB.' }, { status: 413 })
+      }
+      if (uploadedFiles.some((file) => file.type && file.type !== 'application/pdf')) {
+        return NextResponse.json({ success: false, error: 'Solo se permiten adjuntos PDF.' }, { status: 415 })
+      }
+      if (uploadedFiles.reduce((sum, file) => sum + file.size, 0) > MAX_MULTIPART_BODY_BYTES) {
+        return NextResponse.json({ success: false, error: 'El total de adjuntos excede el tamaño máximo permitido.' }, { status: 413 })
+      }
       const pdfFile = formData.get('pdf') as File | null
       if (pdfFile) {
         pdfBuffer = Buffer.from(await pdfFile.arrayBuffer())
-        pdfFilename = pdfFile.name
+        if (!hasPdfSignature(pdfBuffer)) return NextResponse.json({ success: false, error: 'El informe adjunto no tiene contenido PDF válido.' }, { status: 400 })
+        pdfFilename = sanitizeAttachmentFilename(pdfFile.name, 'informe.pdf')
       }
       const sReportFile = formData.get('service_report_file') as File | null
       if (sReportFile) {
         serviceReportBuffer = Buffer.from(await sReportFile.arrayBuffer())
-        serviceReportFilename = sReportFile.name
+        if (!hasPdfSignature(serviceReportBuffer)) return NextResponse.json({ success: false, error: 'El informe de servicio adjunto no tiene contenido PDF válido.' }, { status: 400 })
+        serviceReportFilename = sanitizeAttachmentFilename(sReportFile.name, 'informe_servicio.pdf')
       }
       const vrdFile = formData.get('vrd_file') as File | null
       if (vrdFile) {
         vrdBuffer = Buffer.from(await vrdFile.arrayBuffer())
-        vrdFilename = vrdFile.name
+        if (!hasPdfSignature(vrdBuffer)) return NextResponse.json({ success: false, error: 'El certificado adjunto no tiene contenido PDF válido.' }, { status: 400 })
+        vrdFilename = sanitizeAttachmentFilename(vrdFile.name, 'certificado_vrd.pdf')
       }
     } else {
       rawBody = await request.json()
@@ -240,7 +283,7 @@ export async function POST(
       // Mantenemos los que ya eran de DIAGNOSTICO y anexamos los de SERVICIO
       const diagParts = existingParts.filter(p => p.etapa === 'DIAGNOSTICO')
       updateData.approved_parts = [...diagParts, ...serviceParts]
-      updateData.parts_status   = 'SIN_REPUESTOS'
+      updateData.parts_status   = calcPartsStatus(updateData.approved_parts)
     }
 
     // Al pasar a "En espera de repuesto" (desde diagnóstico): inicializar approved_parts
@@ -268,7 +311,7 @@ export async function POST(
       } else {
         updateData.approved_parts = newParts
       }
-      updateData.parts_status   = 'SIN_REPUESTOS'
+      updateData.parts_status   = calcPartsStatus(updateData.approved_parts)
     }
     // 12. Actualizar BD con OCC: verificar que current_status_id no haya cambiado
     const { data: updatedRows, error: updateError } = await (supabase.from('equipment_records') as any)
@@ -312,9 +355,13 @@ export async function POST(
       isCulminadoODP(targetNameLower) ||
       shouldSendCoordinationEmail
 
-    const isLoadTest = request.headers.get('x-load-test') === 'true';
+    // El bypass de correo requiere un secreto del servidor; un header booleano es falsificable.
+    const isLoadTest = isAuthorizedLoadTestBypass(
+      request.headers.get('x-load-test-token'),
+      process.env.LOAD_TEST_BYPASS_TOKEN
+    )
     if (isLoadTest) {
-      console.log('[POST update-status] Test de carga activo (x-load-test=true). Omitiendo envio a Resend para proteger cuota y latencia.');
+      console.log('[POST update-status] Bypass de correo de prueba autenticado.')
     }
 
     if (requiresEmail && !isLoadTest) {

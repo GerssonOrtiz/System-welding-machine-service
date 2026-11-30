@@ -1,28 +1,77 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireSuperadmin } from '@/lib/api/auth'
-import * as XLSX from 'xlsx'
+import { createAdminClient } from '@/lib/supabase/server'
+import ExcelJS from 'exceljs'
+import { hasZipSignature, isWithinSizeLimit } from '@/lib/security/input'
+
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024
+const MAX_IMPORT_ROWS = 5000
+
+function excelCellValue(value: unknown): unknown {
+  if (value === null || value === undefined) return ''
+  if (value instanceof Date || typeof value !== 'object') return value
+  const cell = value as { text?: unknown; richText?: Array<{ text?: string }>; result?: unknown }
+  if (typeof cell.text === 'string') return cell.text
+  if (Array.isArray(cell.richText)) return cell.richText.map((part) => part.text || '').join('')
+  if ('result' in cell) return excelCellValue(cell.result)
+  return ''
+}
+
 
 export async function POST(request: NextRequest) {
   try {
     const authResult = await requireSuperadmin()
     if (!authResult.ok) return authResult.error
     const { supabase, userId } = authResult.ctx
+    const adminSupabase = createAdminClient()
 
     // 3. Leer FormData y procesar archivo
+    const declaredLength = request.headers.get('content-length')
+    if (declaredLength && !isWithinSizeLimit(Number(declaredLength), MAX_IMPORT_BYTES + 256 * 1024)) {
+      return NextResponse.json({ success: false, error: 'El archivo excede el límite de 5 MB.' }, { status: 413 })
+    }
     const formData = await request.formData()
-    const file = formData.get('file') as File | null
+    const fileValue = formData.get('file')
 
-    if (!file) {
-      return NextResponse.json({ success: false, error: 'No se envió ningún archivo' }, { status: 400 })
+    if (!(fileValue instanceof File)) {
+      return NextResponse.json({ success: false, error: 'No se envió un archivo válido.' }, { status: 400 })
+    }
+    const file = fileValue
+    if (!isWithinSizeLimit(file.size, MAX_IMPORT_BYTES)) {
+      return NextResponse.json({ success: false, error: 'El archivo debe pesar como máximo 5 MB.' }, { status: 413 })
+    }
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      return NextResponse.json({ success: false, error: 'Solo se permiten archivos .xlsx.' }, { status: 415 })
+    }
+    const allowedTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/octet-stream']
+    if (file.type && !allowedTypes.includes(file.type)) {
+      return NextResponse.json({ success: false, error: 'El tipo de archivo no es compatible con XLSX.' }, { status: 415 })
     }
 
-    const bytes = await file.arrayBuffer()
-    const workbook = XLSX.read(bytes, { type: 'array', cellDates: true })
-    const sheetName = workbook.SheetNames[0]
-    const worksheet = workbook.Sheets[sheetName]
-
-    // Convertir a JSON
-    const rawRows = XLSX.utils.sheet_to_json<any>(worksheet, { defval: '' })
+    const bytes = Buffer.from(await file.arrayBuffer())
+    if (!hasZipSignature(bytes)) {
+      return NextResponse.json({ success: false, error: 'El contenido del archivo no parece ser un XLSX válido.' }, { status: 400 })
+    }
+    const workbook = new ExcelJS.Workbook()
+    await workbook.xlsx.load(bytes as unknown as Parameters<typeof workbook.xlsx.load>[0])
+    const worksheet = workbook.worksheets[0]
+    if (!worksheet) {
+      return NextResponse.json({ success: false, error: 'El libro no contiene hojas de cálculo.' }, { status: 400 })
+    }
+    if (worksheet.rowCount - 1 > MAX_IMPORT_ROWS) {
+      return NextResponse.json({ success: false, error: `El archivo supera el máximo de ${MAX_IMPORT_ROWS} filas.` }, { status: 413 })
+    }
+    const headers = Array.from({ length: worksheet.columnCount }, (_, index) =>
+      String(excelCellValue(worksheet.getRow(1).getCell(index + 1).value) ?? '').trim()
+    )
+    const rawRows: Array<Record<string, unknown>> = []
+    for (let rowIndex = 2; rowIndex <= worksheet.rowCount; rowIndex++) {
+      const row: Record<string, unknown> = {}
+      headers.forEach((header, index) => {
+        if (header) row[header] = excelCellValue(worksheet.getRow(rowIndex).getCell(index + 1).value)
+      })
+      if (Object.values(row).some((value) => value !== '' && value !== null && value !== undefined)) rawRows.push(row)
+    }
 
     if (rawRows.length === 0) {
       return NextResponse.json({ success: false, error: 'El archivo Excel está vacío o no tiene el formato correcto' }, { status: 400 })
@@ -90,18 +139,6 @@ export async function POST(request: NextRequest) {
       return null
     }
 
-    // Carga masiva de FRs existentes para verificación en memoria
-    const { data: allExisting, error: fetchAllError } = await supabase
-      .from('equipment_records')
-      .select('fr_number')
-
-    if (fetchAllError) {
-      return NextResponse.json({ success: false, error: 'Error al consultar registros existentes' }, { status: 500 })
-    }
-
-    const existingFrSet = new Set((allExisting || []).map((e: any) => e.fr_number.toUpperCase()))
-    const recordsToInsert: any[] = []
-
     // Helper para leer un campo flexible de la fila con múltiples variantes de nombre
     const readField = (row: any, ...keys: string[]): string => {
       for (const key of keys) {
@@ -112,6 +149,38 @@ export async function POST(request: NextRequest) {
       }
       return ''
     }
+
+    // Consultar FRs existentes en chunks en lugar de traer toda la tabla
+    const candidateFrs = Array.from(
+      new Set(
+        rawRows
+          .map((row) =>
+            readField(row, 'FR', 'fr', 'fr_number', 'Nro FR', 'NRO FR', 'NRO. FR', 'N° FR').toUpperCase()
+          )
+          .filter(Boolean)
+      )
+    )
+
+    const existingFrSet = new Set<string>()
+    const CHUNK_SIZE = 500
+    for (let i = 0; i < candidateFrs.length; i += CHUNK_SIZE) {
+      const chunk = candidateFrs.slice(i, i + CHUNK_SIZE)
+      const { data: existingChunk, error: fetchChunkError } = await supabase
+        .from('equipment_records')
+        .select('fr_number')
+        .in('fr_number', chunk)
+
+      if (fetchChunkError) {
+        return NextResponse.json({ success: false, error: 'Error al consultar registros existentes' }, { status: 500 })
+      }
+      for (const item of existingChunk || []) {
+        if ((item as any).fr_number) {
+          existingFrSet.add((item as any).fr_number.toUpperCase())
+        }
+      }
+    }
+
+    const recordsToInsert: any[] = []
 
     // Iterar cada fila del Excel
     for (let i = 0; i < rawRows.length; i++) {
@@ -239,13 +308,13 @@ export async function POST(request: NextRequest) {
 
     // ─── Inserción masiva (bulk insert) ────────────────────────────────────────
     if (recordsToInsert.length > 0) {
-      const { error: insertError } = await (supabase
+      const { error: insertError } = await (adminSupabase
         .from('equipment_records') as any)
         .insert(recordsToInsert)
 
       if (insertError) {
         console.error('[POST /api/equipment/import] Bulk insert error:', insertError)
-        return NextResponse.json({ success: false, error: 'Error al guardar los registros en la base de datos: ' + insertError.message }, { status: 500 })
+        return NextResponse.json({ success: false, error: 'Error al guardar los registros en la base de datos' }, { status: 500 })
       }
       importedCount = recordsToInsert.length
     }

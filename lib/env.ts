@@ -1,3 +1,5 @@
+import 'server-only';
+
 // lib/env.ts
 // Validación de variables de entorno al iniciar la app
 // Importar en el layout raíz para detectar variables faltantes al arrancar

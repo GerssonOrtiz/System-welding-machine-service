@@ -1,6 +1,6 @@
 // app/api/calendar/holidays/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@/lib/supabase/server'
+import { requireSuperadmin } from '@/lib/api/auth'
 
 /**
  * DELETE: Eliminar un día no hábil (solo superadmin)
@@ -10,23 +10,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const supabase = await createServerClient()
+    const authResult = await requireSuperadmin()
+    if (!authResult.ok) return authResult.error
+    const { supabase } = authResult.ctx
     const { id } = await params
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError || !user) {
-      return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
-    }
-
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('is_superadmin, role')
-      .eq('id', user.id)
-      .single()
-
-    if (!profile?.is_superadmin && profile?.role !== 'superadmin') {
-      return NextResponse.json({ success: false, error: 'Solo el Superadministrador puede eliminar días no hábiles' }, { status: 403 })
-    }
 
     const { error } = await supabase
       .from('non_business_days')

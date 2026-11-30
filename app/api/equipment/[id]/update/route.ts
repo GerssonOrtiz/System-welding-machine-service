@@ -1,6 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { requireAuth } from '@/lib/api/auth'
 import { mailer } from '@/lib/mail/mailer'
+import { createAdminClient } from '@/lib/supabase/server'
+
+const updateEquipmentBodySchema = z.object({
+  fr_number: z.string().optional(),
+  client_name: z.string().optional(),
+  brand: z.string().optional(),
+  model: z.string().optional(),
+  serial_number: z.string().optional(),
+  report_number: z.string().nullable().optional(),
+  report_url: z.string().nullable().optional(),
+  service_report_url: z.string().nullable().optional(),
+  vrd_certificate_url: z.string().nullable().optional(),
+  client_report: z.string().nullable().optional(),
+  accessories: z.string().nullable().optional(),
+  condition_in: z.string().nullable().optional(),
+  additional_observations: z.string().nullable().optional(),
+  quote_status: z.string().optional(),
+  service_type: z.string().optional(),
+  date_in: z.string().optional(),
+  priority_level: z.number().optional(),
+  is_priority: z.boolean().optional(),
+  start_diagnosis_at: z.string().nullable().optional(),
+  end_diagnosis_at: z.string().nullable().optional(),
+  pending_approval_at: z.string().nullable().optional(),
+  approval_at: z.string().nullable().optional(),
+  start_maintenance_at: z.string().nullable().optional(),
+  end_maintenance_at: z.string().nullable().optional(),
+  finalized_at: z.string().nullable().optional(),
+}).passthrough()
 
 export async function PUT(
   request: NextRequest,
@@ -57,9 +87,18 @@ export async function PUT(
         )
       }
     }
+    const adminSupabase = createAdminClient()
 
-    // 3. Leer cuerpo
-    const body = await request.json()
+    // 3. Leer y validar cuerpo con Zod
+    const rawBody = await request.json()
+    const parsedBody = updateEquipmentBodySchema.safeParse(rawBody)
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { success: false, error: 'Datos de actualización inválidos', details: parsedBody.error.flatten() },
+        { status: 400 }
+      )
+    }
+    const body = parsedBody.data
 
     // Normalizar a mayúsculas como en la creación
     const updateData: any = {}
@@ -170,8 +209,8 @@ export async function PUT(
     }
 
     // 7. Actualizar equipo
-    const { error: updateError } = await (supabase
-      .from('equipment_records') as any)
+    const { error: updateError } = await (adminSupabase
+          .from('equipment_records') as any)
       .update(updateData)
       .eq('id', equipmentId)
 
@@ -253,9 +292,12 @@ export async function PUT(
             if (mailResult.messageId) {
               const updatePayload: Record<string, any> = { email_thread_id: mailResult.messageId }
               if (mailResult.subject) updatePayload.email_thread_subject = mailResult.subject
-              await (supabase.from('equipment_records') as any)
+              const { error: threadUpdateError } = await (adminSupabase.from('equipment_records') as any)
                 .update(updatePayload)
                 .eq('id', equipmentId)
+              if (threadUpdateError) {
+                console.error('[PUT /api/equipment/[id]/update] Error saving email_thread_id:', threadUpdateError)
+              }
             }
           } else if (mailResult.skipped) {
             mailWarning = 'Equipo actualizado, pero el correo no se envió porque RESEND_API_KEY no está configurada.'

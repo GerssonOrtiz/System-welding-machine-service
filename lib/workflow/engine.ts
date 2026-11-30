@@ -33,8 +33,8 @@ export class WorkflowEngine {
       }
 
       // 2. Verificar que el rol del usuario esté contenido en la lista de roles autorizados
-      const allowedRoles = (transition as any).allowed_roles as string[]
-      const isAllowed = allowedRoles.includes(userRole)
+      const allowedRoles = (transition as any).allowed_roles
+      const isAllowed = Array.isArray(allowedRoles) && allowedRoles.includes(userRole)
       if (!isAllowed) {
         return { isValid: false, error: `Tu rol no cuenta con permisos para mover el equipo a este estado` }
       }
@@ -68,7 +68,7 @@ export class WorkflowEngine {
 
       // 2. Filtrar transiciones que incluyan el rol del usuario
       const targetStateIds = (transitions as any[])
-        .filter((t) => t.allowed_roles && t.allowed_roles.includes(userRole))
+        .filter((t) => Array.isArray(t.allowed_roles) && t.allowed_roles.includes(userRole))
         .map((t) => t.to_state_id as number)
 
       if (targetStateIds.length === 0) {

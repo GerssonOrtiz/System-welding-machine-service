@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Sanitizar caracteres reservados de PostgREST para prevenir inyección de filtros
-    const sanitizedQuery = searchQuery.replace(/[(),.*%\\]/g, '')
+    const sanitizedQuery = searchQuery.replace(/[(),.*%\\|:]/g, '')
 
     if (sanitizedQuery.length < 2) {
       return NextResponse.json(

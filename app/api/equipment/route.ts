@@ -1,6 +1,7 @@
 // app/api/equipment/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth, requireSuperadmin } from '@/lib/api/auth'
+import { createAdminClient } from '@/lib/supabase/server'
 import { canViewAllEquipment } from '@/types/user'
 import { ROLE_RELEVANT_STATES } from '@/types/equipment'
 
@@ -12,7 +13,8 @@ export async function GET(request: NextRequest) {
 
     // 3. Leer query params
     const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '0', 10)
+    const parsedPage = parseInt(searchParams.get('page') || '0', 10)
+    const page = Math.max(0, Number.isFinite(parsedPage) ? parsedPage : 0)
     const includeDelivered = searchParams.get('include_delivered') === 'true'
     const statusFilter = searchParams.get('status')
     const serviceFilter = searchParams.get('service_type')
@@ -98,7 +100,8 @@ export async function DELETE(request: NextRequest) {
     }
 
     // 4. Eliminar todos los registros de la tabla
-    const { error: deleteError } = await supabase
+    const adminSupabase = createAdminClient()
+    const { error: deleteError } = await adminSupabase
       .from('equipment_records')
       .delete()
       .neq('id', '00000000-0000-0000-0000-000000000000')

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api/auth'
 import { canExportData } from '@/types/user'
-import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
 
 export async function GET(request: NextRequest) {
   try {
@@ -54,10 +54,17 @@ export async function GET(request: NextRequest) {
     const dateStr = new Date().toISOString().split('T')[0]
 
     // 4. Generar archivo Excel o CSV
+    const workbook = new ExcelJS.Workbook()
+    const worksheet = workbook.addWorksheet('Equipos')
+    if (formattedData.length > 0) {
+      worksheet.columns = Object.keys(formattedData[0]).map((key) => ({ header: key, key }))
+      worksheet.addRows(formattedData)
+    }
+
     if (format === 'csv') {
-      const worksheet = XLSX.utils.json_to_sheet(formattedData)
-      const csvOutput = XLSX.utils.sheet_to_csv(worksheet)
-      
+      const csvBuffer = await workbook.csv.writeBuffer()
+      const csvOutput = Buffer.from(csvBuffer).toString('utf-8')
+
       // UTF-8 BOM prefix to prevent Excel representation problems with accents
       const bom = '\uFEFF'
       const response = new NextResponse(bom + csvOutput, {
@@ -69,13 +76,9 @@ export async function GET(request: NextRequest) {
       })
       return response
     } else {
-      const workbook = XLSX.utils.book_new()
-      const worksheet = XLSX.utils.json_to_sheet(formattedData)
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Equipos')
-      
-      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
+      const xlsxBuffer = await workbook.xlsx.writeBuffer()
 
-      const response = new NextResponse(buffer, {
+      const response = new NextResponse(Buffer.from(xlsxBuffer), {
         status: 200,
         headers: {
           'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
