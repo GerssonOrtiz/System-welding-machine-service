@@ -110,15 +110,15 @@ export async function PUT(
     
     // Solo admin y superadmin pueden asignar o modificar N° de informe, URL del PDF, informe de servicio y certificado VRD
     if (!isRecepcion) {
-      if (body.report_number !== undefined) updateData.report_number = body.report_number.trim().toUpperCase() || null
+      if (body.report_number !== undefined) updateData.report_number = body.report_number?.trim().toUpperCase() || null
       if (body.report_url !== undefined) updateData.report_url = body.report_url?.trim() || null
       if (body.service_report_url !== undefined) updateData.service_report_url = body.service_report_url?.trim() || null
       if (body.vrd_certificate_url !== undefined) updateData.vrd_certificate_url = body.vrd_certificate_url?.trim() || null
     }
-    if (body.client_report !== undefined) updateData.client_report = body.client_report.trim().toUpperCase() || null
-    if (body.accessories !== undefined) updateData.accessories = body.accessories.trim().toUpperCase() || null
-    if (body.condition_in !== undefined) updateData.condition_in = body.condition_in.trim().toUpperCase() || null
-    if (body.additional_observations !== undefined) updateData.additional_observations = body.additional_observations.trim().toUpperCase() || null
+    if (body.client_report !== undefined) updateData.client_report = body.client_report?.trim().toUpperCase() || null
+    if (body.accessories !== undefined) updateData.accessories = body.accessories?.trim().toUpperCase() || null
+    if (body.condition_in !== undefined) updateData.condition_in = body.condition_in?.trim().toUpperCase() || null
+    if (body.additional_observations !== undefined) updateData.additional_observations = body.additional_observations?.trim().toUpperCase() || null
     
     if (body.quote_status !== undefined && ['PENDIENTE', 'EN_COTIZACION', 'COTIZACION_LISTA'].includes(body.quote_status)) {
       updateData.quote_status = body.quote_status

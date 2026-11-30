@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   try {
     const authResult = await requireSuperadmin()
     if (!authResult.ok) return authResult.error
-    const { supabase, user } = authResult.ctx
+    const { supabase, userId } = authResult.ctx
 
     const body = await request.json()
     const { holiday_date, reason } = body
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       .insert({
         holiday_date,
         reason: reason.trim(),
-        created_by: user.id,
+        created_by: userId,
       })
       .select()
       .single()
