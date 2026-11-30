@@ -28,7 +28,16 @@ import {
 } from 'lucide-react'
 import { useEquipmentDetail } from '@/hooks/useEquipmentList'
 import { useUser } from '@/hooks/useUser'
-import { canEditInitialEquipment } from '@/types/user'
+import {
+  canEditInitialEquipment,
+  canCreateEquipment,
+  canManageParts,
+  canManageOperations,
+} from '@/types/user'
+import CollapsibleSection from './detail/CollapsibleSection'
+import OperatingTimesSection from './detail/OperatingTimesSection'
+import PhaseTrackingSection from './detail/PhaseTrackingSection'
+import StatusHistorySection from './detail/StatusHistorySection'
 import StatusBadge from './StatusBadge'
 import StatusChangeModal from './StatusChangeModal'
 import ClientSelector from './ClientSelector'
@@ -445,7 +454,7 @@ export default function EquipmentDetail({
                     )}
 
                   {/* Botón dedicado para Logística: Registrar Entrega de Repuestos */}
-                    {['almacen', 'admin', 'superadmin'].includes(role || '') &&
+                    {role && canManageParts(role) &&
                       (equipment as any).approved_parts &&
                       (equipment as any).approved_parts.length > 0 &&
                       !isEditing && (
@@ -459,7 +468,7 @@ export default function EquipmentDetail({
                       )}
 
                     {/* Botón dedicado para Operaciones: Devolver / Rebotar Repuestos a Almacén */}
-                    {['operaciones', 'admin', 'superadmin'].includes(role || '') &&
+                    {role && canManageOperations(role) &&
                       (equipment as any).approved_parts &&
                       (equipment as any).approved_parts.some((p: any) => (p.cantidad_entregada || 0) > 0) &&
                       !isEditing && (
@@ -473,7 +482,7 @@ export default function EquipmentDetail({
                       )}
 
                     {/* Selector de Estado Paralelo de Cotización para Recepción / Admin */}
-                    {['recepcion', 'admin', 'superadmin'].includes(role || '') && !isEditing && (
+                    {role && canCreateEquipment(role) && !isEditing && (
                       <div className="flex items-center gap-1.5 bg-bg-elevated/40 border border-amber-border/30 rounded-lg px-2.5 py-1">
                         <span className="text-[10px] font-bold text-text-forge-mid uppercase tracking-wider">
                           Cotización:
@@ -759,103 +768,35 @@ export default function EquipmentDetail({
 
                   {/* ── Tiempos Operativos — colapsable, cerrado por defecto ── */}
                   {(!isEditing || !isRecepcion) && (
-                  <CollapsibleSection title="Tiempos Operativos" icon={<Clock size={12} />} defaultOpen={isEditing}>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      {/* Diagnóstico */}
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-text-secondary uppercase">Inicio de Diagnóstico</span>
-                        {isEditing ? (
-                          <input type="datetime-local" value={editStartDiag} onChange={(e) => setEditStartDiag(e.target.value)} className={inputCls} />
-                        ) : (
-                          <p className="text-text-primary/80">{formatDate(equipment.start_diagnosis_at)}</p>
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-text-secondary uppercase">Fin de Diagnóstico</span>
-                        {isEditing ? (
-                          <input type="datetime-local" value={editEndDiag} onChange={(e) => setEditEndDiag(e.target.value)} className={inputCls} />
-                        ) : (
-                          <p className="text-text-primary/80">{formatDate(equipment.end_diagnosis_at)}</p>
-                        )}
-                      </div>
-                      {/* Pendiente aprob. / Aprobación */}
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-text-secondary uppercase">Pendiente de Aprobación</span>
-                        {isEditing ? (
-                          <input type="datetime-local" value={editPendingAppr} onChange={(e) => setEditPendingAppr(e.target.value)} className={inputCls} />
-                        ) : (
-                          <p className="text-text-primary/80">{formatDate(equipment.pending_approval_at)}</p>
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-text-secondary uppercase">Aprobación</span>
-                        {isEditing ? (
-                          <input type="datetime-local" value={editAppr} onChange={(e) => setEditAppr(e.target.value)} className={inputCls} />
-                        ) : (
-                          <p className="text-text-primary/80">{formatDate(equipment.approval_at)}</p>
-                        )}
-                      </div>
-                      {/* Mantenimiento */}
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-text-secondary uppercase">Inicio de Mantenimiento</span>
-                        {isEditing ? (
-                          <input type="datetime-local" value={editStartMaint} onChange={(e) => setEditStartMaint(e.target.value)} className={inputCls} />
-                        ) : (
-                          <p className="text-text-primary/80">{formatDate(equipment.start_maintenance_at)}</p>
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-text-secondary uppercase">Fin de Mantenimiento</span>
-                        {isEditing ? (
-                          <input type="datetime-local" value={editEndMaint} onChange={(e) => setEditEndMaint(e.target.value)} className={inputCls} />
-                        ) : (
-                          <p className="text-text-primary/80">{formatDate(equipment.end_maintenance_at)}</p>
-                        )}
-                      </div>
-                      {/* Finalizado */}
-                      <div className="space-y-1 sm:col-span-2">
-                        <span className="text-[10px] font-bold text-text-secondary uppercase">Finalizado / Entregado</span>
-                        {isEditing ? (
-                          <input type="datetime-local" value={editFinalized} onChange={(e) => setEditFinalized(e.target.value)} className={inputCls} />
-                        ) : (
-                          <p className="text-text-primary/80">{formatDate(equipment.finalized_at)}</p>
-                        )}
-                      </div>
-                    </div>
-                  </CollapsibleSection>
+                    <OperatingTimesSection
+                      isEditing={isEditing}
+                      inputCls={inputCls}
+                      formatDate={formatDate}
+                      equipment={equipment}
+                      editStartDiag={editStartDiag}
+                      setEditStartDiag={setEditStartDiag}
+                      editEndDiag={editEndDiag}
+                      setEditEndDiag={setEditEndDiag}
+                      editPendingAppr={editPendingAppr}
+                      setEditPendingAppr={setEditPendingAppr}
+                      editAppr={editAppr}
+                      setEditAppr={setEditAppr}
+                      editStartMaint={editStartMaint}
+                      setEditStartMaint={setEditStartMaint}
+                      editEndMaint={editEndMaint}
+                      setEditEndMaint={setEditEndMaint}
+                      editFinalized={editFinalized}
+                      setEditFinalized={setEditFinalized}
+                    />
                   )}
 
                   {/* ── Seguimiento por Fases — colapsable, cerrado por defecto ── */}
-                  <CollapsibleSection title="Demora por Fases" icon={<BarChart2 size={12} />}>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="bg-bg-elevated/60 p-3 rounded-lg border border-border-subtle flex flex-col items-center text-center">
-                        <span className="text-[9px] text-text-secondary font-bold uppercase mb-1.5 leading-tight">Fase 1<br/>Ingreso → Pendiente</span>
-                        <span className="text-lg font-mono font-bold text-neon-blue">
-                          {equipment.phase_1_days}
-                          <small className="text-[9px] ml-0.5">d</small>
-                        </span>
-                      </div>
-                      <div className="bg-bg-elevated/60 p-3 rounded-lg border border-border-subtle flex flex-col items-center text-center">
-                        <span className="text-[9px] text-text-secondary font-bold uppercase mb-1.5 leading-tight">Fase 2<br/>Eval. → Aprobación</span>
-                        <span className="text-lg font-mono font-bold text-neon-purple">
-                          {equipment.phase_2_days}
-                          <small className="text-[9px] ml-0.5">d</small>
-                        </span>
-                      </div>
-                      <div className="bg-bg-elevated/60 p-3 rounded-lg border border-border-subtle flex flex-col items-center text-center">
-                        <span className="text-[9px] text-text-secondary font-bold uppercase mb-1.5 leading-tight">Fase 3<br/>Aprob. → Entrega</span>
-                        <span className="text-lg font-mono font-bold text-emerald-400">
-                          {equipment.phase_3_days}
-                          <small className="text-[9px] ml-0.5">d</small>
-                        </span>
-                      </div>
-                    </div>
-                    {/* Total días */}
-                    <div className="mt-3 flex items-center justify-end gap-2 text-xs">
-                      <span className="text-text-secondary uppercase font-semibold">Total transcurrido:</span>
-                      <span className="font-mono font-bold text-neon-blue text-sm">{equipment.days_elapsed} <small className="text-[10px]">días</small></span>
-                    </div>
-                  </CollapsibleSection>
+                  <PhaseTrackingSection
+                    phase1Days={equipment.phase_1_days}
+                    phase2Days={equipment.phase_2_days}
+                    phase3Days={equipment.phase_3_days}
+                    daysElapsed={equipment.days_elapsed}
+                  />
 
                   {/* ── Control de Repuestos — colapsable, abierto por defecto si hay datos ── */}
                   {(equipment as any).approved_parts && (equipment as any).approved_parts.length > 0 && (() => {
@@ -868,7 +809,7 @@ export default function EquipmentDetail({
                     const diagParts = approvedParts.filter(p => p.etapa === 'DIAGNOSTICO' && p.tipo !== 'SERVICIO')
                     const servicePhysicalParts = approvedParts.filter(p => p.etapa !== 'DIAGNOSTICO' && p.tipo !== 'SERVICIO')
                     const serviceLaborItems = approvedParts.filter(p => p.tipo === 'SERVICIO')
-                    const canOperateServices = ['operaciones', 'admin', 'superadmin'].includes(role || '')
+                    const canOperateServices = role ? canManageOperations(role) : false
 
                     const renderPartsTable = (partsList: ApprovedPartItem[], emptyMessage: string) => {
                       if (partsList.length === 0) {
@@ -1109,48 +1050,7 @@ export default function EquipmentDetail({
                   })()}
 
                   {/* ── Historial de Estados — colapsable, cerrado por defecto ── */}
-                  <CollapsibleSection
-                    title="Historial de Estados"
-                    icon={<History size={12} />}
-                    badge={history.length}
-                  >
-                    <div className="space-y-2 max-h-[300px] overflow-y-auto scrollbar-thin pr-1">
-                      {history.length === 0 ? (
-                        <p className="text-xs text-text-secondary text-center py-4">No hay registros en el historial.</p>
-                      ) : (
-                        history.map((h: any, idx: number) => (
-                          <div key={h.id || idx} className="p-3 text-xs bg-bg-elevated/30 rounded-lg border border-border-subtle/50 space-y-1.5">
-                            <div className="flex justify-between items-center gap-2 flex-wrap">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-text-secondary font-mono">{h.previous_status || 'REGISTRO'}</span>
-                                <span className="text-neon-blue font-bold">➔</span>
-                                <span className="text-neon-blue font-bold uppercase">{h.new_status}</span>
-                                {h.is_override && (
-                                  <span className="text-neon-purple font-bold text-[10px]">⚠️ OVERRIDE</span>
-                                )}
-                              </div>
-                              <span className="text-[10px] text-text-muted shrink-0">{formatDate(h.timestamp)}</span>
-                            </div>
-                            <div className="flex items-center gap-2 flex-wrap text-[10px] text-text-secondary">
-                              <span>Por: <strong className="text-text-primary">{h.changed_by_username}</strong></span>
-                              {h.changed_by_role && (
-                                <span className="px-1.5 py-0.5 rounded bg-bg-surface border border-border-subtle text-[9px] font-bold text-neon-blue uppercase">
-                                  {h.changed_by_role}
-                                </span>
-                              )}
-                            </div>
-                            {(h.notes || h.override_reason) && (
-                              <div className={`p-2 rounded text-[10px] leading-relaxed ${h.is_override ? 'bg-neon-purple/5 border border-neon-purple/20 text-neon-purple italic' : 'bg-bg-surface/60 border border-border-subtle/80 text-text-secondary'}`}>
-                                {h.is_override ? 'Motivo: ' : 'Nota: '}
-                                {h.override_reason || h.notes}
-                              </div>
-                            )}
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </CollapsibleSection>
-
+                  <StatusHistorySection history={history} formatDate={formatDate} />
                 </div>
               )}
             </div>

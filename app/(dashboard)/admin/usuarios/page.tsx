@@ -6,16 +6,31 @@ import { useUser } from '@/hooks/useUser'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { toast } from 'sonner'
 import TechnicianManager from '@/components/admin/TechnicianManager'
-import HolidayCalendarManager from '@/components/admin/HolidayCalendarManager'
+import HolidayCalendarManager from '@/components/admin/HolidayCalendarManager'
+import CreateUserModal from '@/components/admin/usuarios/CreateUserModal'
+import ResetPasswordModal from '@/components/admin/usuarios/ResetPasswordModal'
+import type { UserProfileWithEmail } from '@/types/user'
+
+interface ImportErrorItem {
+  row?: number
+  message?: string
+  [key: string]: unknown
+}
+
+interface ImportResults {
+  imported: number
+  skipped: number
+  errors: (string | ImportErrorItem)[]
+}
 
 export default function AdminUsuariosPage() {
   usePageTitle('Usuarios')
   const { role, loading: userLoading } = useUser()
-  const [users, setUsers] = useState<any[]>([])
+  const [users, setUsers] = useState<UserProfileWithEmail[]>([])
   const [loading, setLoading] = useState(true)
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
-  const [importResults, setImportResults] = useState<any | null>(null)
+  const [importResults, setImportResults] = useState<ImportResults | null>(null)
 
   // Estados para nuevo usuario
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -506,173 +521,27 @@ export default function AdminUsuariosPage() {
         </>
       )}
 
-      {/* + MODAL CREAR USUARIO */}
-      {isCreateModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-bg-surface border border-neon-blue/40 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 relative">
-            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-              <h3 className="text-base font-extrabold uppercase text-neon-blue tracking-wider">
-                + Registrar Nuevo Usuario
-              </h3>
-              <button
-                onClick={() => setIsCreateModalOpen(false)}
-                className="text-text-muted hover:text-white text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateUser} className="space-y-4">
-              <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                  Nombre Completo
-                </label>
-                <input
-                  type="text"
-                  required
-                  disabled={creatingUser}
-                  placeholder="ej. Mauricio Beltrán"
-                  value={newUserData.fullName}
-                  onChange={(e) => setNewUserData({ ...newUserData, fullName: e.target.value })}
-                  className="w-full bg-bg-base border border-border-subtle rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-neon-blue font-sans"
-                />
-                <p className="text-[10px] text-text-muted">
-                  Este es el nombre visible asignado a este inicio de sesión.
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                  Nombre de Usuario (Login)
-                </label>
-                <input
-                  type="text"
-                  required
-                  disabled={creatingUser}
-                  placeholder="ej. mbeltran"
-                  value={newUserData.username}
-                  onChange={(e) => setNewUserData({ ...newUserData, username: e.target.value })}
-                  className="w-full bg-bg-base border border-border-subtle rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-neon-blue font-mono"
-                />
-                <p className="text-[10px] text-text-muted">
-                  Se le asignará automáticamente el correo <span className="font-mono text-neon-blue">{newUserData.username.toLowerCase() || 'usuario'}@cabelab.local</span>
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                  Contraseña Inicial
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  disabled={creatingUser}
-                  placeholder="Mínimo 6 caracteres"
-                  value={newUserData.password}
-                  onChange={(e) => setNewUserData({ ...newUserData, password: e.target.value })}
-                  className="w-full bg-bg-base border border-border-subtle rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-neon-blue font-mono"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                  Rol Asignado
-                </label>
-                <select
-                  value={newUserData.role}
-                  disabled={creatingUser}
-                  onChange={(e) => setNewUserData({ ...newUserData, role: e.target.value })}
-                  className="w-full bg-bg-elevated border border-border-subtle rounded px-3 py-2 text-xs uppercase tracking-wider text-text-primary focus:outline-none focus:border-neon-blue"
-                >
-                  {validRoles.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex gap-3 justify-end pt-3 border-t border-border-subtle/50">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
-                  className="bg-bg-base border border-border-subtle hover:border-text-secondary text-[11px] font-extrabold uppercase tracking-wider px-4 py-2 rounded transition-all"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={creatingUser}
-                  className="bg-electric hover:brightness-110 disabled:opacity-50 text-white text-[11px] font-extrabold uppercase tracking-wider px-4 py-2 rounded transition-all shadow-[0_0_12px_rgba(0,82,255,0.4)]"
-                >
-                  {creatingUser ? 'Creando...' : 'Crear Usuario'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/*  MODAL RESTABLECER CONTRASEÑA */}
-      {resetPasswordTarget && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-bg-surface border border-neon-blue/40 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 relative">
-            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-              <h3 className="text-base font-extrabold uppercase text-neon-blue tracking-wider">
-                 Cambiar Contraseña de Usuario
-              </h3>
-              <button
-                onClick={() => setResetPasswordTarget(null)}
-                className="text-text-muted hover:text-white text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <p className="text-xs text-text-secondary">
-              Establecer una nueva contraseña para el usuario <strong className="text-neon-blue font-mono">{resetPasswordTarget.username}</strong>.
-            </p>
-
-            <form onSubmit={handleResetPassword} className="space-y-4">
-              <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                  Nueva Contraseña
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  disabled={resettingPassword}
-                  placeholder="Mínimo 6 caracteres"
-                  value={newPasswordValue}
-                  onChange={(e) => setNewPasswordValue(e.target.value)}
-                  className="w-full bg-bg-base border border-border-subtle rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-neon-blue font-mono"
-                />
-              </div>
-
-              <div className="flex gap-3 justify-end pt-3 border-t border-border-subtle/50">
-                <button
-                  type="button"
-                  onClick={() => setResetPasswordTarget(null)}
-                  className="bg-bg-base border border-border-subtle hover:border-text-secondary text-[11px] font-extrabold uppercase tracking-wider px-4 py-2 rounded transition-all"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={resettingPassword}
-                  className="bg-electric hover:brightness-110 disabled:opacity-50 text-white text-[11px] font-extrabold uppercase tracking-wider px-4 py-2 rounded transition-all shadow-[0_0_12px_rgba(0,82,255,0.4)]"
-                >
-                  {resettingPassword ? 'Guardando...' : 'Actualizar Contraseña'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ⚠️  MODAL DE CONFIRMACIÓN DE ELIMINACIÓN */}
+      {/* + MODAL CREAR USUARIO */}
+      <CreateUserModal
+        isOpen={isCreateModalOpen}
+        creatingUser={creatingUser}
+        newUserData={newUserData}
+        validRoles={validRoles}
+        onClose={() => setIsCreateModalOpen(false)}
+        onChange={setNewUserData}
+        onSubmit={handleCreateUser}
+      />
+
+      {/* MODAL RESTABLECER CONTRASEÑA */}
+      <ResetPasswordModal
+        target={resetPasswordTarget}
+        resettingPassword={resettingPassword}
+        newPasswordValue={newPasswordValue}
+        onClose={() => setResetPasswordTarget(null)}
+        onChangePassword={setNewPasswordValue}
+        onSubmit={handleResetPassword}
+      />
+
       {deletingUserId && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-bg-surface border border-red-500/40 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">

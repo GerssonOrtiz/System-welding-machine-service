@@ -128,6 +128,21 @@ export function canForceStatus(role: UserRole): boolean {
   return role === 'superadmin'
 }
 
+/** Determina si un rol puede gestionar repuestos y logística de almacén */
+export function canManageParts(role: UserRole): boolean {
+  return ['superadmin', 'admin', 'almacen'].includes(role)
+}
+
+/** Determina si un rol puede operar servicios técnicos y devoluciones de taller */
+export function canManageOperations(role: UserRole): boolean {
+  return ['superadmin', 'admin', 'operaciones'].includes(role)
+}
+
+/** Determina si un rol puede gestionar el flujo de trabajo (workflow) */
+export function canManageWorkflow(role: UserRole): boolean {
+  return ['superadmin', 'admin'].includes(role)
+}
+
 /** Ruta de inicio según el rol del usuario al hacer login */
 export const ROLE_HOME_ROUTE: Record<UserRole, string> = {
   superadmin:   '/admin/usuarios',
