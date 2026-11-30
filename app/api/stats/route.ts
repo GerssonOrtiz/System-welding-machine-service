@@ -13,17 +13,27 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Acceso denegado' }, { status: 403 })
     }
 
-    // 4. Obtener equipos (TODOS) de la vista para estadísticas globales
-    const { data: allEquips, error: allErr } = await supabase
-      .from('equipment_with_status')
-      .select('id, fr_number, client_name, status_name, status_color, service_type, days_elapsed, brand, model, assigned_technicians, is_terminal, date_in')
+    // 4. Obtener equipos (TODOS) de la vista para estadísticas globales con paginación segura (>1000 filas)
+    const PAGE_SIZE = 1000
+    const equipmentList: any[] = []
+    let from = 0
+    while (true) {
+      const { data: page, error: allErr } = await supabase
+        .from('equipment_with_status')
+        .select('id, fr_number, client_name, status_name, status_color, service_type, days_elapsed, brand, model, assigned_technicians, is_terminal, date_in')
+        .range(from, from + PAGE_SIZE - 1)
 
-    if (allErr) {
-      console.error('[GET /api/stats] Database error:', allErr)
-      return NextResponse.json({ success: false, error: 'Error al consultar datos globales' }, { status: 500 })
+      if (allErr) {
+        console.error('[GET /api/stats] Database error:', allErr)
+        return NextResponse.json({ success: false, error: 'Error al consultar datos globales' }, { status: 500 })
+      }
+
+      if (!page || page.length === 0) break
+      equipmentList.push(...page)
+      if (page.length < PAGE_SIZE) break
+      from += PAGE_SIZE
     }
 
-    const equipmentList = (allEquips || []) as any[]
     const total_registered = equipmentList.length
     
     // Equipos actualmente activos (no terminales)
@@ -168,6 +178,11 @@ export async function GET(request: NextRequest) {
       .eq('new_status', 'Entregado')
       .gte('timestamp', firstDayOfMonth)
 
+    if (delError) {
+      console.error('[GET /api/stats] Error counting delivered equipment:', delError)
+      return NextResponse.json({ success: false, error: 'Error al consultar entregas del mes' }, { status: 500 })
+    }
+
     const delivered_this_month = deliveredCount || 0
 
     // 6. Promedio de días para entrega (últimos 30 días)
@@ -178,17 +193,37 @@ export async function GET(request: NextRequest) {
       .eq('new_status', 'Entregado')
       .gte('timestamp', thirtyDaysAgo)
 
+    if (histErr) {
+      console.error('[GET /api/stats] Error fetching status history:', histErr)
+      return NextResponse.json({ success: false, error: 'Error al consultar historial de entregas' }, { status: 500 })
+    }
+
     let avg_days_to_delivery = 0
 
     if (historyLogs && historyLogs.length > 0) {
       const historyLogsList = historyLogs as any[]
-      const eqIds = historyLogsList.map((h: any) => h.equipment_id)
-      const { data: equips } = await supabase
-        .from('equipment_records')
-        .select('id, date_in')
-        .in('id', eqIds)
+      const eqIds = Array.from(new Set(historyLogsList.map((h: any) => h.equipment_id).filter(Boolean)))
+      const CHUNK_SIZE = 100
+      const equips: any[] = []
 
-      if (equips) {
+      for (let i = 0; i < eqIds.length; i += CHUNK_SIZE) {
+        const chunk = eqIds.slice(i, i + CHUNK_SIZE)
+        const { data: equipChunk, error: equipsErr } = await supabase
+          .from('equipment_records')
+          .select('id, date_in')
+          .in('id', chunk)
+
+        if (equipsErr) {
+          console.error('[GET /api/stats] Error fetching equipment dates:', equipsErr)
+          return NextResponse.json({ success: false, error: 'Error al consultar fechas de equipos' }, { status: 500 })
+        }
+
+        if (equipChunk) {
+          equips.push(...equipChunk)
+        }
+      }
+
+      if (equips.length > 0) {
         const equipMap = new Map(equips.map((e: any) => [e.id, new Date(e.date_in).getTime()]))
         let totalDays = 0
         let countDelivered = 0

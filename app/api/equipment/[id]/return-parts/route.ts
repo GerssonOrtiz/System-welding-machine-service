@@ -85,7 +85,7 @@ export async function POST(
       .from('equipment_records')
       .select(
         'id, fr_number, client_name, brand, model, serial_number, ' +
-        'approved_parts, parts_deliveries, parts_status, ' +
+        'approved_parts, parts_deliveries, parts_status, updated_at, ' +
         'email_thread_id, email_thread_subject'
       )
       .eq('id', equipmentId)
@@ -107,25 +107,32 @@ export async function POST(
       ? eq.approved_parts
       : []
 
-    // 4. Validar que los ítems devueltos existan y no superen lo entregado
+    // 4. Agrupar cantidades por descripción y validar que los ítems devueltos existan y no superen lo entregado
+    const returnQtyByDesc = new Map<string, number>()
     for (const item of items) {
+      const key = item.descripcion.trim().toLowerCase()
+      returnQtyByDesc.set(key, (returnQtyByDesc.get(key) ?? 0) + item.cantidad_devuelta)
+    }
+
+    for (const [key, totalToReturn] of returnQtyByDesc.entries()) {
       const part = currentApprovedParts.find(
-        (p) => p.descripcion.trim().toLowerCase() === item.descripcion.trim().toLowerCase()
+        (p) => p.descripcion.trim().toLowerCase() === key
       )
       if (!part) {
+        const rawItem = items.find((i) => i.descripcion.trim().toLowerCase() === key)
         return NextResponse.json(
           {
             success: false,
-            error: `El repuesto "${item.descripcion}" no figura en la lista de repuestos del equipo.`
+            error: `El repuesto "${rawItem?.descripcion ?? key}" no figura en la lista de repuestos del equipo.`
           },
           { status: 400 }
         )
       }
-      if (item.cantidad_devuelta > part.cantidad_entregada) {
+      if (totalToReturn > part.cantidad_entregada) {
         return NextResponse.json(
           {
             success: false,
-            error: `No se puede devolver ${item.cantidad_devuelta} de "${item.descripcion}". Solo hay ${part.cantidad_entregada} entregado(s).`
+            error: `No se puede devolver ${totalToReturn} de "${part.descripcion}". Solo hay ${part.cantidad_entregada} entregado(s).`
           },
           { status: 400 }
         )
@@ -134,13 +141,11 @@ export async function POST(
 
     // 5. Descontar las cantidades entregadas en approved_parts
     const updatedApprovedParts: ApprovedPartItem[] = currentApprovedParts.map((part) => {
-      const match = items.find(
-        (i) => i.descripcion.trim().toLowerCase() === part.descripcion.trim().toLowerCase()
-      )
-      if (!match) return part
+      const returnQty = returnQtyByDesc.get(part.descripcion.trim().toLowerCase())
+      if (!returnQty) return part
       return {
         ...part,
-        cantidad_entregada: Math.max(0, part.cantidad_entregada - match.cantidad_devuelta),
+        cantidad_entregada: Math.max(0, part.cantidad_entregada - returnQty),
       }
     })
 
@@ -170,8 +175,8 @@ export async function POST(
       }
     ]
 
-    // 8. Persistir actualización en equipment_records
-    const { error: updateError } = await (supabase.from('equipment_records') as any)
+    // 8. Persistir actualización en equipment_records con control de concurrencia optimista (OCC)
+    let updateQuery = (supabase.from('equipment_records') as any)
       .update({
         approved_parts:   updatedApprovedParts,
         parts_deliveries: updatedDeliveries,
@@ -179,11 +184,29 @@ export async function POST(
       })
       .eq('id', equipmentId)
 
+    if (eq.updated_at !== undefined && eq.updated_at !== null) {
+      updateQuery = updateQuery.eq('updated_at', eq.updated_at)
+    } else {
+      updateQuery = updateQuery.eq('parts_status', eq.parts_status)
+    }
+
+    const { data: updatedRows, error: updateError } = await updateQuery.select('id')
+
     if (updateError) {
       console.error('[POST return-parts] DB update error:', updateError)
       return NextResponse.json(
         { success: false, error: 'Error al actualizar los repuestos en la base de datos' },
         { status: 500 }
+      )
+    }
+
+    if (!updatedRows || updatedRows.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Conflicto de concurrencia: el equipo fue modificado por otro usuario. Recargue e intente nuevamente.',
+        },
+        { status: 409 }
       )
     }
 

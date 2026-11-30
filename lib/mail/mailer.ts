@@ -9,17 +9,42 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 // ─────────────────────────────────────────
 // DESTINATARIOS FIJOS (siempre reciben TODO)
 // ─────────────────────────────────────────
-const FROM_ADDRESS = 'Ventas Cabelab <onboarding@resend.dev>'
+const FROM_ADDRESS = process.env.MAIL_FROM_ADDRESS ?? 'Ventas Cabelab <onboarding@resend.dev>'
 
 // TO del correo de ingreso — siempre fijos
-const ENTRY_TO = [
-  'gortizri19@gmail.com'
-  //'ventas@cabelab.com',         // Recepción / Ventas
-  //'odp@cabelab.com',            // Operaciones
-  //'heady.mamani@cabelab.com',   // Logística
-  //'daniel.rojas@cabelab.com',   // Fijo adicional
-  //'vivian.mamani@cabelab.com',  // Fijo adicional
-]
+const ENTRY_TO = process.env.MAIL_ENTRY_TO
+  ? process.env.MAIL_ENTRY_TO.split(',').map((e) => e.trim()).filter(Boolean)
+  : [
+      'gortizri19@gmail.com'
+      //'ventas@cabelab.com',         // Recepción / Ventas
+      //'odp@cabelab.com',            // Operaciones
+      //'heady.mamani@cabelab.com',   // Logística
+      //'daniel.rojas@cabelab.com',   // Fijo adicional
+      //'vivian.mamani@cabelab.com',  // Fijo adicional
+    ]
+
+type ResendEmailPayload = Parameters<NonNullable<typeof resend>['emails']['send']>[0]
+
+async function sendResendEmail(
+  payload: ResendEmailPayload,
+  contextName = 'sendResendEmail'
+): Promise<{ success: boolean; messageId?: string; skipped?: boolean; error?: string }> {
+  if (!resend) {
+    console.warn(`[Mailer] ${contextName} — RESEND_API_KEY no configurada, correo omitido.`)
+    return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
+  }
+  try {
+    const res = await resend.emails.send(payload)
+    if ((res as any)?.error) {
+      console.error(`[Mailer] ${contextName} Resend error:`, (res as any).error)
+      return { success: false, error: (res as any).error?.message || 'Error al enviar correo con Resend' }
+    }
+    return { success: true, messageId: (res as any)?.data?.id }
+  } catch (error: any) {
+    console.error(`[Mailer] ${contextName} error:`, error)
+    return { success: false, error: error?.message || 'Error al enviar correo' }
+  }
+}
 
 // ─────────────────────────────────────────
 // CC DISPONIBLES PARA SELECCIÓN EN EL FRONTEND
@@ -888,16 +913,12 @@ export const mailer = {
    * Estado: "Pendiente de aprobación"
    */
   async sendInformeODP(data: InformeODPData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendInformeODP — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
@@ -909,16 +930,9 @@ export const mailer = {
             content: data.pdf_buffer,
           },
         ],
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendInformeODP Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de informe técnico' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendInformeODP error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de informe técnico' }
-    }
+      },
+      'sendInformeODP'
+    )
   },
 
   /**
@@ -926,94 +940,57 @@ export const mailer = {
    * Estado: "Aprobado"
    */
   async sendAprobacionVentas(data: AprobacionVentasData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendAprobacionVentas — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildAprobacionVentasHtml(data),
         headers: threadHeaders(data.thread_id),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendAprobacionVentas Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de aprobación de presupuesto' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendAprobacionVentas error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de aprobación de ventas' }
-    }
+      },
+      'sendAprobacionVentas'
+    )
   },
 
-  /**
-   * Logística responde el hilo con la entrega de repuestos.
-   * Estado: "En espera de repuesto" (cuando se gestiona la entrega)
-   */
   /**
    * Operaciones responde el hilo informando la devolución/rebote de repuestos a Almacén.
    */
   async sendReboteRepuestos(data: ReboteRepuestosData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendReboteRepuestos — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildReboteRepuestosHtml(data),
         headers: threadHeaders(data.thread_id),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendReboteRepuestos Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de devolución de repuestos' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendReboteRepuestos error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de devolución de repuestos' }
-    }
+      },
+      'sendReboteRepuestos'
+    )
   },
 
   async sendEntregaLogistica(data: EntregaLogisticaData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendEntregaLogistica — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildEntregaLogisticaHtml(data),
         headers: threadHeaders(data.thread_id),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendEntregaLogistica Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de entrega de repuestos' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendEntregaLogistica error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de entrega de repuestos' }
-    }
+      },
+      'sendEntregaLogistica'
+    )
   },
 
   /**
@@ -1021,31 +998,20 @@ export const mailer = {
    * Estado: "En espera de repuesto"
    */
   async sendSolicitudRepuestos(data: SolicitudRepuestosData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendSolicitudRepuestos — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildSolicitudRepuestosHtml(data),
         headers: threadHeaders(data.thread_id),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendSolicitudRepuestos Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de solicitud de repuestos' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendSolicitudRepuestos error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de solicitud de repuestos' }
-    }
+      },
+      'sendSolicitudRepuestos'
+    )
   },
 
   /**
@@ -1053,40 +1019,29 @@ export const mailer = {
    * Estado: "Listo para entrega"
    */
   async sendCulminadoODP(data: CulminadoODPData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendCulminadoODP — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+
+    const attachments: Array<{ filename: string; content: Buffer }> = []
+    if (data.service_report_buffer && data.service_report_filename) {
+      attachments.push({ filename: data.service_report_filename, content: data.service_report_buffer })
     }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+    if (data.vrd_buffer && data.vrd_filename) {
+      attachments.push({ filename: data.vrd_filename, content: data.vrd_buffer })
+    }
 
-      const attachments: Array<{ filename: string; content: Buffer }> = []
-      if (data.service_report_buffer && data.service_report_filename) {
-        attachments.push({ filename: data.service_report_filename, content: data.service_report_buffer })
-      }
-      if (data.vrd_buffer && data.vrd_filename) {
-        attachments.push({ filename: data.vrd_filename, content: data.vrd_buffer })
-      }
-
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildCulminadoODPHtml(data),
         headers: threadHeaders(data.thread_id),
         ...(attachments.length > 0 ? { attachments } : {}),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendCulminadoODP Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de servicio culminado' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendCulminadoODP error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de culminado' }
-    }
+      },
+      'sendCulminadoODP'
+    )
   },
 
   /**
@@ -1094,96 +1049,60 @@ export const mailer = {
    * Estado: "Coordinación con el cliente"
    */
   async sendCoordinacionCliente(data: CoordinacionClienteData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendCoordinacionCliente — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.fr_number} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildCoordinacionClienteHtml(data),
         headers: threadHeaders(data.thread_id),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendCoordinacionCliente Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de coordinación con el cliente' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendCoordinacionCliente error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de coordinación con el cliente' }
-    }
+      },
+      'sendCoordinacionCliente'
+    )
   },
 
-  /**
-   * Envía una notificación interna por cambio de estado forzado (o manual).
-   */
   /**
    * Rectificación de datos de ingreso: reply en el hilo original con la tabla completa
    * del lote (A+B). El equipo corregido se resalta en naranja.
    * NO genera un nuevo email_thread_id — responde en el hilo existente.
    */
   async sendRectificacionIngreso(data: RectificacionIngresoData): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendRectificacionIngreso — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = data.thread_subject
-        ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
-        : `RE: 📥 Ingreso de Equipo — ${data.corrected_fr} — ${data.client_name}`
+    const subject = data.thread_subject
+      ? `RE: ${data.thread_subject.replace(/^RE:\s*/i, '')}`
+      : `RE: 📥 Ingreso de Equipo — ${data.corrected_fr} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildRectificacionIngresoHtml(data),
         headers: threadHeaders(data.thread_id),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendRectificacionIngreso Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de rectificación de ingreso' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendRectificacionIngreso error:', error)
-      return { success: false, error: error?.message || 'Error al enviar correo de rectificación' }
-    }
+      },
+      'sendRectificacionIngreso'
+    )
   },
 
   async sendStatusChange(
     data: StatusChangeData,
     isOverride: boolean = false
   ): Promise<MailerResult> {
-    if (!resend) {
-      console.warn('[Mailer] sendStatusChange — RESEND_API_KEY no configurada, correo omitido.')
-      return { success: false, skipped: true, error: 'RESEND_API_KEY no configurada' }
-    }
-    try {
-      const subject = isOverride
-        ? `⚠️ [OVERRIDE] Cambio Forzado de Estado — ${data.fr_number} — ${data.client_name}`
-        : `🔄 Cambio de Estado — ${data.fr_number} — ${data.client_name}`
+    const subject = isOverride
+      ? `⚠️ [OVERRIDE] Cambio Forzado de Estado — ${data.fr_number} — ${data.client_name}`
+      : `🔄 Cambio de Estado — ${data.fr_number} — ${data.client_name}`
 
-      const res = await resend.emails.send({
+    return sendResendEmail(
+      {
         from: FROM_ADDRESS,
         to: ENTRY_TO,
         subject,
         html: buildStatusChangeHtml(data, isOverride),
-      })
-      if ((res as any)?.error) {
-        console.error('[Mailer] sendStatusChange Resend error:', (res as any).error)
-        return { success: false, error: (res as any).error?.message || 'Error de envío de cambio de estado' }
-      }
-      return { success: true, messageId: (res as any)?.data?.id }
-    } catch (error: any) {
-      console.error('[Mailer] sendStatusChange error:', error)
-      return { success: false, error: error?.message || 'Error al enviar notificación de cambio de estado' }
-    }
+      },
+      'sendStatusChange'
+    )
   },
 }
