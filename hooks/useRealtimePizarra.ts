@@ -1,7 +1,7 @@
 // hooks/useRealtimePizarra.ts
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 // Instancia singleton del cliente Supabase — creada a nivel de módulo para
@@ -68,7 +68,9 @@ export function useRealtimePizarra(onTriggerRefetch?: () => void) {
             if (data) {
               const activeData = data as any
               if (!activeData.is_terminal) {
-                setEquipments((prev) => [...prev, activeData])
+                setEquipments((prev) =>
+                  prev.some((e) => e.id === activeData.id) ? prev : [...prev, activeData]
+                )
               }
             }
           }
@@ -86,6 +88,7 @@ export function useRealtimePizarra(onTriggerRefetch?: () => void) {
             const activeTargetState = targetState as any
             if (activeTargetState?.is_terminal) {
               setEquipments((prev) => prev.filter((e) => e.id !== updatedId))
+              onTriggerRefetchRef.current?.()
               return
             }
 
@@ -129,23 +132,27 @@ export function useRealtimePizarra(onTriggerRefetch?: () => void) {
   }, []) // Array vacío: solo se ejecuta al montar/desmontar
 
   // Ordenar equipos: Prioridad primero (VIP 3 > VIP 2 > VIP 1 > Regular), luego FR descendente
-  const sortedEquipments = [...equipments].sort((a, b) => {
-    const aPrio = a.priority_level || (a.is_priority ? 1 : 0)
-    const bPrio = b.priority_level || (b.is_priority ? 1 : 0)
+  const sortedEquipments = useMemo(() => {
+    return [...equipments].sort((a, b) => {
+      const aPrio = a.priority_level || (a.is_priority ? 1 : 0)
+      const bPrio = b.priority_level || (b.is_priority ? 1 : 0)
 
-    if (aPrio !== bPrio) {
-      return bPrio - aPrio
-    }
-    return (b.fr_number || '').localeCompare(a.fr_number || '', undefined, { numeric: true, sensitivity: 'base' })
-  })
+      if (aPrio !== bPrio) {
+        return bPrio - aPrio
+      }
+      return (b.fr_number || '').localeCompare(a.fr_number || '', undefined, { numeric: true, sensitivity: 'base' })
+    })
+  }, [equipments])
 
   // Agrupar por estado para renderizar columnas en la pizarra
-  const groupedByStatus = sortedEquipments.reduce((acc, equipment) => {
-    const statusName = equipment.status_name
-    if (!acc[statusName]) acc[statusName] = []
-    acc[statusName].push(equipment)
-    return acc
-  }, {} as Record<string, any[]>)
+  const groupedByStatus = useMemo(() => {
+    return sortedEquipments.reduce((acc, equipment) => {
+      const statusName = equipment.status_name
+      if (!acc[statusName]) acc[statusName] = []
+      acc[statusName].push(equipment)
+      return acc
+    }, {} as Record<string, any[]>)
+  }, [sortedEquipments])
 
   return { equipments: sortedEquipments, groupedByStatus, isLoading }
 }
