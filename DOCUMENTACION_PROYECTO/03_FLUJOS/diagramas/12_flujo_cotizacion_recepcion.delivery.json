@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c996a852-f87d-4539-a35a-b5cb1e4959c6",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\workflow-12-cotizacion-recepcion\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\12_flujo_cotizacion_recepcion.html",
+  "specification": {
+    "sha256": "e1ce58cba84e075e4b12e676f37ab5010a49b831339775464adfa880849cd678",
+    "bytes": 5506
+  },
+  "artifact": {
+    "sha256": "217c5371ccf21884255186ea4ebf1b821236dce79dc6c0de103999a49c28f118",
+    "bytes": 957510
+  }
+}

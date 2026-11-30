@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5d825836-cb03-48ac-90f2-bc5db19d0668",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\.archify\\lifecycle-10-taller-completo\\candidate.json",
+  "output": "C:\\Users\\gorti\\Desktop\\System-welding-machine-service\\DOCUMENTACION_PROYECTO\\03_FLUJOS\\diagramas\\10_estados_taller_completo.html",
+  "specification": {
+    "sha256": "4d3e6c357d65f9a75b03553a4c92d5d938307329ba63c9b583f95221e4c3f3df",
+    "bytes": 4276
+  },
+  "artifact": {
+    "sha256": "693caa37cd410f4b0518facac17fe98794974367af005c048271e6419a934b91",
+    "bytes": 941170
+  }
+}

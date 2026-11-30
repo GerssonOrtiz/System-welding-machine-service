@@ -1,0 +1,112 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "10. Estados del Taller — Ciclo Completo (SYNAPSE v2.6.1)",
+    "subtitle": "Cadena canónica de 7 estados · quote_status en carril paralelo · Mig.019/024/027",
+    "locale": "es",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/10_estados_taller_completo.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": ["espera", "diag", "pendiente", "aprobado", "mant", "entregado"],
+  "states": [
+    {
+      "id": "espera",
+      "type": "start",
+      "label": "En espera",
+      "sublabel": "Recepción · 01",
+      "step": "01",
+      "explanation": "Estado inicial (POST /api/equipment/create). quote_status = PENDIENTE. Recepcion puede rectificar datos solo mientras permanezca aquí."
+    },
+    {
+      "id": "diag",
+      "type": "active",
+      "label": "Diagnóstico",
+      "sublabel": "Operaciones · 02",
+      "step": "02",
+      "explanation": "El mecánico evalúa la falla. Se registra start_diagnosis_at. La cotización puede avanzar a EN_COTIZACION de forma independiente."
+    },
+    {
+      "id": "pendiente",
+      "type": "waiting",
+      "label": "Por aprobar",
+      "sublabel": "PDF ODP · 03",
+      "step": "03",
+      "explanation": "Se genera el informe ODP en PDF. Recepción, admin y superadmin pueden aprobar el presupuesto."
+    },
+    {
+      "id": "aprobado",
+      "type": "decision",
+      "label": "Aprobado",
+      "sublabel": "parts = SIN_REP · 04",
+      "step": "04",
+      "explanation": "Al aprobarse dispara parts_status = SIN_REPUESTOS. El taller inicia trabajo en banco en paralelo con la logística de almacén (desacoplado - Mig.019)."
+    },
+    {
+      "id": "mant",
+      "type": "active",
+      "label": "En banco",
+      "sublabel": "Mecánico · 05",
+      "step": "05",
+      "explanation": "El técnico ejecuta la reparación con toggle-service. Puede pasar a Culminado (VRD) o directamente a Entregado (bypass Mig.019)."
+    },
+    {
+      "id": "culminado",
+      "type": "waiting",
+      "label": "Culminado",
+      "sublabel": "VRD + informe · 06",
+      "step": "06",
+      "explanation": "Estado canónico (Mig.024, reemplaza Listo para entrega). Se adjuntan el informe técnico final y el certificado VRD."
+    },
+    {
+      "id": "entregado",
+      "type": "success",
+      "label": "Entregado",
+      "sublabel": "Terminal · 07",
+      "tag": "terminal",
+      "step": "07",
+      "explanation": "Estado terminal. Recepción entrega el equipo al cliente. Registra finalized_at."
+    }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "espera", "to": "diag", "label": "→" },
+    { "id": "t2", "from": "diag", "to": "pendiente", "label": "ODP" },
+    { "id": "t3", "from": "pendiente", "to": "aprobado", "label": "ok", "variant": "emphasis" },
+    { "id": "t4", "from": "aprobado", "to": "mant", "label": "→" },
+    { "id": "t5", "from": "mant", "to": "culminado", "label": "VRD", "variant": "emphasis" },
+    { "id": "t5b", "from": "mant", "to": "entregado", "label": "M019", "variant": "dashed" },
+    { "id": "t6", "from": "culminado", "to": "entregado", "label": "→" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cadena Canónica (01→07)",
+      "items": [
+        "OCC valida expected_status_id en cada transición",
+        "Cada salto registra trigger inmutable en status_history",
+        "Cada salto despacha reply RFC 2822 en el hilo de correo",
+        "Superadmin puede usar force-status (is_override = true)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Carril Paralelo de Cotización (Mig.027)",
+      "items": [
+        "quote_status: PENDIENTE → EN_COTIZACION → COTIZACION_LISTA",
+        "No bloquea ni altera current_status_id del flujo técnico",
+        "Endpoint: POST /api/equipment/[id]/update-quote-status",
+        "Roles: recepcion · admin · superadmin"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Desacoplamiento Taller / Almacén (Mig.019)",
+      "items": [
+        "parts_status: SIN_REPUESTOS → PARCIAL → COMPLETO",
+        "Almacén: deliver-parts y return-parts",
+        "El taller avanza a En banco sin esperar al almacén",
+        "Bypass directo banco → Entregado (casos especiales)"
+      ]
+    }
+  ]
+}

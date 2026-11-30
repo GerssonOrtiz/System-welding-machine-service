@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "12. Flujo de Cotización de Recepción (SYNAPSE v2.6.1)",
+    "subtitle": "Carril paralelo quote_status · no bloquea current_status_id · Mig.027",
+    "locale": "es",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "DOCUMENTACION_PROYECTO/03_FLUJOS/diagramas/12_flujo_cotizacion_recepcion.html"
+  },
+  "lanes": [
+    { "id": "recepcion", "label": "Recepción" },
+    { "id": "taller", "label": "Flujo Técnico (current_status_id)" },
+    { "id": "cotizacion", "label": "Cotización (quote_status)" },
+    { "id": "sistema", "label": "API / BD" }
+  ],
+  "phases": [
+    { "id": "ingreso", "label": "Ingreso", "fromCol": 0, "toCol": 1 },
+    { "id": "paralelo", "label": "Avance paralelo e independiente", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "cierre", "label": "Aprobación y entrega", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["form", "create_api", "espera_diag", "taller_avanza", "aprobacion", "mant_cierre", "entregado"],
+  "nodes": [
+    { "id": "form", "lane": "recepcion", "col": 0, "type": "frontend", "label": "EquipmentForm", "sublabel": "Registra equipo / lote", "width": 148 },
+    { "id": "create_api", "lane": "sistema", "col": 1, "type": "backend", "label": "POST /create", "sublabel": "quote_status = PENDIENTE", "tag": "estado inicial", "width": 148 },
+    { "id": "detail", "lane": "recepcion", "col": 2, "type": "frontend", "label": "EquipmentDetail", "sublabel": "Gestiona quote_status", "width": 148 },
+    { "id": "espera_diag", "lane": "taller", "col": 2, "type": "backend", "label": "En espera diagnóstico", "sublabel": "current_status = 01", "width": 148 },
+    { "id": "pendiente_q", "lane": "cotizacion", "col": 2, "type": "messagebus", "label": "PENDIENTE", "sublabel": "default quote_status", "width": 148 },
+    { "id": "taller_avanza", "lane": "taller", "col": 3, "type": "backend", "label": "Taller 02→04", "sublabel": "Diagnóstico · ODP · Aprobado", "tag": "independiente", "width": 148 },
+    { "id": "en_cotizacion_q", "lane": "cotizacion", "col": 3, "type": "messagebus", "label": "EN_COTIZACION", "sublabel": "Cotizando", "width": 148 },
+    { "id": "lista_q", "lane": "cotizacion", "col": 4, "type": "messagebus", "label": "COTIZACION_LISTA", "sublabel": "Presupuesto listo", "tag": "listo", "width": 148 },
+    { "id": "update_api", "lane": "sistema", "col": 4, "type": "database", "label": "POST .../update-quote", "sublabel": "Registra status_history", "width": 148 },
+    { "id": "aprobacion", "lane": "recepcion", "col": 4, "type": "security", "label": "Aprobación", "sublabel": "Pendiente → Aprobado", "tag": "recepcion · admin", "width": 148 },
+    { "id": "mant_cierre", "lane": "taller", "col": 5, "type": "backend", "label": "Reparación + Cierre", "sublabel": "Banco → Culminado", "width": 148 },
+    { "id": "entregado", "lane": "recepcion", "col": 5, "type": "cloud", "label": "Entregado", "sublabel": "Terminal · cliente", "tag": "terminal", "width": 148 }
+  ],
+  "edges": [
+    { "id": "e1", "from": "form", "to": "create_api", "label": "POST create", "variant": "emphasis" },
+    { "id": "e2", "from": "create_api", "to": "espera_diag", "label": "current_status = 01" },
+    { "id": "e3", "from": "create_api", "to": "pendiente_q", "label": "quote = PENDIENTE", "variant": "dashed" },
+    { "id": "e4", "from": "espera_diag", "to": "taller_avanza", "label": "flujo técnico" },
+    { "id": "e5", "from": "pendiente_q", "to": "en_cotizacion_q", "label": "actualiza (Detail)", "variant": "emphasis" },
+    { "id": "e12", "from": "create_api", "to": "detail", "label": "ver detalle", "variant": "dashed" },
+    { "id": "e13", "from": "detail", "to": "aprobacion", "label": "gestiona", "variant": "dashed" },
+    { "id": "e6", "from": "en_cotizacion_q", "to": "lista_q", "label": "lista", "variant": "emphasis" },
+    { "id": "e7", "from": "lista_q", "to": "update_api", "label": "persiste", "variant": "dashed" },
+    { "id": "e8", "from": "taller_avanza", "to": "aprobacion", "label": "pend. aprobación" },
+    { "id": "e9", "from": "lista_q", "to": "aprobacion", "label": "convergen", "variant": "emphasis" },
+    { "id": "e10", "from": "aprobacion", "to": "mant_cierre", "label": "aprobado", "variant": "emphasis" },
+    { "id": "e11", "from": "mant_cierre", "to": "entregado", "label": "culminado →", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Carril Paralelo (Mig.027)",
+      "items": [
+        "quote_status: PENDIENTE → EN_COTIZACION → COTIZACION_LISTA",
+        "No bloquea ni altera current_status_id del flujo técnico",
+        "Endpoint: POST /api/equipment/[id]/update-quote-status",
+        "Roles: recepcion · admin · superadmin"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Trazabilidad y Auditoría",
+      "items": [
+        "Cada cambio de quote_status registra en status_history",
+        "Vista equipment_with_status expone quote_status en listados",
+        "El carril converge en Aprobación sin bloquear el taller"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Roles de Recepción",
+      "items": [
+        "Ingreso individual o en lote → EquipmentForm",
+        "Rectificación: solo en estado En espera de diagnóstico",
+        "Aprobación: recepcion · admin · superadmin",
+        "Entrega final: recepcion · operaciones · admin"
+      ]
+    }
+  ]
+}
