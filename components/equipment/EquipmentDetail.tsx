@@ -63,48 +63,6 @@ interface EquipmentDetailProps {
   onStatusUpdated?: () => void
 }
 
-/** Botón de sección colapsable reutilizable */
-function CollapsibleSection({
-  title,
-  icon,
-  children,
-  defaultOpen = false,
-  badge,
-}: {
-  title: string
-  icon: React.ReactNode
-  children: React.ReactNode
-  defaultOpen?: boolean
-  badge?: string | number
-}) {
-  const [open, setOpen] = useState(defaultOpen)
-  return (
-    <div className="rounded-lg border border-amber-border/25 overflow-hidden glass-card">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 bg-amber-ghost/30 hover:bg-amber-ghost/60 transition-colors text-left group"
-      >
-        <span className="flex items-center gap-2 text-xs font-bold text-text-forge-mid uppercase tracking-wider group-hover:text-text-forge transition-colors">
-          {icon}
-          {title}
-          {badge !== undefined && (
-            <span className="px-1.5 py-0.5 rounded-full bg-amber-ghost text-amber-glow text-[9px] font-bold border border-amber-border">
-              {badge}
-            </span>
-          )}
-        </span>
-        {open ? (
-          <ChevronUp size={14} className="text-amber-glow shrink-0" />
-        ) : (
-          <ChevronDown size={14} className="text-text-forge-mid shrink-0" />
-        )}
-      </button>
-      {open && <div className="px-4 py-4 border-t border-amber-border/15 bg-black/20">{children}</div>}
-    </div>
-  )
-}
-
 export default function EquipmentDetail({
   isOpen,
   onClose,
@@ -219,7 +177,7 @@ export default function EquipmentDetail({
     }
   }
 
-  const formatDate = (dateStr: string | null) => {
+  const formatDate = (dateStr?: string | null) => {
     if (!dateStr) return '-'
     return new Date(dateStr).toLocaleString('es-PE', {
       timeZone: 'America/Lima',

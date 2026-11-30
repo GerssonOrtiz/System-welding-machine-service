@@ -456,7 +456,7 @@ export default function AdminUsuariosPage() {
           </section>
 
           {/* ðŸš« USUARIOS BLOQUEADOS */}
-          {users.some((u) => !u.is_active && u.role !== 'pendiente' && !u.is_superadmin) && (
+          {users.some((u) => !u.is_active && (u.role as string) !== 'pendiente' && !u.is_superadmin) && (
             <section className="bg-bg-surface border border-border-subtle rounded-xl p-6">
               <h2 className="text-sm font-bold uppercase tracking-widest text-red-400 border-b border-border-subtle pb-3 mb-4">
                 Usuarios Bloqueados / Inactivos
@@ -474,7 +474,7 @@ export default function AdminUsuariosPage() {
                   </thead>
                   <tbody className="divide-y divide-border-subtle/30 text-xs">
                     {users
-                      .filter((u) => !u.is_active && u.role !== 'pendiente' && !u.is_superadmin)
+                      .filter((u) => !u.is_active && (u.role as string) !== 'pendiente' && !u.is_superadmin)
                       .map((user) => (
                         <tr key={user.id} className="hover:bg-bg-base/40 opacity-70">
                           <td className="py-3 font-semibold text-text-primary">
