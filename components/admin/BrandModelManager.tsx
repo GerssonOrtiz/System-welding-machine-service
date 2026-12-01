@@ -17,8 +17,9 @@ import {
   AlertCircle 
 } from 'lucide-react'
 
+const supabase: SupabaseClient<Database> = createClient()
+
 export default function BrandModelManager() {
-  const supabase: SupabaseClient<Database> = createClient()
   const [brands, setBrands] = useState<CatalogBrand[]>([])
   const [models, setModels] = useState<CatalogModel[]>([])
   const [loading, setLoading] = useState(true)
@@ -39,11 +40,13 @@ export default function BrandModelManager() {
 
   async function fetchData() {
     setLoading(true)
-    const { data: brandsData } = await supabase.from('catalog_brands').select('*').order('name')
-    const { data: modelsData } = await supabase.from('catalog_models').select('*').order('name')
-    
-    setBrands(brandsData || [])
-    setModels(modelsData || [])
+    const [brandsRes, modelsRes] = await Promise.all([
+      supabase.from('catalog_brands').select('*').order('name'),
+      supabase.from('catalog_models').select('*').order('name'),
+    ])
+
+    setBrands(brandsRes.data || [])
+    setModels(modelsRes.data || [])
     setLoading(false)
   }
 

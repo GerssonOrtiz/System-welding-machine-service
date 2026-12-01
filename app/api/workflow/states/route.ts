@@ -1,6 +1,8 @@
 // app/api/workflow/states/route.ts
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { requireAuth, requireSuperadmin } from '@/lib/api/auth'
+import { WORKFLOW_CACHE_TAG } from '@/lib/workflow/engine'
 
 export async function GET() {
   try {
@@ -70,6 +72,8 @@ export async function POST(request: NextRequest) {
       }
       return NextResponse.json({ success: false, error: 'Error al guardar el estado en la base de datos' }, { status: 500 })
     }
+
+    revalidateTag(WORKFLOW_CACHE_TAG, 'max')
 
     return NextResponse.json({
       success: true,

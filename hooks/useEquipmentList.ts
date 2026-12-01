@@ -13,13 +13,18 @@ export function useEquipmentList(
   page: number = 0,
   includeDelivered: boolean = false,
   status?: string,
-  serviceType?: string
+  serviceType?: string,
+  fallbackData?: any
 ) {
   let url = `/api/equipment?page=${page}&include_delivered=${includeDelivered}`
   if (status) url += `&status=${encodeURIComponent(status)}`
   if (serviceType) url += `&service_type=${encodeURIComponent(serviceType)}`
 
-  const { data, error, mutate, isLoading } = useSWR(url, fetcher)
+  const { data, error, mutate, isLoading } = useSWR(
+    url,
+    fetcher,
+    fallbackData ? { fallbackData } : undefined
+  )
 
   return {
     equipments: data?.data?.equipments || [],
@@ -32,8 +37,8 @@ export function useEquipmentList(
   }
 }
 
-export function useDashboardStats() {
-  const { data, error, mutate, isLoading } = useSWR('/api/stats', fetcher)
+export function useDashboardStats(enabled: boolean = true) {
+  const { data, error, mutate, isLoading } = useSWR(enabled ? '/api/stats' : null, fetcher)
 
   return {
     stats: data?.data || null,
@@ -44,10 +49,15 @@ export function useDashboardStats() {
   }
 }
 
-export function useEquipmentSearch(query: string) {
-  const shouldFetch = query && query.trim().length >= 2
-  const { data, error, isLoading } = useSWR(
-    shouldFetch ? `/api/equipment/search?q=${encodeURIComponent(query)}` : null,
+export function useEquipmentSearch(query: string, includeDelivered?: boolean) {
+  const trimmed = query ? query.trim() : ''
+  const shouldFetch = trimmed.length >= 2
+  const extra =
+    typeof includeDelivered === 'boolean'
+      ? `&include_delivered=${includeDelivered}`
+      : ''
+  const { data, error, isLoading, mutate } = useSWR(
+    shouldFetch ? `/api/equipment/search?q=${encodeURIComponent(trimmed)}${extra}` : null,
     fetcher
   )
 
@@ -57,6 +67,7 @@ export function useEquipmentSearch(query: string) {
     isLoading: shouldFetch ? isLoading : false,
     isError: error || (data && !data.success),
     errorMsg: data?.error,
+    mutate,
   }
 }
 

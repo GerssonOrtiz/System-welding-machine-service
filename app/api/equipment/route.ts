@@ -20,10 +20,16 @@ export async function GET(request: NextRequest) {
     const serviceFilter = searchParams.get('service_type')
     const pageSize = 20
 
-    // 4. Construir consulta sobre la vista equipment_with_status
+    // 4. Construir consulta sobre la vista equipment_with_status (proyección de columnas de lista/pizarra)
     let query = supabase
       .from('equipment_with_status')
-      .select('*', { count: 'exact' })
+      .select(
+        'id, fr_number, client_name, brand, model, serial_number, service_type, ' +
+        'current_status_id, status_name, status_color, is_terminal, date_in, days_elapsed, ' +
+        'priority_level, is_priority, quote_status, parts_status, approved_parts, ' +
+        'diagnosis_tech_username, maintenance_tech_username, assigned_technicians',
+        { count: 'exact' }
+      )
 
     // Filtrar por estados del rol si no tiene permiso general para ver todo
     const hasViewAll = canViewAllEquipment(profile.role as any)

@@ -2,6 +2,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import dynamic from 'next/dynamic'
 import * as Dialog from '@radix-ui/react-dialog'
 import { toast } from 'sonner'
 import {
@@ -39,12 +40,13 @@ import OperatingTimesSection from './detail/OperatingTimesSection'
 import PhaseTrackingSection from './detail/PhaseTrackingSection'
 import StatusHistorySection from './detail/StatusHistorySection'
 import StatusBadge from './StatusBadge'
-import StatusChangeModal from './StatusChangeModal'
 import ClientSelector from './ClientSelector'
 import BrandSelector from './BrandSelector'
-import QRPrintModal from './QRPrintModal'
-import ModalEntregaRepuestos from './modals/ModalEntregaRepuestos'
-import ModalDevolucionRepuestos from './modals/ModalDevolucionRepuestos'
+
+const StatusChangeModal = dynamic(() => import('./StatusChangeModal'), { ssr: false })
+const QRPrintModal = dynamic(() => import('./QRPrintModal'), { ssr: false })
+const ModalEntregaRepuestos = dynamic(() => import('./modals/ModalEntregaRepuestos'), { ssr: false })
+const ModalDevolucionRepuestos = dynamic(() => import('./modals/ModalDevolucionRepuestos'), { ssr: false })
 import { Undo2 } from 'lucide-react'
 import {
   PARTS_STATUS_LABELS,
@@ -118,20 +120,63 @@ export default function EquipmentDetail({
     const newCompleted = !currentCompleted
     setTogglingServiceId(serviceId)
     try {
-      const res = await fetch(`/api/equipment/${equipmentId}/toggle-service`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          serviceId,
-          completed: newCompleted,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'No se pudo actualizar el servicio')
-      }
+      await mutate(
+        async (current: any) => {
+          const res = await fetch(`/api/equipment/${equipmentId}/toggle-service`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              serviceId,
+              completed: newCompleted,
+            }),
+          })
+          const data = await res.json()
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'No se pudo actualizar el servicio')
+          }
+          const currentParts = current?.data?.equipment?.approved_parts || []
+          const updatedParts = currentParts.map((item: any) =>
+            item.id === serviceId
+              ? { ...item, completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null }
+              : item
+          )
+          return current?.data?.equipment
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  equipment: {
+                    ...current.data.equipment,
+                    approved_parts: updatedParts,
+                  },
+                },
+              }
+            : current
+        },
+        {
+          optimisticData: (current: any) => {
+            if (!current?.data?.equipment) return current
+            const currentParts = current.data.equipment.approved_parts || []
+            return {
+              ...current,
+              data: {
+                ...current.data,
+                equipment: {
+                  ...current.data.equipment,
+                  approved_parts: currentParts.map((item: any) =>
+                    item.id === serviceId
+                      ? { ...item, completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null }
+                      : item
+                  ),
+                },
+              },
+            }
+          },
+          rollbackOnError: true,
+          revalidate: true,
+        }
+      )
       toast.success(newCompleted ? 'Servicio marcado como completado' : 'Servicio marcado como pendiente')
-      mutate()
     } catch (err: any) {
       console.error(err)
       toast.error(err.message || 'Error al actualizar el servicio')
@@ -145,17 +190,49 @@ export default function EquipmentDetail({
   const handleUpdateQuoteStatus = async (newQuoteStatus: QuoteStatus) => {
     setIsUpdatingQuote(true)
     try {
-      const res = await fetch(`/api/equipment/${equipmentId}/update-quote-status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quote_status: newQuoteStatus }),
-      })
-      const data = await res.json()
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Error al actualizar el estado de cotización')
-      }
+      await mutate(
+        async (current: any) => {
+          const res = await fetch(`/api/equipment/${equipmentId}/update-quote-status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quote_status: newQuoteStatus }),
+          })
+          const data = await res.json()
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Error al actualizar el estado de cotización')
+          }
+          return current?.data?.equipment
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  equipment: {
+                    ...current.data.equipment,
+                    quote_status: newQuoteStatus,
+                  },
+                },
+              }
+            : current
+        },
+        {
+          optimisticData: (current: any) => {
+            if (!current?.data?.equipment) return current
+            return {
+              ...current,
+              data: {
+                ...current.data,
+                equipment: {
+                  ...current.data.equipment,
+                  quote_status: newQuoteStatus,
+                },
+              },
+            }
+          },
+          rollbackOnError: true,
+          revalidate: true,
+        }
+      )
       toast.success(`Estado de cotización: ${QUOTE_STATUS_LABELS[newQuoteStatus]}`)
-      mutate()
       if (onStatusUpdated) onStatusUpdated()
     } catch (err: any) {
       console.error(err)
@@ -1027,6 +1104,7 @@ export default function EquipmentDetail({
           currentStatusColor={equipment.status_color}
           nextStates={nextStates}
           onSuccess={handleStatusChangeSuccess}
+          onConflict={handleStatusChangeSuccess}
         />
       )}
 

@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, Plus, Cpu, Check } from 'lucide-react'
+import { useCatalogModels } from '@/hooks/useCatalogs'
 
 interface ModelSelectorProps {
   value: string
@@ -12,16 +13,12 @@ interface ModelSelectorProps {
 }
 
 export default function ModelSelector({ value, onChange, brand, error, label }: ModelSelectorProps) {
-  const [models, setModels] = useState<string[]>([])
-  const [filteredModels, setFilteredModels] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
+  const { models, isLoading: loading } = useCatalogModels(brand)
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState(value || '')
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetchModels()
-
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false)
@@ -29,41 +26,23 @@ export default function ModelSelector({ value, onChange, brand, error, label }: 
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [brand])
+  }, [])
 
   useEffect(() => {
     setSearch(value)
   }, [value])
 
-  const fetchModels = async () => {
-    setLoading(true)
-    try {
-      const url = brand 
-        ? `/api/catalog/models?brand=${encodeURIComponent(brand)}`
-        : '/api/catalog/models'
-      const res = await fetch(url)
-      const data = await res.json()
-      if (data.success) {
-        setModels(data.data)
-        setFilteredModels(data.data)
-      }
-    } catch (error) {
-      console.error('Error fetching models:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const filteredModels = useMemo(() => {
+    if (!search) return models
+    const q = search.toLowerCase()
+    return models.filter(m => m.toLowerCase().includes(q))
+  }, [models, search])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.toUpperCase()
     setSearch(val)
     onChange(val)
     setIsOpen(true)
-
-    const filtered = models.filter(m => 
-      m.toLowerCase().includes(val.toLowerCase())
-    )
-    setFilteredModels(filtered)
   }
 
   const handleSelectModel = (modelName: string) => {

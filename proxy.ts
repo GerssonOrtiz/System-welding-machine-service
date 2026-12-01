@@ -69,6 +69,12 @@ export async function proxy(request: NextRequest) {
     return loginRedirect
   }
 
+  // Para rutas API autenticadas, omitir la consulta redundante a user_profiles:
+  // requireAuth() valida is_active (403 JSON) y rol en una sola lectura.
+  if (pathname.startsWith('/api')) {
+    return supabaseResponse
+  }
+
   // 3. Verificar is_active y rol del usuario en user_profiles
   const { data: profile } = await supabase
     .from('user_profiles')

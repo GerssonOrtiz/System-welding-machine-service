@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/api/auth'
 import { mailer } from '@/lib/mail/mailer'
@@ -245,41 +245,41 @@ export async function PUT(
         const existingThreadSubject: string | null = currentEquipment.email_thread_subject ?? null
 
         if (existingThreadId) {
-          // ─── A+B: reply en el hilo con tabla completa del lote ───────────
-          // Traer los demás equipos del mismo lote (si existe batch_id)
-          let batchEquipments = [correctedEquipment]
-          if (currentEquipment.batch_id) {
-            const { data: siblings } = await (supabase.from('equipment_records') as any)
-              .select('fr_number, brand, model, serial_number, service_type, client_report, accessories, is_priority, date_in')
-              .eq('batch_id', currentEquipment.batch_id)
-              .neq('id', equipmentId)
+          // ─── A+B: reply en el hilo con tabla completa del lote (no bloqueante vía after) ─
+          emailSent = true
+          after(async () => {
+            try {
+              let batchEquipments = [correctedEquipment]
+              if (currentEquipment.batch_id) {
+                const { data: siblings } = await (adminSupabase.from('equipment_records') as any)
+                  .select('fr_number, brand, model, serial_number, service_type, client_report, accessories, is_priority, date_in')
+                  .eq('batch_id', currentEquipment.batch_id)
+                  .neq('id', equipmentId)
 
-            if (siblings && siblings.length > 0) {
-              batchEquipments = [correctedEquipment, ...siblings]
+                if (siblings && siblings.length > 0) {
+                  batchEquipments = [correctedEquipment, ...siblings]
+                }
+              }
+
+              batchEquipments.sort((a, b) =>
+                (a.fr_number ?? '').localeCompare(b.fr_number ?? '', 'es', { numeric: true })
+              )
+
+              const mailResult = await mailer.sendRectificacionIngreso({
+                thread_id: existingThreadId,
+                thread_subject: existingThreadSubject,
+                client_name: clientName,
+                equipments: batchEquipments,
+                corrected_fr: correctedFR,
+              })
+
+              if (!mailResult.success && !mailResult.skipped) {
+                console.error('[PUT /api/equipment/[id]/update] Rectification mail error (after):', mailResult.error)
+              }
+            } catch (mailErr: any) {
+              console.error('[PUT /api/equipment/[id]/update] Error sending rectification email (after):', mailErr)
             }
-          }
-
-          // Ordenar por FR para que la tabla tenga el mismo orden que el correo original
-          batchEquipments.sort((a, b) =>
-            (a.fr_number ?? '').localeCompare(b.fr_number ?? '', 'es', { numeric: true })
-          )
-
-          const mailResult = await mailer.sendRectificacionIngreso({
-            thread_id: existingThreadId,
-            thread_subject: existingThreadSubject,
-            client_name: clientName,
-            equipments: batchEquipments,
-            corrected_fr: correctedFR,
           })
-
-          if (mailResult.success) {
-            emailSent = true
-            // NO actualizamos email_thread_id — el hilo existente se preserva intacto
-          } else if (mailResult.skipped) {
-            mailWarning = 'Equipo actualizado, pero el correo no se envió porque RESEND_API_KEY no está configurada.'
-          } else if (mailResult.error) {
-            mailWarning = `Equipo actualizado, pero ocurrió un problema al enviar la rectificación: ${mailResult.error}`
-          }
         } else {
           // ─── Sin hilo previo: correo nuevo (solo este equipo) ─────────────
           const mailResult = await mailer.sendBatchEquipmentEntry({

@@ -1,6 +1,8 @@
 // app/api/workflow/transitions/route.ts
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { requireSuperadmin } from '@/lib/api/auth'
+import { WORKFLOW_CACHE_TAG } from '@/lib/workflow/engine'
 
 export async function GET() {
   try {
@@ -8,19 +10,18 @@ export async function GET() {
     if (!authResult.ok) return authResult.error
     const { supabase } = authResult.ctx
 
-    const { data: transitions, error: tError } = await supabase
-      .from('workflow_transitions')
-      .select('*')
+    const [transitionsRes, statesRes] = await Promise.all([
+      supabase.from('workflow_transitions').select('*'),
+      supabase.from('workflow_states').select('id, name'),
+    ])
 
+    const { data: transitions, error: tError } = transitionsRes
     if (tError) {
       console.error('[GET /api/workflow/transitions] Transitions fetch error:', tError)
       return NextResponse.json({ success: false, error: 'Error al obtener transiciones' }, { status: 500 })
     }
 
-    const { data: states, error: sError } = await supabase
-      .from('workflow_states')
-      .select('id, name')
-
+    const { data: states, error: sError } = statesRes
     if (sError) {
       console.error('[GET /api/workflow/transitions] States fetch error:', sError)
       return NextResponse.json({ success: false, error: 'Error al obtener estados' }, { status: 500 })
@@ -97,6 +98,8 @@ export async function POST(request: NextRequest) {
       }
       return NextResponse.json({ success: false, error: 'Error al registrar la transición' }, { status: 500 })
     }
+
+    revalidateTag(WORKFLOW_CACHE_TAG, 'max')
 
     return NextResponse.json({
       success: true,

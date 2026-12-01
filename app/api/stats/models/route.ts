@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api/auth'
 import {
   computeModelDeepStats,
-  computeModelSummaries,
   RawEquipmentRecord,
   RawStatusHistoryRecord
 } from '@/lib/stats/model-forecast'
@@ -15,11 +14,39 @@ export async function GET(request: NextRequest) {
     const { supabase } = authResult.ctx
 
     const { searchParams } = new URL(request.url)
-    const brandFilter = searchParams.get('brand')?.trim().toUpperCase()
-    const serviceTypeFilter = searchParams.get('service_type')?.trim()
-    const modelParam = searchParams.get('model')?.trim().toUpperCase()
+    const brandFilter = searchParams.get('brand')?.trim().toUpperCase() || null
+    const serviceTypeFilter = searchParams.get('service_type')?.trim() || null
+    const modelParam = searchParams.get('model')?.trim().toUpperCase() || null
 
-    // 1. Obtener equipos con tiempos (paginación segura >1000 filas)
+    // 1. Si no se solicita un modelo específico, usar RPC agregada en Postgres
+    if (!modelParam) {
+      const { data: rows, error: rpcErr } = await (supabase as any).rpc('get_model_stats', {
+        p_brand: brandFilter,
+        p_service_type: serviceTypeFilter,
+      })
+
+      if (rpcErr) {
+        console.error('[GET /api/stats/models] RPC error:', rpcErr)
+        return NextResponse.json({ success: false, error: 'Error al consultar estadísticas de modelos' }, { status: 500 })
+      }
+
+      const modelSummaries = (rows || []).map((r: any) => ({
+        brand: r.brand,
+        model: r.model,
+        total_services: Number(r.total_services ?? 0),
+        completed_services: Number(r.completed_services ?? 0),
+        avg_total_days: Number(r.avg_total_days ?? 0),
+        median_total_days: Number(r.median_total_days ?? 0),
+        delayed_rate: Number(r.delayed_rate ?? 0),
+      }))
+
+      return NextResponse.json({
+        success: true,
+        data: modelSummaries
+      })
+    }
+
+    // 2. Si se solicitó un modelo específico, consultar registros de ese modelo y su historial en paralelo
     const PAGE_SIZE = 1000
     const allRecords: RawEquipmentRecord[] = []
     let from = 0
@@ -48,6 +75,7 @@ export async function GET(request: NextRequest) {
             is_terminal
           )
         `)
+        .ilike('model', modelParam)
         .range(from, from + PAGE_SIZE - 1)
 
       if (brandFilter) {
@@ -56,10 +84,6 @@ export async function GET(request: NextRequest) {
 
       if (serviceTypeFilter) {
         query = query.eq('service_type', serviceTypeFilter as any)
-      }
-
-      if (modelParam) {
-        query = query.ilike('model', modelParam)
       }
 
       const { data: records, error } = await query
@@ -75,55 +99,51 @@ export async function GET(request: NextRequest) {
       from += PAGE_SIZE
     }
 
-    // Si se solicitó un modelo específico (vía query param), retornar análisis profundo
-    if (modelParam) {
-      const modelRecords = allRecords.filter(r => (r.model || '').trim().toUpperCase() === modelParam)
-      const equipmentIds = modelRecords.map(r => r.id)
-      let historyData: RawStatusHistoryRecord[] = []
+    const modelRecords = allRecords.filter(r => (r.model || '').trim().toUpperCase() === modelParam)
+    const equipmentIds = modelRecords.map(r => r.id)
+    let historyData: RawStatusHistoryRecord[] = []
 
-      if (equipmentIds.length > 0) {
-        const CHUNK_SIZE = 100
-        for (let i = 0; i < equipmentIds.length; i += CHUNK_SIZE) {
-          const chunk = equipmentIds.slice(i, i + CHUNK_SIZE)
-          const { data: hist, error: histErr } = await supabase
+    if (equipmentIds.length > 0) {
+      const CHUNK_SIZE = 100
+      const chunks: string[][] = []
+      for (let i = 0; i < equipmentIds.length; i += CHUNK_SIZE) {
+        chunks.push(equipmentIds.slice(i, i + CHUNK_SIZE))
+      }
+
+      const chunkResults = await Promise.all(
+        chunks.map((chunk) =>
+          supabase
             .from('status_history')
             .select('equipment_id, previous_status, new_status, changed_by_role, notes, is_override, override_reason, timestamp')
             .in('equipment_id', chunk)
             .order('timestamp', { ascending: false })
             .limit(200)
-
-          if (histErr) {
-            console.error('[GET /api/stats/models] Error fetching status history:', histErr)
-            return NextResponse.json({ success: false, error: 'Error al consultar historial de estados' }, { status: 500 })
-          }
-
-          if (hist) {
-            historyData.push(...(hist as unknown as RawStatusHistoryRecord[]))
-          }
-        }
-        historyData.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-        historyData = historyData.slice(0, 200)
-      }
-
-      const deepData = computeModelDeepStats(
-        modelParam,
-        modelRecords[0]?.brand || brandFilter || 'S/M',
-        modelRecords,
-        historyData
+        )
       )
 
-      return NextResponse.json({
-        success: true,
-        data: deepData
-      })
+      for (const { data: hist, error: histErr } of chunkResults) {
+        if (histErr) {
+          console.error('[GET /api/stats/models] Error fetching status history:', histErr)
+          return NextResponse.json({ success: false, error: 'Error al consultar historial de estados' }, { status: 500 })
+        }
+        if (hist) {
+          historyData.push(...(hist as unknown as RawStatusHistoryRecord[]))
+        }
+      }
+      historyData.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      historyData = historyData.slice(0, 200)
     }
 
-    // 2. Retornar ranking y resumen general de modelos
-    const modelSummaries = computeModelSummaries(allRecords)
+    const deepData = computeModelDeepStats(
+      modelParam,
+      modelRecords[0]?.brand || brandFilter || 'S/M',
+      modelRecords,
+      historyData
+    )
 
     return NextResponse.json({
       success: true,
-      data: modelSummaries
+      data: deepData
     })
 
   } catch (err: any) {

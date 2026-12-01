@@ -15,10 +15,15 @@ export async function GET(request: NextRequest) {
 
     const format = request.nextUrl.searchParams.get('format') || 'xlsx'
 
-    // 3. Obtener todos los equipos con información unida
+    // 3. Obtener todos los equipos proyectando únicamente las columnas exportadas
     const { data: equipments, error } = await supabase
       .from('equipment_with_status')
-      .select('*')
+      .select(
+        'fr_number, report_number, client_name, service_type, brand, model, serial_number, ' +
+        'status_name, diagnosis_tech_username, maintenance_tech_username, client_report, ' +
+        'accessories, condition_in, additional_observations, date_in, start_diagnosis_at, ' +
+        'end_diagnosis_at, approval_at, start_maintenance_at, end_maintenance_at, days_elapsed'
+      )
       .order('date_in', { ascending: false })
 
     if (error) {

@@ -1,6 +1,8 @@
 // app/api/workflow/transitions/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { requireSuperadmin } from '@/lib/api/auth'
+import { WORKFLOW_CACHE_TAG } from '@/lib/workflow/engine'
 
 export async function DELETE(
   request: NextRequest,
@@ -37,6 +39,8 @@ export async function DELETE(
       console.error('[DELETE /api/workflow/transitions/[id]] Delete error:', deleteError)
       return NextResponse.json({ success: false, error: 'Error al eliminar la transición' }, { status: 500 })
     }
+
+    revalidateTag(WORKFLOW_CACHE_TAG, 'max')
 
     return NextResponse.json({
       success: true

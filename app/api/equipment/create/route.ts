@@ -94,13 +94,21 @@ export async function POST(request: NextRequest) {
       frSet.add(eq.fr_number)
     }
 
-    // 7. Verificar FRs existentes en la base de datos
+    // 7 & 8. Verificar FRs existentes y obtener estado inicial del workflow en paralelo
     const frList = Array.from(frSet)
-    const { data: existingFRs, error: existingFRError } = await supabase
-      .from('equipment_records')
-      .select('fr_number')
-      .in('fr_number', frList)
+    const [existingFRsRes, initialStateRes] = await Promise.all([
+      supabase
+        .from('equipment_records')
+        .select('fr_number')
+        .in('fr_number', frList),
+      supabase
+        .from('workflow_states')
+        .select('id')
+        .eq('is_initial', true)
+        .single(),
+    ])
 
+    const { data: existingFRs, error: existingFRError } = existingFRsRes
     if (existingFRError) {
       console.error('[POST /api/equipment/create] Error checking FRs:', existingFRError)
       return NextResponse.json(
@@ -123,13 +131,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 8. Obtener estado inicial del workflow
-    const { data: initialState, error: stateError } = await supabase
-      .from('workflow_states')
-      .select('id')
-      .eq('is_initial', true)
-      .single()
-
+    const { data: initialState, error: stateError } = initialStateRes
     if (stateError || !initialState) {
       console.error('[POST /api/equipment/create] Initial workflow state not found:', stateError)
       return NextResponse.json(
@@ -141,46 +143,64 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 9. Registrar marcas y modelos nuevos en el catálogo
-    for (const eq of normalizedEquipments) {
-      if (eq.brand !== 'S/M') {
-        try {
-          let brand_id: string | null = null
-          const { data: existingBrand } = await supabase
+    // 9. Registrar marcas y modelos nuevos en el catálogo por lote (evita N+1)
+    const uniqueBrands = Array.from(
+      new Set(normalizedEquipments.map(eq => eq.brand).filter(b => b !== 'S/M'))
+    )
+    if (uniqueBrands.length > 0) {
+      try {
+        const { data: existingBrands } = await supabase
+          .from('catalog_brands')
+          .select('id, name')
+          .in('name', uniqueBrands)
+
+        const brandIdByName = new Map<string, string>(
+          (existingBrands || []).map((b: any) => [b.name, b.id])
+        )
+        const missingBrands = uniqueBrands.filter(name => !brandIdByName.has(name))
+
+        if (missingBrands.length > 0) {
+          const { data: insertedBrands } = await supabase
             .from('catalog_brands')
-            .select('id')
-            .eq('name', eq.brand)
-            .maybeSingle()
+            .insert(missingBrands.map(name => ({ name })))
+            .select('id, name')
 
-          if (!existingBrand) {
-            const { data: newBrand } = await supabase
-              .from('catalog_brands')
-              .insert({ name: eq.brand })
-              .select('id')
-              .single()
-            brand_id = newBrand?.id ?? null
-          } else {
-            brand_id = existingBrand.id
+          for (const b of insertedBrands || []) {
+            brandIdByName.set((b as any).name, (b as any).id)
           }
-
-          if (brand_id && eq.model !== 'S/M') {
-            const { data: existingModel } = await supabase
-              .from('catalog_models')
-              .select('id')
-              .eq('brand_id', brand_id)
-              .eq('name', eq.model)
-              .maybeSingle()
-
-            if (!existingModel) {
-              await supabase.from('catalog_models').insert({
-                brand_id,
-                name: eq.model,
-              })
-            }
-          }
-        } catch (catErr) {
-          console.error('[POST /api/equipment/create] Error auto-registering brand/model:', catErr)
         }
+
+        // Deduplicar pares (brand_id, model)
+        const modelPairs = new Map<string, { brand_id: string; name: string }>()
+        for (const eq of normalizedEquipments) {
+          if (eq.brand === 'S/M' || eq.model === 'S/M') continue
+          const brand_id = brandIdByName.get(eq.brand)
+          if (!brand_id) continue
+          modelPairs.set(`${brand_id}::${eq.model}`, { brand_id, name: eq.model })
+        }
+
+        if (modelPairs.size > 0) {
+          const brandIds = Array.from(new Set(Array.from(modelPairs.values()).map(p => p.brand_id)))
+          const modelNames = Array.from(new Set(Array.from(modelPairs.values()).map(p => p.name)))
+          const { data: existingModels } = await supabase
+            .from('catalog_models')
+            .select('brand_id, name')
+            .in('brand_id', brandIds)
+            .in('name', modelNames)
+
+          const existingModelKeys = new Set(
+            (existingModels || []).map((m: any) => `${m.brand_id}::${m.name}`)
+          )
+          const missingModels = Array.from(modelPairs.entries())
+            .filter(([key]) => !existingModelKeys.has(key))
+            .map(([, pair]) => pair)
+
+          if (missingModels.length > 0) {
+            await supabase.from('catalog_models').insert(missingModels)
+          }
+        }
+      } catch (catErr) {
+        console.error('[POST /api/equipment/create] Error auto-registering brand/model:', catErr)
       }
     }
 

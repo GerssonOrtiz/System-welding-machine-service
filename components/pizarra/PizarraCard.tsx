@@ -1,10 +1,12 @@
 // components/pizarra/PizarraCard.tsx
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, memo } from 'react'
+import dynamic from 'next/dynamic'
 import { Package } from 'lucide-react'
-import EquipmentDetail from '@/components/equipment/EquipmentDetail'
 import type { PartsStatus } from '@/types/equipment'
+
+const EquipmentDetail = dynamic(() => import('@/components/equipment/EquipmentDetail'), { ssr: false })
 
 interface PizarraCardProps {
   equipment: {
@@ -25,7 +27,7 @@ interface PizarraCardProps {
   }
 }
 
-export default function PizarraCard({ equipment }: PizarraCardProps) {
+function PizarraCard({ equipment }: PizarraCardProps) {
   const [isDetailOpen, setIsDetailOpen] = useState(false)
 
   const priorityLevel = equipment.priority_level || (equipment.is_priority ? 1 : 0)
@@ -143,3 +145,5 @@ export default function PizarraCard({ equipment }: PizarraCardProps) {
     </>
   )
 }
+
+export default memo(PizarraCard)

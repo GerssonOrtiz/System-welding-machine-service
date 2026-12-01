@@ -7,23 +7,16 @@ export async function GET(request: NextRequest) {
     if (!authResult.ok) return authResult.error
     const { supabase } = authResult.ctx
 
-    // 1. Obtener de catalog_brands (normalizado)
-    const { data: catalogData } = await supabase
-      .from('catalog_brands')
-      .select('name')
+    const { data, error } = await (supabase as any).rpc('get_distinct_brands')
 
-    // 2. Obtener de equipment_records (histórico)
-    const { data: recordsData } = await supabase
-      .from('equipment_records')
-      .select('brand')
+    if (error) {
+      console.error('[GET /api/catalog/brands] RPC error:', error)
+      return NextResponse.json({ success: false, error: 'Error al obtener marcas' }, { status: 500 })
+    }
 
-    const catalogBrands = catalogData?.map(item => item.name) || []
-    const recordBrands = recordsData?.map(item => item.brand) || []
-
-    // Combinar y eliminar duplicados, filtrando valores nulos o 'S/M'
-    const allBrands = Array.from(new Set([...catalogBrands, ...recordBrands]))
+    const allBrands = ((data || []) as Array<{ brand: string }>)
+      .map(item => item.brand)
       .filter(brand => brand && brand !== 'S/M')
-      .sort()
 
     return NextResponse.json({
       success: true,

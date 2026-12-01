@@ -1,5 +1,5 @@
 // app/api/equipment/[id]/force-status/route.ts
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { requireSuperadmin } from '@/lib/api/auth'
 import { forceStatusSchema } from '@/lib/validations/equipment.schema'
@@ -103,31 +103,32 @@ export async function POST(
       console.error('[POST force-status] Error writing status history:', historyError)
     }
 
-    // 12. Correo interno — solo si el superadmin activó la casilla notify_by_email
-    let mailWarning: string | null = null
+    // 12. Correo interno — solo si el superadmin activó la casilla notify_by_email (vía after)
+    const mailWarning: string | null = null
     if (notify_by_email) {
-      try {
-        const mailResult = await mailer.sendStatusChange(
-          {
-            fr_number: activeEquipment.fr_number,
-            client_name: activeEquipment.client_name,
-            brand: activeEquipment.brand,
-            model: activeEquipment.model,
-            serial_number: activeEquipment.serial_number,
-            new_status_name: activeTargetState.name,
-            previous_status_name: previousStateName,
-            override_reason: override_reason.trim().toUpperCase(),
-            changed_by: profile.username,
-          },
-          true // isOverride = true → banner amarillo en el correo
-        )
-        if (!mailResult.success && !mailResult.skipped) {
-          mailWarning = mailResult.error || 'No se pudo enviar la notificación por correo del override.'
+      after(async () => {
+        try {
+          const mailResult = await mailer.sendStatusChange(
+            {
+              fr_number: activeEquipment.fr_number,
+              client_name: activeEquipment.client_name,
+              brand: activeEquipment.brand,
+              model: activeEquipment.model,
+              serial_number: activeEquipment.serial_number,
+              new_status_name: activeTargetState.name,
+              previous_status_name: previousStateName,
+              override_reason: override_reason.trim().toUpperCase(),
+              changed_by: profile.username,
+            },
+            true // isOverride = true → banner amarillo en el correo
+          )
+          if (!mailResult.success && !mailResult.skipped) {
+            console.error('[POST force-status] Background mailer error (after):', mailResult.error)
+          }
+        } catch (err: any) {
+          console.error('[POST force-status] Background mailer error (after):', err)
         }
-      } catch (err: any) {
-        console.error('[POST force-status] Background mailer error:', err)
-        mailWarning = err?.message || 'Error al enviar notificación por correo del override.'
-      }
+      })
     }
 
     return NextResponse.json({

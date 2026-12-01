@@ -7,21 +7,17 @@ export async function GET(request: NextRequest) {
     if (!authResult.ok) return authResult.error
     const { supabase } = authResult.ctx
 
-    // 2. Obtener nombres únicos de clientes desde equipment_records
-    const { data, error } = await supabase
-      .from('equipment_records')
-      .select('client_name')
-      .order('client_name', { ascending: true })
+    // 2. Obtener nombres únicos de clientes via RPC (SELECT DISTINCT en Postgres)
+    const { data, error } = await (supabase as any).rpc('get_distinct_clients')
 
     if (error) {
-      console.error('[GET /api/clients] Database error:', error)
+      console.error('[GET /api/clients] RPC error:', error)
       return NextResponse.json({ success: false, error: 'Error al obtener clientes' }, { status: 500 })
     }
 
-    // Extraer nombres únicos y limpiar
-    const clientNames = Array.from(new Set(data.map(item => item.client_name)))
-      .filter(name => !!name)
-      .sort((a, b) => a.localeCompare(b))
+    const clientNames = ((data || []) as Array<{ client_name: string }>)
+      .map(item => item.client_name)
+      .filter(Boolean)
 
     return NextResponse.json({
       success: true,

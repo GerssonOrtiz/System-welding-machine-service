@@ -1,28 +1,25 @@
 // components/pizarra/PizarraBoard.tsx
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useRealtimePizarra } from '@/hooks/useRealtimePizarra'
+import { useWorkflowStates } from '@/hooks/useCatalogs'
 import PizarraCard from './PizarraCard'
 
-export default function PizarraBoard() {
-  const { groupedByStatus, isLoading } = useRealtimePizarra()
-  const [columns, setColumns] = useState<any[]>([])
+interface PizarraBoardProps {
+  initialStates?: any[]
+  initialEquipments?: any[]
+}
+
+export default function PizarraBoard({ initialStates, initialEquipments }: PizarraBoardProps) {
+  const { groupedByStatus, isLoading } = useRealtimePizarra(undefined, initialEquipments)
+  const { states } = useWorkflowStates(initialStates)
   const [isCoordinationOpen, setIsCoordinationOpen] = useState(false)
 
-  // Load workflow states for the columns
-  useEffect(() => {
-    fetch('/api/workflow/states')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          // Exclude terminal states (like "Entregado") from the kiosk board
-          const activeStates = data.data.filter((s: any) => !s.is_terminal)
-          setColumns(activeStates)
-        }
-      })
-      .catch((err) => console.error('Error fetching states for columns:', err))
-  }, [])
+  const columns = useMemo(
+    () => (states || []).filter((s: any) => !s.is_terminal),
+    [states]
+  )
 
   if (isLoading || columns.length === 0) {
     return (

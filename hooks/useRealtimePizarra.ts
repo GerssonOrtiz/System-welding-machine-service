@@ -8,9 +8,9 @@ import { createClient } from '@/lib/supabase/client'
 // evitar que se recree en cada render del hook.
 const supabase = createClient()
 
-export function useRealtimePizarra(onTriggerRefetch?: () => void) {
-  const [equipments, setEquipments] = useState<any[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+export function useRealtimePizarra(onTriggerRefetch?: () => void, initialEquipments?: any[]) {
+  const [equipments, setEquipments] = useState<any[]>(initialEquipments || [])
+  const [isLoading, setIsLoading] = useState(!initialEquipments)
 
   // Ref estable para el callback — evita que sea una dependencia inestable
   // del useEffect principal, previniendo re-suscripciones en cada render.
@@ -155,4 +155,42 @@ export function useRealtimePizarra(onTriggerRefetch?: () => void) {
   }, [sortedEquipments])
 
   return { equipments: sortedEquipments, groupedByStatus, isLoading }
+}
+
+/**
+ * Suscripción ligera a cambios en `equipment_records` para invalidar listas SWR
+ * sin ejecutar el fetch inicial completo ni queries adicionales por evento.
+ */
+export function useRealtimeEquipmentInvalidation(onInvalidate: () => void) {
+  const onInvalidateRef = useRef(onInvalidate)
+  useEffect(() => {
+    onInvalidateRef.current = onInvalidate
+  })
+
+  useEffect(() => {
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null
+
+    const channel = supabase
+      .channel('equipment-list-invalidation')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'equipment_records',
+        },
+        () => {
+          if (debounceTimer) clearTimeout(debounceTimer)
+          debounceTimer = setTimeout(() => {
+            onInvalidateRef.current()
+          }, 300)
+        }
+      )
+      .subscribe()
+
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer)
+      supabase.removeChannel(channel)
+    }
+  }, [])
 }

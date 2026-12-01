@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { toast } from 'sonner'
 import { useUser } from '@/hooks/useUser'
+import { useTechnicians, useWorkflowStates } from '@/hooks/useCatalogs'
 import StatusBadge from './StatusBadge'
 import ModalInformeODP from './modals/ModalInformeODP'
 import ModalAprobacionVentas, { VentasItem } from './modals/ModalAprobacionVentas'
@@ -33,6 +34,7 @@ interface StatusChangeModalProps {
   currentStatusColor: string
   nextStates: Array<{ id: number; name: string }>
   onSuccess: () => void
+  onConflict?: () => void
 }
 
 export default function StatusChangeModal({
@@ -44,6 +46,7 @@ export default function StatusChangeModal({
   currentStatusColor,
   nextStates,
   onSuccess,
+  onConflict,
 }: StatusChangeModalProps) {
   const { role } = useUser()
 
@@ -55,13 +58,12 @@ export default function StatusChangeModal({
 
   // ── Superadmin override ──────────────────────────────────────────────────
   const [isOverride, setIsOverride]           = useState(false)
-  const [allStates, setAllStates]             = useState<Array<{ id: number; name: string }>>([])
   const [overrideReason, setOverrideReason]   = useState('')
   const [notifyByEmail, setNotifyByEmail]     = useState(false)
 
-  // ── Técnicos ─────────────────────────────────────────────────────────────
-  const [techs, setTechs]           = useState<Array<{ id: number; username: string }>>([])
-  const [loadingTechs, setLoadingTechs] = useState(false)
+  // ── Catálogos cacheados con SWR ──────────────────────────────────────────
+  const { technicians: techs, isLoading: loadingTechs } = useTechnicians(isOpen)
+  const { states: allStates } = useWorkflowStates(undefined, isOpen && role === 'superadmin')
 
   // ── Campos sub-modales de correo ─────────────────────────────────────────
   // Informe ODP
@@ -99,32 +101,6 @@ export default function StatusChangeModal({
   const showEntregaLogistica    = !isOverride && targetNameLower === ESTADO_ENTREGA_LOGISTICA
   const showCulminadoODP        = !isOverride && isCulminadoODP(targetNameLower)
   const showCoordinacionCliente = !isOverride && targetNameLower === ESTADO_COORDINACION_CLIENTE
-
-  // ── Fetch técnicos ───────────────────────────────────────────────────────
-  useEffect(() => {
-    if (isOpen) {
-      setLoadingTechs(true)
-      fetch('/api/users/technicians')
-        .then(r => r.json())
-        .then(data => {
-          if (data.success) {
-            setTechs((data.data || []).map((t: any) => ({ id: parseInt(t.id, 10), username: t.username })))
-          }
-        })
-        .catch(err => console.error('Error loading techs:', err))
-        .finally(() => setLoadingTechs(false))
-    }
-  }, [isOpen])
-
-  // ── Fetch all states (superadmin) ────────────────────────────────────────
-  useEffect(() => {
-    if (isOpen && role === 'superadmin') {
-      fetch('/api/workflow/states')
-        .then(r => r.json())
-        .then(data => { if (data.success) setAllStates(data.data || []) })
-        .catch(err => console.error('Error loading states:', err))
-    }
-  }, [isOpen, role])
 
   // ── Reset al abrir/cerrar ────────────────────────────────────────────────
   useEffect(() => {
@@ -209,6 +185,7 @@ export default function StatusChangeModal({
         // Informe ODP como FormData (lleva PDF)
         const fd = new FormData()
         fd.append('new_status_id', targetStatusId)
+        fd.append('expected_status_id', String(currentStatusId))
         fd.append('diagnostico', diagnostico)
         if (reportUrl) fd.append('report_url', reportUrl)
         if (notes) fd.append('notes', notes)
@@ -222,6 +199,7 @@ export default function StatusChangeModal({
         // Culminado ODP con archivos adjuntos vía FormData
         const fd = new FormData()
         fd.append('new_status_id', targetStatusId)
+        fd.append('expected_status_id', String(currentStatusId))
         fd.append('observaciones', culminadoObs)
         if (serviceReportUrl.trim()) fd.append('service_report_url', serviceReportUrl.trim())
         if (vrdCertificateUrl.trim()) fd.append('vrd_certificate_url', vrdCertificateUrl.trim())
@@ -238,6 +216,7 @@ export default function StatusChangeModal({
         const finalNotes = notes || (showAprobacionVentas ? ventasObservaciones : showEntregaLogistica ? logisticaObservaciones : showCulminadoODP ? culminadoObs : null)
         const payload: Record<string, any> = {
           new_status_id: parseInt(targetStatusId, 10),
+          expected_status_id: currentStatusId,
           notes: finalNotes || null,
           assigned_technician_ids: selectedTechIds,
         }
@@ -265,6 +244,16 @@ export default function StatusChangeModal({
       }
 
       const resData = await response.json()
+      if (response.status === 409) {
+        toast.error(resData.error || 'El estado del equipo fue modificado por otro usuario. Se actualizará la vista.')
+        if (onConflict) {
+          onConflict()
+        } else {
+          onSuccess()
+        }
+        onClose()
+        return
+      }
       if (!response.ok || !resData.success) {
         throw new Error(resData.error || 'Ocurrió un error al actualizar el estado')
       }

@@ -19,8 +19,9 @@ import {
   AlertCircle
 } from 'lucide-react'
 
+const supabase: SupabaseClient<Database> = createClient()
+
 export default function PartManager() {
-  const supabase: SupabaseClient<Database> = createClient()
   const [parts, setParts] = useState<Part[]>([])
   const [brands, setBrands] = useState<CatalogBrand[]>([])
   const [models, setModels] = useState<CatalogModel[]>([])
@@ -41,13 +42,15 @@ export default function PartManager() {
 
   async function fetchData() {
     setLoading(true)
-    const { data: partsData } = await supabase.from('parts_catalog').select('*').order('name')
-    const { data: brandsData } = await supabase.from('catalog_brands').select('*').order('name')
-    const { data: modelsData } = await supabase.from('catalog_models').select('*').order('name')
-    
-    setParts(partsData || [])
-    setBrands(brandsData || [])
-    setModels(modelsData || [])
+    const [partsRes, brandsRes, modelsRes] = await Promise.all([
+      supabase.from('parts_catalog').select('*').order('name'),
+      supabase.from('catalog_brands').select('*').order('name'),
+      supabase.from('catalog_models').select('*').order('name'),
+    ])
+
+    setParts(partsRes.data || [])
+    setBrands(brandsRes.data || [])
+    setModels(modelsRes.data || [])
     setLoading(false)
   }
 

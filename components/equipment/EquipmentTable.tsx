@@ -2,15 +2,17 @@
 'use client'
 
 import React, { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import { useUser } from '@/hooks/useUser'
 import StatusBadge from './StatusBadge'
-import EquipmentDetail from './EquipmentDetail'
-import QRPrintModal from './QRPrintModal'
-import ModalEntregaRepuestos from './modals/ModalEntregaRepuestos'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Package, QrCode, Eye, Trash2 } from 'lucide-react'
 import type { ApprovedPartItem } from '@/types/equipment'
+
+const EquipmentDetail = dynamic(() => import('./EquipmentDetail'), { ssr: false })
+const QRPrintModal = dynamic(() => import('./QRPrintModal'), { ssr: false })
+const ModalEntregaRepuestos = dynamic(() => import('./modals/ModalEntregaRepuestos'), { ssr: false })
 
 interface EquipmentTableProps {
   equipments: any[]

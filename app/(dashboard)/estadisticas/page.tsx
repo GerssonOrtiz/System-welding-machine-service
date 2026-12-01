@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from 'react'
 import { useUser } from '@/hooks/useUser'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useDashboardStats } from '@/hooks/useEquipmentList'
 import { toast } from 'sonner'
 
 interface StatsData {
@@ -29,36 +30,19 @@ interface StatsData {
 export default function EstadisticasPage() {
   usePageTitle('Estadísticas')
   const { role } = useUser()
-  const [stats, setStats] = useState<StatsData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const allowedRoles = ['superadmin', 'admin', 'visualizador']
+  const isAllowed = Boolean(role && allowedRoles.includes(role))
+  const { stats: rawStats, isLoading: loading, isError } = useDashboardStats(isAllowed)
+  const stats = rawStats as StatsData | null
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null)
   const [companySearch, setCompanySearch] = useState('')
 
-  const fetchStats = async () => {
-    try {
-      setLoading(true)
-      const res = await fetch('/api/stats')
-      const data = await res.json()
-      if (data.success) {
-        setStats(data.data)
-      } else {
-        toast.error(data.error || 'Error al cargar estadísticas')
-      }
-    } catch {
-      toast.error('Error de red al cargar estadísticas')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
-    const allowedRoles = ['superadmin', 'admin', 'visualizador']
-    if (role && allowedRoles.includes(role)) {
-      fetchStats()
+    if (isError) {
+      toast.error('Error al cargar estadísticas')
     }
-  }, [role])
+  }, [isError])
 
-  const allowedRoles = ['superadmin', 'admin', 'visualizador']
   if (role && !allowedRoles.includes(role)) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-2 p-6">

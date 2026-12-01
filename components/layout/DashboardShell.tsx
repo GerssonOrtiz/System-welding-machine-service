@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { SWRConfig } from 'swr'
 import { Navbar } from '@/components/layout/Navbar'
 import { Sidebar } from '@/components/layout/Sidebar'
 
@@ -64,7 +65,15 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
         {/* Contenido principal — fondo transparente para dejar pasar el efecto glass */}
         <main className="flex-1 h-full overflow-y-auto px-4 pb-6 pt-2 sm:px-6 md:px-8 bg-transparent transition-all duration-300">
-          {children}
+          <SWRConfig
+            value={{
+              revalidateOnFocus: false,
+              dedupingInterval: 5000,
+              keepPreviousData: true,
+            }}
+          >
+            {children}
+          </SWRConfig>
         </main>
       </div>
     </div>

@@ -1,6 +1,8 @@
 // app/api/workflow/states/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { requireSuperadmin } from '@/lib/api/auth'
+import { WORKFLOW_CACHE_TAG } from '@/lib/workflow/engine'
 
 export async function PUT(
   request: NextRequest,
@@ -65,6 +67,8 @@ export async function PUT(
       console.error('[PUT /api/workflow/states/[id]] Update error:', updateError)
       return NextResponse.json({ success: false, error: 'Error al actualizar el estado' }, { status: 500 })
     }
+
+    revalidateTag(WORKFLOW_CACHE_TAG, 'max')
 
     return NextResponse.json({
       success: true,
@@ -136,6 +140,8 @@ export async function DELETE(
       console.error('[DELETE /api/workflow/states/[id]] Delete error:', deleteError)
       return NextResponse.json({ success: false, error: 'Error al eliminar el estado de la base de datos' }, { status: 500 })
     }
+
+    revalidateTag(WORKFLOW_CACHE_TAG, 'max')
 
     return NextResponse.json({
       success: true

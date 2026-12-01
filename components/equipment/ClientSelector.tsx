@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, Plus, User, Check } from 'lucide-react'
+import { useClients } from '@/hooks/useCatalogs'
 
 interface ClientSelectorProps {
   value: string
@@ -11,16 +12,12 @@ interface ClientSelectorProps {
 }
 
 export default function ClientSelector({ value, onChange, error, label }: ClientSelectorProps) {
-  const [clients, setClients] = useState<string[]>([])
-  const [filteredClients, setFilteredClients] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
+  const { clients, isLoading: loading } = useClients()
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState(value || '')
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetchClients()
-
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false)
@@ -34,32 +31,17 @@ export default function ClientSelector({ value, onChange, error, label }: Client
     setSearch(value)
   }, [value])
 
-  const fetchClients = async () => {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/clients')
-      const data = await res.json()
-      if (data.success) {
-        setClients(data.data)
-        setFilteredClients(data.data)
-      }
-    } catch (error) {
-      console.error('Error fetching clients:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const filteredClients = useMemo(() => {
+    if (!search) return clients
+    const q = search.toLowerCase()
+    return clients.filter(c => c.toLowerCase().includes(q))
+  }, [clients, search])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.toUpperCase()
     setSearch(val)
     onChange(val)
     setIsOpen(true)
-
-    const filtered = clients.filter(c => 
-      c.toLowerCase().includes(val.toLowerCase())
-    )
-    setFilteredClients(filtered)
   }
 
   const handleSelectClient = (clientName: string) => {

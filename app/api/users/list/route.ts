@@ -10,20 +10,20 @@ export async function GET(request: NextRequest) {
     if (!authResult.ok) return authResult.error
     const { profile } = authResult.ctx
 
-    // 3. Obtener clientes admin para ver auth.users (service_role)
+    // 3 y 4. Obtener usuarios de Auth y perfiles de BD en paralelo
     const adminSupabase = createAdminClient()
-    const { data: authData, error: authError } = await adminSupabase.auth.admin.listUsers()
+    const [authRes, profilesRes] = await Promise.all([
+      adminSupabase.auth.admin.listUsers(),
+      adminSupabase.from('user_profiles').select('*'),
+    ])
 
+    const { data: authData, error: authError } = authRes
     if (authError) {
       console.error('[GET /api/users/list] Auth list error:', authError)
       return NextResponse.json({ success: false, error: 'Error al consultar usuarios del sistema de autenticación' }, { status: 500 })
     }
 
-    // 4. Obtener todos los perfiles de la base de datos
-    const { data: profiles, error: profilesError } = await adminSupabase
-      .from('user_profiles')
-      .select('*')
-
+    const { data: profiles, error: profilesError } = profilesRes
     if (profilesError) {
       console.error('[GET /api/users/list] Profiles fetch error:', profilesError)
       return NextResponse.json({ success: false, error: 'Error al consultar perfiles de la base de datos' }, { status: 500 })

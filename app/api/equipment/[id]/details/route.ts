@@ -12,36 +12,36 @@ export async function GET(
     if (!authResult.ok) return authResult.error
     const { supabase, profile } = authResult.ctx
 
-    // 3. Buscar el detalle del equipo
-    const { data: equipment, error: eqError } = await supabase
-      .from('equipment_with_status')
-      .select('*')
-      .eq('id', equipmentId)
-      .single()
+    // 3 y 4. Buscar detalle del equipo e historial en paralelo
+    const [eqRes, histRes] = await Promise.all([
+      supabase
+        .from('equipment_with_status')
+        .select('*')
+        .eq('id', equipmentId)
+        .single(),
+      supabase
+        .from('status_history')
+        .select('*')
+        .eq('equipment_id', equipmentId)
+        .order('timestamp', { ascending: false }),
+    ])
 
+    const { data: equipment, error: eqError } = eqRes
     if (eqError || !equipment) {
       return NextResponse.json({ success: false, error: 'Equipo no encontrado' }, { status: 404 })
     }
 
-    const activeEquipment = equipment as any
-
-    // 4. Buscar historial del equipo ordenado cronológicamente por timestamp descendente
-    const { data: history, error: histError } = await supabase
-      .from('status_history')
-      .select('*')
-      .eq('equipment_id', equipmentId)
-      .order('timestamp', { ascending: false })
-
+    const { data: history, error: histError } = histRes
     if (histError) {
       console.error('[GET /api/equipment/[id]/details] Error fetching status history:', histError)
       return NextResponse.json({ success: false, error: 'Error al consultar el historial del equipo' }, { status: 500 })
     }
 
-    // 5. Cargar los siguientes estados posibles según la configuración del workflow y el rol del usuario
-    const nextStates = await WorkflowEngine.getNextStates(activeEquipment.current_status_id, profile.role)
+    const activeEquipment = equipment as any
 
-    // El usuario puede avanzar si no está en un estado terminal y tiene estados posibles de destino configurados
-    const isTerminal = await WorkflowEngine.isTerminal(activeEquipment.current_status_id)
+    // 5. Cargar siguientes estados posibles (usa configuración cacheada)
+    const nextStates = await WorkflowEngine.getNextStates(activeEquipment.current_status_id, profile.role, supabase)
+    const isTerminal = Boolean(activeEquipment.is_terminal)
     const canAdvance = !isTerminal && nextStates.length > 0
 
     return NextResponse.json({

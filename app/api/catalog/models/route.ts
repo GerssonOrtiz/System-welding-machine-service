@@ -11,36 +11,18 @@ export async function GET(request: NextRequest) {
     const rawBrand = searchParams.get('brand')
     const brand = rawBrand ? rawBrand.trim().toUpperCase() : null
 
-    // 1. Obtener de catalog_models (normalizado)
-    let catalogQuery = supabase
-      .from('catalog_models')
-      .select('name, catalog_brands!inner(name)')
-    
-    if (brand) {
-      catalogQuery = catalogQuery.ilike('catalog_brands.name', brand)
+    const { data, error } = await (supabase as any).rpc('get_distinct_models', {
+      p_brand: brand || null,
+    })
+
+    if (error) {
+      console.error('[GET /api/catalog/models] RPC error:', error)
+      return NextResponse.json({ success: false, error: 'Error al obtener modelos' }, { status: 500 })
     }
 
-    // 2. Obtener de equipment_records (histórico)
-    let recordsQuery = supabase
-      .from('equipment_records')
-      .select('model')
-    
-    if (brand) {
-      recordsQuery = recordsQuery.ilike('brand', brand)
-    }
-
-    const [catalogRes, recordsRes] = await Promise.all([
-      catalogQuery,
-      recordsQuery
-    ])
-
-    const catalogModels = catalogRes.data?.map(item => item.name) || []
-    const recordModels = recordsRes.data?.map(item => item.model) || []
-
-    // Combinar y eliminar duplicados, filtrando valores nulos o 'S/M'
-    const allModels = Array.from(new Set([...catalogModels, ...recordModels]))
+    const allModels = ((data || []) as Array<{ model: string }>)
+      .map(item => item.model)
       .filter(model => model && model !== 'S/M')
-      .sort()
 
     return NextResponse.json({
       success: true,

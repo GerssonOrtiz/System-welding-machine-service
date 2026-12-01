@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api/auth'
 import { WorkflowEngine } from '@/lib/workflow/engine'
 import { mailer } from '@/lib/mail/mailer'
@@ -10,7 +10,7 @@ import {
   culminadoODPSchema,
   coordinacionClienteSchema,
 } from '@/lib/validations/equipment.schema'
-import type { ApprovedPartItem } from '@/types/equipment'
+import type { ApprovedPartItem, PartsStatus } from '@/types/equipment'
 import { isAuthorizedLoadTestBypass } from '@/lib/security/load-test'
 import { hasPdfSignature, isWithinSizeLimit } from '@/lib/security/input'
 
@@ -38,12 +38,14 @@ function isCulminadoODP(stateName: string): boolean {
   return stateName === 'servicio culminado' || stateName === 'listo para entrega'
 }
 
-function calcPartsStatus(parts: ApprovedPartItem[]): string {
-  if (!parts || parts.length === 0) return 'SIN_REPUESTOS'
-  const allDelivered = parts.every((p) => (p.cantidad_entregada ?? 0) >= (p.cantidad_solicitada ?? 1))
-  if (allDelivered) return 'ENTREGADO'
-  const someDelivered = parts.some((p) => (p.cantidad_entregada ?? 0) > 0)
-  return someDelivered ? 'PARCIAL' : 'PENDIENTE'
+function calcPartsStatus(parts: ApprovedPartItem[]): PartsStatus {
+  const physicalParts = (parts || []).filter((p) => p.tipo !== 'SERVICIO')
+  if (physicalParts.length === 0) return 'SIN_REPUESTOS'
+  const totalSolicitado = physicalParts.reduce((acc, p) => acc + (p.cantidad_solicitada ?? 1), 0)
+  const totalEntregado  = physicalParts.reduce((acc, p) => acc + (p.cantidad_entregada ?? 0), 0)
+  if (totalEntregado <= 0)               return 'SIN_REPUESTOS'
+  if (totalEntregado >= totalSolicitado) return 'COMPLETO'
+  return 'PARCIAL'
 }
 
 export async function POST(
@@ -130,13 +132,25 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'ID de estado inválido' }, { status: 400 })
     }
     const { new_status_id } = baseParsed.data
+    const rawExpectedStatusId = rawBody.expected_status_id
+    const clientExpectedStatusId =
+      typeof rawExpectedStatusId === 'number'
+        ? rawExpectedStatusId
+        : typeof rawExpectedStatusId === 'string' && rawExpectedStatusId.trim() !== ''
+          ? parseInt(rawExpectedStatusId, 10)
+          : null
 
-    // 5. Obtener datos del equipo (incluyendo thread_id y thread_subject para los correos)
-    const { data: equipment, error: eqError } = await supabase
-      .from('equipment_records')
-      .select('current_status_id, fr_number, client_name, brand, model, serial_number, email_thread_id, email_thread_subject, approved_parts')
-      .eq('id', equipmentId)
-      .single()
+    // 5. Obtener datos del equipo + estado actual y configuración cacheada de workflow en paralelo
+    const [eqRes, workflowConfig] = await Promise.all([
+      supabase
+        .from('equipment_records')
+        .select('current_status_id, fr_number, client_name, brand, model, serial_number, email_thread_id, email_thread_subject, approved_parts, workflow_states:current_status_id (name, is_terminal)')
+        .eq('id', equipmentId)
+        .single(),
+      WorkflowEngine.getConfig(supabase),
+    ])
+
+    const { data: equipment, error: eqError } = eqRes
 
     if (eqError) {
       // PGRST116 es el código de PostgREST para "JSON object requested, multiple (or no) rows returned"
@@ -152,11 +166,22 @@ export async function POST(
     }
     const eq = equipment as any
 
-    // OCC: capturar el estado actual como snapshot para validación de concurrencia
+    // OCC: validar snapshot enviado por el cliente (si viene) y capturar estado actual
+    if (
+      clientExpectedStatusId !== null &&
+      Number.isFinite(clientExpectedStatusId) &&
+      eq.current_status_id !== clientExpectedStatusId
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Conflicto de concurrencia: el estado del equipo fue modificado por otro usuario. Recargue la página e intente de nuevo.' },
+        { status: 409 }
+      )
+    }
     const expectedStatusId = eq.current_status_id
 
-    // 6. Verificar terminal
-    const isTerminal = await WorkflowEngine.isTerminal(eq.current_status_id)
+    // 6. Verificar terminal (desde join o configuración cacheada)
+    const currentStateFromConfig = workflowConfig.states.find((s) => s.id === eq.current_status_id)
+    const isTerminal = eq.workflow_states?.is_terminal ?? currentStateFromConfig?.is_terminal ?? false
     if (isTerminal) {
       return NextResponse.json(
         { success: false, error: 'El equipo ya está en estado terminal y no puede avanzar' },
@@ -165,20 +190,16 @@ export async function POST(
     }
 
     // 7. Estado anterior y destino
-    const { data: previousState } = await supabase
-      .from('workflow_states').select('name').eq('id', eq.current_status_id).single()
-    const previousStateName = (previousState as any)?.name ?? null
-
-    const { data: targetState, error: targetError } = await supabase
-      .from('workflow_states').select('name, color').eq('id', new_status_id).single()
-    if (targetError || !targetState) {
+    const previousStateName = eq.workflow_states?.name ?? currentStateFromConfig?.name ?? null
+    const targetState = workflowConfig.states.find((s) => s.id === new_status_id)
+    if (!targetState) {
       return NextResponse.json({ success: false, error: 'Estado destino no existe' }, { status: 404 })
     }
-    const targetName: string = (targetState as any).name
+    const targetName: string = targetState.name
     const targetNameLower = targetName.trim().toLowerCase()
 
     // 8. Validar transición
-    const validation = await WorkflowEngine.validateTransition(eq.current_status_id, new_status_id, profile.role)
+    const validation = await WorkflowEngine.validateTransition(eq.current_status_id, new_status_id, profile.role, supabase)
     if (!validation.isValid) {
       return NextResponse.json({ success: false, error: validation.error || 'Transición no permitida' }, { status: 422 })
     }
@@ -368,84 +389,74 @@ export async function POST(
       if (!eq.email_thread_id) {
         mailWarning = 'El equipo no tiene un hilo de correo previo registrado, por lo que no se pudo enviar la notificación en hilo.'
       } else {
-        console.log('[POST update-status] Despachando notificación en hilo:', {
-          equipmentId,
-          targetName,
-          email_thread_id: eq.email_thread_id,
+        after(async () => {
+          console.log('[POST update-status] Despachando notificación en hilo (after):', {
+            equipmentId,
+            targetName,
+            email_thread_id: eq.email_thread_id,
+          })
+          try {
+            let mailResult: { success: boolean; skipped?: boolean; error?: string } = { success: true }
+
+            if (targetNameLower === ESTADO_INFORME_ODP && pdfBuffer) {
+              const parsed = informeODPSchema.parse(rawBody)
+              mailResult = await mailer.sendInformeODP({
+                ...threadBase,
+                diagnostico:  parsed.diagnostico,
+                pdf_buffer:   pdfBuffer,
+                pdf_filename: pdfFilename,
+              })
+            } else if (targetNameLower === ESTADO_APROBACION_VENTAS) {
+              const parsed = aprobacionVentasSchema.parse(rawBody)
+              mailResult = await mailer.sendAprobacionVentas({
+                ...threadBase,
+                items:         parsed.items,
+                observaciones: parsed.observaciones,
+              })
+            } else if (targetNameLower === ESTADO_ESPERA_REPUESTO) {
+              const parsed = solicitudRepuestosSchema.parse(rawBody)
+              mailResult = await mailer.sendSolicitudRepuestos({
+                ...threadBase,
+                items:         parsed.items,
+                observaciones: parsed.observaciones,
+              })
+            } else if (isCulminadoODP(targetNameLower)) {
+              const parsed = culminadoODPSchema.safeParse(rawBody)
+              const observaciones = parsed.success
+                ? (parsed.data.observaciones ?? '')
+                : (typeof rawBody.observaciones === 'string' ? rawBody.observaciones : '')
+              const svcUrl = parsed.success
+                ? parsed.data.service_report_url ?? null
+                : (rawBody.service_report_url?.trim() || null)
+              const vrdUrl = parsed.success
+                ? parsed.data.vrd_certificate_url ?? null
+                : (rawBody.vrd_certificate_url?.trim() || null)
+              mailResult = await mailer.sendCulminadoODP({
+                ...threadBase,
+                observaciones,
+                service_report_url:      svcUrl,
+                vrd_certificate_url:     vrdUrl,
+                service_report_buffer:   serviceReportBuffer,
+                service_report_filename: serviceReportFilename,
+                vrd_buffer:              vrdBuffer,
+                vrd_filename:            vrdFilename,
+              })
+            } else if (shouldSendCoordinationEmail) {
+              const parsed = coordinacionClienteSchema.parse(rawBody)
+              mailResult = await mailer.sendCoordinacionCliente({
+                ...threadBase,
+                cuerpo_correo: parsed.email_body,
+                observaciones: rawBody.notes?.trim() || undefined,
+              })
+            }
+
+            if (!mailResult.success && !mailResult.skipped) {
+              console.error('[POST update-status] Mailer warning (after):', mailResult.error)
+            }
+          } catch (mailErr: any) {
+            console.error('[POST update-status] Error sending email notification (after):', mailErr)
+          }
         })
-        try {
-          let mailResult: { success: boolean; skipped?: boolean; error?: string } = { success: true }
-
-          if (targetNameLower === ESTADO_INFORME_ODP && pdfBuffer) {
-            const parsed = informeODPSchema.parse(rawBody)
-            mailResult = await mailer.sendInformeODP({
-              ...threadBase,
-              diagnostico:  parsed.diagnostico,
-              pdf_buffer:   pdfBuffer,
-              pdf_filename: pdfFilename,
-            })
-          } else if (targetNameLower === ESTADO_APROBACION_VENTAS) {
-            const parsed = aprobacionVentasSchema.parse(rawBody)
-            mailResult = await mailer.sendAprobacionVentas({
-              ...threadBase,
-              items:         parsed.items,
-              observaciones: parsed.observaciones,
-            })
-          } else if (targetNameLower === ESTADO_ESPERA_REPUESTO) {
-            const parsed = solicitudRepuestosSchema.parse(rawBody)
-            mailResult = await mailer.sendSolicitudRepuestos({
-              ...threadBase,
-              items:         parsed.items,
-              observaciones: parsed.observaciones,
-            })
-          } else if (isCulminadoODP(targetNameLower)) {
-            const parsed = culminadoODPSchema.safeParse(rawBody)
-            // Extraer observaciones de forma segura aunque las URLs fallen validación URL
-            const observaciones = parsed.success
-              ? (parsed.data.observaciones ?? '')
-              : (typeof rawBody.observaciones === 'string' ? rawBody.observaciones : '')
-            // Extraer URLs — solo usar si son strings no vacíos (validación laxa aquí, ya validado antes)
-            const svcUrl = parsed.success
-              ? parsed.data.service_report_url ?? null
-              : (rawBody.service_report_url?.trim() || null)
-            const vrdUrl = parsed.success
-              ? parsed.data.vrd_certificate_url ?? null
-              : (rawBody.vrd_certificate_url?.trim() || null)
-            console.log('[POST update-status] sendCulminadoODP payload:', {
-              fr_number: eq.fr_number,
-              thread_id: eq.email_thread_id,
-              observaciones,
-              svcUrl,
-              vrdUrl,
-              hasServiceReportBuffer: !!serviceReportBuffer,
-              hasVrdBuffer: !!vrdBuffer,
-            })
-            mailResult = await mailer.sendCulminadoODP({
-              ...threadBase,
-              observaciones,
-              service_report_url:      svcUrl,
-              vrd_certificate_url:     vrdUrl,
-              service_report_buffer:   serviceReportBuffer,
-              service_report_filename: serviceReportFilename,
-              vrd_buffer:              vrdBuffer,
-              vrd_filename:            vrdFilename,
-            })
-          } else if (shouldSendCoordinationEmail) {
-            const parsed = coordinacionClienteSchema.parse(rawBody)
-            mailResult = await mailer.sendCoordinacionCliente({
-              ...threadBase,
-              cuerpo_correo: parsed.email_body,
-              observaciones: rawBody.notes?.trim() || undefined,
-            })
-          }
-
-          if (!mailResult.success && !mailResult.skipped) {
-            mailWarning = mailResult.error || 'Ocurrió un error al despachar la notificación por correo.'
-          }
-        } catch (mailErr: any) {
-          console.error('[POST update-status] Error sending email notification:', mailErr)
-          mailWarning = mailErr?.message || 'Error inesperado al enviar la notificación por correo.'
-        }
       }
     }
 

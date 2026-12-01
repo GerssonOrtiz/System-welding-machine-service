@@ -146,7 +146,7 @@ export function canManageWorkflow(role: UserRole): boolean {
 /** Ruta de inicio según el rol del usuario al hacer login */
 export const ROLE_HOME_ROUTE: Record<UserRole, string> = {
   superadmin:   '/admin/usuarios',
-  admin:        '/dashboard',
+  admin:        '/equipos',
   operaciones:  '/equipos',
   recepcion:    '/equipos',
   almacen:      '/equipos',
@@ -155,8 +155,8 @@ export const ROLE_HOME_ROUTE: Record<UserRole, string> = {
 
 /** Items del sidebar visibles según el rol */
 export const SIDEBAR_ITEMS_BY_ROLE: Record<UserRole, string[]> = {
-  superadmin:   ['usuarios', 'dashboard', 'pizarra', 'equipos', 'workflow', 'catalogo', 'estadisticas', 'pronostico', 'dna', 'perfil'],
-  admin:        ['dashboard', 'pizarra', 'equipos', 'historial', 'estadisticas', 'pronostico', 'dna', 'perfil'],
+  superadmin:   ['usuarios', 'pizarra', 'equipos', 'workflow', 'catalogo', 'estadisticas', 'pronostico', 'dna', 'perfil'],
+  admin:        ['pizarra', 'equipos', 'historial', 'estadisticas', 'pronostico', 'dna', 'perfil'],
   operaciones:  ['equipos', 'pizarra', 'pronostico', 'dna', 'perfil'],
   recepcion:    ['equipos', 'pizarra', 'buscar', 'pronostico', 'dna', 'perfil'],
   almacen:      ['equipos', 'pizarra', 'buscar', 'dna', 'perfil'],

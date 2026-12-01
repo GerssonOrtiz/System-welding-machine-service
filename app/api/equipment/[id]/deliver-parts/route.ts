@@ -2,7 +2,7 @@
 // Endpoint dedicado para que Logística (almacen, admin, superadmin) registre
 // entregas de repuestos de forma independiente al estado del servicio.
 
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/api/auth'
 import { mailer } from '@/lib/mail/mailer'
@@ -79,7 +79,8 @@ export async function POST(
       .select(
         'id, fr_number, client_name, brand, model, serial_number, ' +
         'approved_parts, parts_deliveries, parts_status, updated_at, ' +
-        'email_thread_id, email_thread_subject'
+        'email_thread_id, email_thread_subject, current_status_id, ' +
+        'workflow_states:current_status_id (name)'
       )
       .eq('id', equipmentId)
       .single()
@@ -183,22 +184,7 @@ export async function POST(
       items.map((i) => `${i.cantidad}x ${i.descripcion}`).join(', ') +
       (observaciones ? ` — ${observaciones}` : '')
 
-    // Obtener estado actual para el historial
-    const { data: currentStatusData } = await supabase
-      .from('equipment_records')
-      .select('current_status_id')
-      .eq('id', equipmentId)
-      .single()
-
-    const { data: currentState } = currentStatusData
-      ? await supabase
-          .from('workflow_states')
-          .select('name')
-          .eq('id', (currentStatusData as any).current_status_id)
-          .single()
-      : { data: null }
-
-    const statusName = (currentState as any)?.name ?? 'Desconocido'
+    const statusName = eq.workflow_states?.name ?? 'Desconocido'
 
     await (supabase.from('status_history') as any).insert({
       equipment_id:        equipmentId,
@@ -210,36 +196,37 @@ export async function POST(
       is_override:         false,
     })
 
-    // 10. Enviar correo de entrega logística en el hilo compartido
+    // 10. Enviar correo de entrega logística en el hilo compartido (no bloqueante vía after)
     let mailWarning: string | null = null
 
     if (!eq.email_thread_id) {
       mailWarning = 'El equipo no tiene hilo de correo registrado. La notificación no fue enviada.'
     } else {
-      try {
-        const mailResult = await mailer.sendEntregaLogistica({
-          fr_number:      eq.fr_number,
-          client_name:    eq.client_name,
-          brand:          eq.brand,
-          model:          eq.model,
-          serial_number:  eq.serial_number,
-          thread_id:      eq.email_thread_id,
-          thread_subject: eq.email_thread_subject ?? null,
-          items:          items.map((i) => ({
-            descripcion: i.descripcion,
-            cantidad:    String(i.cantidad),
-            nota:        i.nota ?? '',
-          })),
-          observaciones:  observaciones,
-        })
+      after(async () => {
+        try {
+          const mailResult = await mailer.sendEntregaLogistica({
+            fr_number:      eq.fr_number,
+            client_name:    eq.client_name,
+            brand:          eq.brand,
+            model:          eq.model,
+            serial_number:  eq.serial_number,
+            thread_id:      eq.email_thread_id,
+            thread_subject: eq.email_thread_subject ?? null,
+            items:          items.map((i) => ({
+              descripcion: i.descripcion,
+              cantidad:    String(i.cantidad),
+              nota:        i.nota ?? '',
+            })),
+            observaciones:  observaciones,
+          })
 
-        if (!mailResult.success && !mailResult.skipped) {
-          mailWarning = mailResult.error || 'Error al enviar la notificación por correo.'
+          if (!mailResult.success && !mailResult.skipped) {
+            console.error('[POST deliver-parts] Mailer error (after):', mailResult.error)
+          }
+        } catch (mailErr: any) {
+          console.error('[POST deliver-parts] Error sending email (after):', mailErr)
         }
-      } catch (mailErr: any) {
-        console.error('[POST deliver-parts] Error sending email:', mailErr)
-        mailWarning = mailErr?.message || 'Error inesperado al enviar el correo.'
-      }
+      })
     }
 
     return NextResponse.json({

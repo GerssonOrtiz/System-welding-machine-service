@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, Plus, Tag, Check } from 'lucide-react'
+import { useCatalogBrands } from '@/hooks/useCatalogs'
 
 interface BrandSelectorProps {
   value: string
@@ -11,16 +12,12 @@ interface BrandSelectorProps {
 }
 
 export default function BrandSelector({ value, onChange, error, label }: BrandSelectorProps) {
-  const [brands, setBrands] = useState<string[]>([])
-  const [filteredBrands, setFilteredBrands] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
+  const { brands, isLoading: loading } = useCatalogBrands()
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState(value || '')
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetchBrands()
-
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false)
@@ -34,32 +31,17 @@ export default function BrandSelector({ value, onChange, error, label }: BrandSe
     setSearch(value)
   }, [value])
 
-  const fetchBrands = async () => {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/catalog/brands')
-      const data = await res.json()
-      if (data.success) {
-        setBrands(data.data)
-        setFilteredBrands(data.data)
-      }
-    } catch (error) {
-      console.error('Error fetching brands:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const filteredBrands = useMemo(() => {
+    if (!search) return brands
+    const q = search.toLowerCase()
+    return brands.filter(b => b.toLowerCase().includes(q))
+  }, [brands, search])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.toUpperCase()
     setSearch(val)
     onChange(val)
     setIsOpen(true)
-
-    const filtered = brands.filter(b => 
-      b.toLowerCase().includes(val.toLowerCase())
-    )
-    setFilteredBrands(filtered)
   }
 
   const handleSelectBrand = (brandName: string) => {
