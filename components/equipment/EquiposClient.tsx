@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Database, Activity, AlertTriangle, CheckCircle, Clock } from 'lucide-react'
+import { Database, Activity, AlertTriangle, CheckCircle, Clock, Download, Trash2 } from 'lucide-react'
 import { useDashboardStats, useEquipmentList, useEquipmentSearch } from '@/hooks/useEquipmentList'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useUser } from '@/hooks/useUser'
@@ -47,6 +47,8 @@ export default function EquiposClient({
   )
 
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const [isPurgeOpen, setIsPurgeOpen] = useState(false)
+  const [isPurging, setIsPurging] = useState(false)
 
   // Debounce 300ms para búsqueda estandarizada con useEquipmentSearch
   useEffect(() => {
@@ -70,7 +72,33 @@ export default function EquiposClient({
     if (debouncedSearch.trim().length >= 2) mutateSearch()
   })
 
-  const canRegister = role === 'recepcion'
+  const canRegister = role === 'recepcion' || role === 'superadmin'
+  const isSuperadmin = role === 'superadmin'
+
+  const handleExportCsv = () => {
+    window.location.href = '/api/equipment/export?format=csv'
+  }
+
+  const handlePurgeDatabase = async () => {
+    setIsPurging(true)
+    try {
+      const res = await fetch('/api/equipment?confirm_purge=PURGE_ALL_EQUIPMENT', {
+        method: 'DELETE',
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        alert(json.error || 'Error al eliminar la base de datos')
+        return
+      }
+      setIsPurgeOpen(false)
+      mutate()
+      if (canViewStatsRole) mutateStats()
+    } catch {
+      alert('Error de red al intentar eliminar la base de datos')
+    } finally {
+      setIsPurging(false)
+    }
+  }
 
   const getPageTitle = () => {
     if (role === 'recepcion') return 'Módulo de Recepción - Equipos Relevantes'
@@ -100,31 +128,83 @@ export default function EquiposClient({
           <p className="text-text-secondary text-xs mt-1">{getPageDescription()}</p>
         </div>
 
-        {canRegister && (
+        {(canRegister || isSuperadmin) && (
           <div className="flex items-center gap-3 flex-wrap">
-            <Dialog.Root open={isFormOpen} onOpenChange={setIsFormOpen}>
-              <Dialog.Trigger asChild>
-                <button className="px-5 py-2.5 rounded-lg bg-electric text-white text-xs font-bold uppercase hover:shadow-neon-blue hover:brightness-110 transition-all select-none">
-                  Registrar nuevo equipo
+            {isSuperadmin && (
+              <>
+                <button
+                  onClick={handleExportCsv}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-bg-elevated border border-border-subtle text-text-primary text-xs font-bold uppercase hover:border-neon-blue hover:text-neon-blue transition-all select-none"
+                >
+                  <Download size={14} />
+                  Exportar CSV
                 </button>
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 bg-bg-base/85 backdrop-blur-sm z-50 transition-opacity" />
-                <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[860px] max-h-[90vh] overflow-y-auto bg-bg-surface border border-neon-blue/30 rounded-xl shadow-neon-blue p-6 md:p-8 z-50 text-text-primary animate-in fade-in zoom-in-95 duration-150 scrollbar-thin">
-                  <Dialog.Title className="text-lg font-bold text-neon-blue mb-6 border-b border-border-subtle pb-2 uppercase tracking-wider">
-                    Registrar Ingreso de Equipos
-                  </Dialog.Title>
-                  <EquipmentForm
-                    onSuccess={() => {
-                      setIsFormOpen(false)
-                      mutate()
-                      if (canViewStatsRole) mutateStats()
-                    }}
-                    onCancel={() => setIsFormOpen(false)}
-                  />
-                </Dialog.Content>
-              </Dialog.Portal>
-            </Dialog.Root>
+
+                <Dialog.Root open={isPurgeOpen} onOpenChange={setIsPurgeOpen}>
+                  <Dialog.Trigger asChild>
+                    <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold uppercase hover:bg-red-500/20 hover:border-red-500/60 transition-all select-none">
+                      <Trash2 size={14} />
+                      Eliminar Base de Datos
+                    </button>
+                  </Dialog.Trigger>
+                  <Dialog.Portal>
+                    <Dialog.Overlay className="fixed inset-0 bg-bg-base/85 backdrop-blur-sm z-50 transition-opacity" />
+                    <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-bg-surface border border-red-500/40 rounded-xl p-6 z-50 text-text-primary shadow-glass">
+                      <Dialog.Title className="text-base font-bold text-red-400 uppercase tracking-wider mb-2">
+                        Eliminar Base de Datos
+                      </Dialog.Title>
+                      <p className="text-xs text-text-secondary mb-6 leading-relaxed">
+                        Esta acción eliminará permanentemente todos los registros de equipos de la base de datos. No se puede deshacer.
+                      </p>
+                      <div className="flex justify-end gap-3">
+                        <button
+                          type="button"
+                          disabled={isPurging}
+                          onClick={() => setIsPurgeOpen(false)}
+                          className="px-4 py-2 rounded-lg border border-border-subtle text-xs font-bold uppercase text-text-secondary hover:text-text-primary transition-all"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isPurging}
+                          onClick={handlePurgeDatabase}
+                          className="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-bold uppercase hover:bg-red-500 disabled:opacity-50 transition-all"
+                        >
+                          {isPurging ? 'Eliminando...' : 'Confirmar Eliminación'}
+                        </button>
+                      </div>
+                    </Dialog.Content>
+                  </Dialog.Portal>
+                </Dialog.Root>
+              </>
+            )}
+
+            {canRegister && (
+              <Dialog.Root open={isFormOpen} onOpenChange={setIsFormOpen}>
+                <Dialog.Trigger asChild>
+                  <button className="px-5 py-2.5 rounded-lg bg-electric text-white text-xs font-bold uppercase hover:shadow-neon-blue hover:brightness-110 transition-all select-none">
+                    Registrar nuevo equipo
+                  </button>
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Overlay className="fixed inset-0 bg-bg-base/85 backdrop-blur-sm z-50 transition-opacity" />
+                  <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[860px] max-h-[90vh] overflow-y-auto bg-bg-surface border border-neon-blue/30 rounded-xl shadow-neon-blue p-6 md:p-8 z-50 text-text-primary animate-in fade-in zoom-in-95 duration-150 scrollbar-thin">
+                    <Dialog.Title className="text-lg font-bold text-neon-blue mb-6 border-b border-border-subtle pb-2 uppercase tracking-wider">
+                      Registrar Ingreso de Equipos
+                    </Dialog.Title>
+                    <EquipmentForm
+                      onSuccess={() => {
+                        setIsFormOpen(false)
+                        mutate()
+                        if (canViewStatsRole) mutateStats()
+                      }}
+                      onCancel={() => setIsFormOpen(false)}
+                    />
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
+            )}
           </div>
         )}
       </div>
