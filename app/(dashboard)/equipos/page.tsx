@@ -28,7 +28,7 @@ async function EquiposContent() {
       'id, fr_number, client_name, brand, model, serial_number, service_type, ' +
       'current_status_id, status_name, status_color, is_terminal, date_in, days_elapsed, ' +
       'priority_level, is_priority, quote_status, parts_status, approved_parts, ' +
-      'diagnosis_tech_username, maintenance_tech_username, assigned_technicians',
+      'assigned_technicians',
       { count: 'exact' }
     )
 

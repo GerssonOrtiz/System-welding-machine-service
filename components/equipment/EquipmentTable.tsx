@@ -161,7 +161,9 @@ export default function EquipmentTable({
                     </td>
                     {showTechs && (
                       <td className="px-5 py-4 text-text-secondary max-w-[120px] truncate">
-                        {eq.maintenance_tech_username || eq.diagnosis_tech_username || '-'}
+                        {Array.isArray(eq.assigned_technicians) && eq.assigned_technicians.length > 0
+                          ? eq.assigned_technicians.join(', ')
+                          : eq.maintenance_tech_username || eq.diagnosis_tech_username || '-'}
                       </td>
                     )}
                     <td className="px-5 py-4 text-right space-x-1.5 whitespace-nowrap">

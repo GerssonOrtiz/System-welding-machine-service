@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
       .from('equipment_with_status')
       .select(
         'fr_number, report_number, client_name, service_type, brand, model, serial_number, ' +
-        'status_name, diagnosis_tech_username, maintenance_tech_username, client_report, ' +
+        'status_name, assigned_technicians, client_report, ' +
         'accessories, condition_in, additional_observations, date_in, start_diagnosis_at, ' +
         'end_diagnosis_at, approval_at, start_maintenance_at, end_maintenance_at, days_elapsed'
       )
@@ -41,8 +41,7 @@ export async function GET(request: NextRequest) {
       'Modelo': eq.model || '',
       'N° Serie': eq.serial_number || '',
       'Estado Actual': eq.status_name || '',
-      'Técnico Diagnóstico': eq.diagnosis_tech_username || '',
-      'Técnico Mantenimiento': eq.maintenance_tech_username || '',
+      'Técnicos Asignados': Array.isArray(eq.assigned_technicians) ? eq.assigned_technicians.join(', ') : '',
       'Reporte Cliente': eq.client_report || '',
       'Accesorios': eq.accessories || '',
       'Condición Ingreso': eq.condition_in || '',
