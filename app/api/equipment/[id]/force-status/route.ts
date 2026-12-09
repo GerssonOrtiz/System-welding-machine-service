@@ -67,12 +67,11 @@ export async function POST(
     // 9. Cliente Admin con service_role para bypass de RLS en escritura
     const adminSupabase = createAdminClient()
 
-    // 10. Actualizar el estado del equipo
+    // 10. Actualizar el estado del equipo (sin sobrescribir additional_observations)
     const { error: updateError } = await (adminSupabase
       .from('equipment_records') as any)
       .update({
         current_status_id: new_status_id,
-        additional_observations: `FORZADO POR SUPERADMIN: ${override_reason.trim().toUpperCase()}`,
       })
       .eq('id', equipmentId)
 

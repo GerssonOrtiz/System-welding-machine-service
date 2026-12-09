@@ -258,9 +258,10 @@ export async function POST(
     }
 
     // 11. Construir payload de actualización
+    // No sobrescribir additional_observations (observaciones técnicas del equipo);
+    // las notas del cambio de estado se pasan vía status_change_notes para que el trigger las registre en status_history.
     const updateData: Record<string, any> = {
       current_status_id: new_status_id,
-      additional_observations: rawBody.notes?.trim().toUpperCase() || null,
       status_change_notes: rawBody.notes?.trim() || null,
     }
 
