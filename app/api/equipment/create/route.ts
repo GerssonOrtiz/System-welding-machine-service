@@ -28,6 +28,9 @@ export async function POST(request: NextRequest) {
 
     // 4. Determinar si es lote (array 'equipments') o individual
     let clientNameRaw: string = ''
+    let clientDocumentRaw: string | null | undefined = null
+    let clientEmailRaw: string | null | undefined = null
+    let clientPhoneRaw: string | null | undefined = null
     let equipmentsList: Array<any> = []
 
     if (Array.isArray(body?.equipments)) {
@@ -43,6 +46,9 @@ export async function POST(request: NextRequest) {
         )
       }
       clientNameRaw = parsedBatch.data.client_name
+      clientDocumentRaw = parsedBatch.data.client_document
+      clientEmailRaw = parsedBatch.data.client_email
+      clientPhoneRaw = parsedBatch.data.client_phone
       equipmentsList = parsedBatch.data.equipments
     } else {
       const parsedSingle = createEquipmentSchema.safeParse(body)
@@ -57,11 +63,17 @@ export async function POST(request: NextRequest) {
         )
       }
       clientNameRaw = parsedSingle.data.client_name
-      const { client_name: _, ...eqData } = parsedSingle.data
+      clientDocumentRaw = parsedSingle.data.client_document
+      clientEmailRaw = parsedSingle.data.client_email
+      clientPhoneRaw = parsedSingle.data.client_phone
+      const { client_name: _, client_document: _d, client_email: _e, client_phone: _p, ...eqData } = parsedSingle.data
       equipmentsList = [eqData]
     }
 
     const client_name = clientNameRaw.trim().toUpperCase()
+    const client_document = clientDocumentRaw?.trim() ? clientDocumentRaw.trim().toUpperCase() : null
+    const client_email = clientEmailRaw?.trim() ? clientEmailRaw.trim().toLowerCase() : null
+    const client_phone = clientPhoneRaw?.trim() || null
 
     // 5. Normalizar equipos
     const normalizedEquipments = equipmentsList.map(eq => ({
@@ -207,9 +219,51 @@ export async function POST(request: NextRequest) {
     // 10. Generar batch_id para agrupar los equipos si son 2 o más
     const batchId = normalizedEquipments.length > 1 ? randomUUID() : null
 
+    // 10.5. Obtener o crear/actualizar cliente en public.clients
+    let clientId: string | null = null
+    try {
+      const { data: existingClient } = await (supabase as any).from('clients')
+        .select('id')
+        .eq('name', client_name)
+        .maybeSingle()
+
+      if (existingClient?.id) {
+        clientId = existingClient.id
+        const clientUpdates: Record<string, any> = { updated_at: new Date().toISOString() }
+        if (client_document !== null) clientUpdates.document = client_document
+        if (client_email !== null) clientUpdates.email = client_email
+        if (client_phone !== null) clientUpdates.phone = client_phone
+
+        if (Object.keys(clientUpdates).length > 1) {
+          await (supabase as any).from('clients')
+            .update(clientUpdates)
+            .eq('id', clientId)
+        }
+      } else {
+        const { data: newClient, error: clientInsertError } = await (supabase as any).from('clients')
+          .insert({
+            name: client_name,
+            document: client_document,
+            email: client_email,
+            phone: client_phone,
+          })
+          .select('id')
+          .single()
+
+        if (clientInsertError) {
+          console.error('[POST /api/equipment/create] Error creating client:', clientInsertError)
+        } else {
+          clientId = newClient?.id || null
+        }
+      }
+    } catch (clientErr) {
+      console.error('[POST /api/equipment/create] Error syncing client:', clientErr)
+    }
+
     // 11. Insertar registros en equipment_records
     const recordsToInsert = normalizedEquipments.map(eq => ({
       fr_number: eq.fr_number,
+      client_id: clientId,
       client_name,
       service_type: eq.service_type,
       brand: eq.brand,

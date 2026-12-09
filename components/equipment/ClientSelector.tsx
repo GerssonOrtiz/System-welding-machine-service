@@ -2,16 +2,17 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, Plus, User, Check } from 'lucide-react'
-import { useClients } from '@/hooks/useCatalogs'
+import { useClients, type ClientCatalogItem } from '@/hooks/useCatalogs'
 
 interface ClientSelectorProps {
   value: string
   onChange: (value: string) => void
+  onSelectClient?: (client: ClientCatalogItem) => void
   error?: string
   label?: string
 }
 
-export default function ClientSelector({ value, onChange, error, label }: ClientSelectorProps) {
+export default function ClientSelector({ value, onChange, onSelectClient, error, label }: ClientSelectorProps) {
   const { clients, isLoading: loading } = useClients()
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState(value || '')
@@ -34,7 +35,11 @@ export default function ClientSelector({ value, onChange, error, label }: Client
   const filteredClients = useMemo(() => {
     if (!search) return clients
     const q = search.toLowerCase()
-    return clients.filter(c => c.toLowerCase().includes(q))
+    return clients.filter(
+      c =>
+        c.client_name.toLowerCase().includes(q) ||
+        (c.client_document && c.client_document.toLowerCase().includes(q))
+    )
   }, [clients, search])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,16 +47,24 @@ export default function ClientSelector({ value, onChange, error, label }: Client
     setSearch(val)
     onChange(val)
     setIsOpen(true)
+    const exactMatch = clients.find(c => c.client_name.toUpperCase() === val)
+    if (exactMatch) {
+      onSelectClient?.(exactMatch)
+    }
   }
 
-  const handleSelectClient = (clientName: string) => {
-    const upperName = clientName.toUpperCase()
+  const handleSelectClient = (client: ClientCatalogItem | string) => {
+    const isString = typeof client === 'string'
+    const upperName = (isString ? client : client.client_name).toUpperCase()
     setSearch(upperName)
     onChange(upperName)
+    if (!isString) {
+      onSelectClient?.(client)
+    }
     setIsOpen(false)
   }
 
-  const isNewClient = search && !clients.some(c => c.toUpperCase() === search.toUpperCase())
+  const isNewClient = search && !clients.some(c => c.client_name.toUpperCase() === search.toUpperCase())
 
   return (
     <div className="relative" ref={containerRef}>
@@ -97,7 +110,7 @@ export default function ClientSelector({ value, onChange, error, label }: Client
                     </p>
                     {filteredClients.map((client) => (
                       <button
-                        key={client}
+                        key={client.client_name}
                         type="button"
                         onClick={() => handleSelectClient(client)}
                         className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg hover:bg-amber-ghost/40 text-left transition-colors group"
@@ -106,9 +119,16 @@ export default function ClientSelector({ value, onChange, error, label }: Client
                           <div className="w-8 h-8 rounded-full bg-amber-ghost flex items-center justify-center border border-amber-border/40">
                             <User className="w-4 h-4 text-amber-glow" />
                           </div>
-                          <span className="text-sm text-text-forge font-medium">{client}</span>
+                          <div>
+                            <span className="text-sm text-text-forge font-medium block">{client.client_name}</span>
+                            {(client.client_document || client.client_phone) && (
+                              <span className="text-[11px] text-text-forge-dim">
+                                {[client.client_document, client.client_phone].filter(Boolean).join(' · ')}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        {search.toUpperCase() === client.toUpperCase() && (
+                        {search.toUpperCase() === client.client_name.toUpperCase() && (
                           <Check className="w-4 h-4 text-amber-glow" />
                         )}
                       </button>

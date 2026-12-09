@@ -45,6 +45,9 @@ function createEmptyEquipmentItem(index: number, defaultServiceType: 'GARANTIA_C
 export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [clientName, setClientName] = useState('')
+  const [clientDocument, setClientDocument] = useState('')
+  const [clientEmail, setClientEmail] = useState('')
+  const [clientPhone, setClientPhone] = useState('')
   const [clientError, setClientError] = useState<string | null>(null)
 
   const [equipments, setEquipments] = useState<EquipmentItemState[]>([
@@ -140,6 +143,9 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
     try {
       const payload = {
         client_name: clientName.trim(),
+        client_document: clientDocument.trim() || null,
+        client_email: clientEmail.trim() || null,
+        client_phone: clientPhone.trim() || null,
         equipments: equipments.map(eq => ({
           fr_number: eq.fr_number.trim(),
           service_type: eq.service_type,
@@ -214,7 +220,7 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
           </span>
         </div>
 
-        <div>
+        <div className="space-y-4">
           {/* Cliente */}
           <div className="space-y-1">
             <ClientSelector
@@ -223,9 +229,57 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
                 setClientName(val)
                 if (clientError) setClientError(null)
               }}
+              onSelectClient={(client) => {
+                setClientDocument(client.client_document || '')
+                setClientEmail(client.client_email || '')
+                setClientPhone(client.client_phone || '')
+              }}
               error={clientError || undefined}
               label="Nombre del Cliente *"
             />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
+                RUC o DNI
+              </label>
+              <input
+                type="text"
+                value={clientDocument}
+                onChange={(e) => setClientDocument(e.target.value.toUpperCase())}
+                placeholder="Ej: 20123456789 / 12345678"
+                maxLength={20}
+                className="w-full bg-bg-elevated border border-border-subtle focus:border-neon-blue rounded-lg px-3.5 py-2.5 text-sm focus:outline-none transition-all"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
+                Correo Electrónico
+              </label>
+              <input
+                type="email"
+                value={clientEmail}
+                onChange={(e) => setClientEmail(e.target.value)}
+                placeholder="cliente@empresa.com"
+                className="w-full bg-bg-elevated border border-border-subtle focus:border-neon-blue rounded-lg px-3.5 py-2.5 text-sm focus:outline-none transition-all"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
+                Número de Celular
+              </label>
+              <input
+                type="tel"
+                value={clientPhone}
+                onChange={(e) => setClientPhone(e.target.value)}
+                placeholder="Ej: 987654321"
+                maxLength={30}
+                className="w-full bg-bg-elevated border border-border-subtle focus:border-neon-blue rounded-lg px-3.5 py-2.5 text-sm focus:outline-none transition-all"
+              />
+            </div>
           </div>
         </div>
       </div>

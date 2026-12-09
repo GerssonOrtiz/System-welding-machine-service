@@ -88,8 +88,15 @@ export function useCatalogModels(brand?: string) {
   }
 }
 
+export interface ClientCatalogItem {
+  client_name: string
+  client_document: string
+  client_email: string
+  client_phone: string
+}
+
 export function useClients() {
-  const { data, error, isLoading } = useSWR<string[]>(
+  const { data, error, isLoading } = useSWR<ClientCatalogItem[]>(
     '/api/clients',
     catalogFetcher,
     CATALOG_SWR_OPTIONS

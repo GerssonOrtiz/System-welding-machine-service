@@ -22,6 +22,9 @@ export const createEquipmentSchema = z.object({
     .min(1, { message: 'El número de FR es obligatorio' })
     .max(50, { message: 'El FR no puede exceder los 50 caracteres' }),
   client_name: z.string().min(2, { message: 'El nombre del cliente es obligatorio' }),
+  client_document: z.string().max(20, { message: 'El RUC o DNI no puede exceder los 20 caracteres' }).optional().nullable(),
+  client_email: z.string().email({ message: 'El correo del cliente no es válido' }).optional().nullable().or(z.literal('')),
+  client_phone: z.string().max(30, { message: 'El número de celular no puede exceder los 30 caracteres' }).optional().nullable(),
   service_type: z.enum(['GARANTIA_CABELAB', 'GARANTIA_ESAB', 'REVISION_GENERAL']),
   brand: z.string().optional().nullable(),
   model: z.string().optional().nullable(),
@@ -36,6 +39,9 @@ export const createEquipmentSchema = z.object({
 
 export const createBatchEquipmentSchema = z.object({
   client_name: z.string().min(2, { message: 'El nombre del cliente es obligatorio' }),
+  client_document: z.string().max(20, { message: 'El RUC o DNI no puede exceder los 20 caracteres' }).optional().nullable(),
+  client_email: z.string().email({ message: 'El correo del cliente no es válido' }).optional().nullable().or(z.literal('')),
+  client_phone: z.string().max(30, { message: 'El número de celular no puede exceder los 30 caracteres' }).optional().nullable(),
   equipments: z.array(singleEquipmentItemSchema).min(1, { message: 'Debe ingresar al menos un equipo' }),
 })
 
