@@ -111,24 +111,26 @@ export default function EquipmentTable({
                   <tr
                     key={eq.id}
                     className={`hover:bg-amber-ghost/30 transition-standard cursor-pointer ${
-                      priorityLevel === 3
-                        ? 'bg-amber-ghost/40 border-l-4 border-l-amber-core shadow-[inset_4px_0_15px_rgba(245,158,11,0.15)]'
-                        : priorityLevel === 2
-                        ? 'bg-amber-ghost/20 border-l-2 border-l-amber-glow'
-                        : priorityLevel === 1
-                        ? 'bg-amber-ghost/10 border-l-2 border-l-amber-border'
-                        : isDelayed
-                          ? 'border-l-2 border-l-red-500 shadow-[inset_4px_0_12px_rgba(239,68,68,0.05)]'
-                          : 'border-l-2 border-l-transparent'
+                      isDelayed
+                        ? 'border-l-2 border-l-red-500 shadow-[inset_4px_0_12px_rgba(239,68,68,0.05)]'
+                        : 'border-l-2 border-l-transparent'
                     }`}
                   >
-                    <td className={`px-5 py-4 font-mono font-bold uppercase ${isPriority ? 'text-amber-glow' : 'text-amber-core'}`}>
-                      <div className="flex flex-col gap-0.5">
+                    <td className="px-5 py-4 font-mono font-bold uppercase text-amber-core">
+                      <div className="flex flex-col items-start gap-1">
                         <div className="flex items-center gap-1.5">
                           {eq.fr_number}
                         </div>
                         {isPriority && (
-                          <span className="text-[9px] font-black uppercase tracking-tighter text-amber-glow">
+                          <span
+                            className={`inline-flex items-center text-[9px] font-black uppercase tracking-tight px-1.5 py-0.5 rounded border ${
+                              priorityLevel === 3
+                                ? 'bg-rose-500 text-white border-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.4)]'
+                                : priorityLevel === 2
+                                ? 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/60'
+                                : 'bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-400/40'
+                            }`}
+                          >
                             {priorityStars()} VIP {priorityLevel}
                           </span>
                         )}
@@ -138,7 +140,19 @@ export default function EquipmentTable({
                       {eq.client_name}
                     </td>
                     <td className="px-5 py-4 text-text-forge-mid">
-                      {eq.brand} - {eq.model}
+                      <div className="flex flex-col items-start gap-1">
+                        <span>{eq.brand} - {eq.model}</span>
+                        {eq.service_type === 'GARANTIA_ESAB' && (
+                          <span className="inline-flex items-center text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-400/40">
+                            Garantía ESAB
+                          </span>
+                        )}
+                        {eq.service_type === 'GARANTIA_CABELAB' && (
+                          <span className="inline-flex items-center text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/40">
+                            Garantía Cabelab
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex flex-col gap-1">

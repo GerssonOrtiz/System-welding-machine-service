@@ -36,26 +36,16 @@ function PizarraCard({ equipment }: PizarraCardProps) {
   const isEsabWarranty = equipment.service_type === 'GARANTIA_ESAB'
 
   const cardClasses = `glass-card border rounded-lg px-3 py-2 flex items-center gap-3 transition-standard group cursor-pointer mb-1.5 ${
-    isEsabWarranty
-      ? 'bg-gradient-to-br from-yellow-500/15 via-amber-500/10 to-yellow-900/15 border-yellow-500/50 hover:border-yellow-400/80 shadow-[0_0_15px_rgba(234,179,8,0.18)]'
-      : 'border-white/[0.08] hover:border-white/20 hover:bg-white/[0.03]'
-  }`
-
-  const vipBadgeClass =
     priorityLevel === 3
-      ? 'bg-rose-500 text-white border border-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.45)]'
+      ? 'border-rose-500/70 shadow-[0_0_22px_rgba(244,63,94,0.55),0_0_44px_rgba(244,63,94,0.22)] hover:bg-rose-500/15 animate-pulse'
       : priorityLevel === 2
-      ? 'bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/60'
-      : 'bg-fuchsia-500/10 text-fuchsia-300 border border-fuchsia-400/40'
-
-  const frTextClass =
-    priorityLevel === 3
-      ? 'text-rose-300'
-      : priorityLevel === 2
-      ? 'text-fuchsia-300'
+      ? 'border-fuchsia-400/60 shadow-[0_0_18px_rgba(217,70,239,0.35),0_0_32px_rgba(217,70,239,0.12)] hover:bg-fuchsia-500/10'
+      : priorityLevel === 1
+      ? 'border-fuchsia-400/40 hover:bg-white/[0.04] shadow-[0_0_10px_rgba(217,70,239,0.20)]'
       : isEsabWarranty
-      ? 'text-yellow-300'
-      : 'text-amber-glow'
+      ? 'bg-gradient-to-br from-yellow-500/15 via-amber-500/10 to-yellow-900/15 border-yellow-500/50 hover:border-yellow-400/80 shadow-[0_0_15px_rgba(234,179,8,0.18)]'
+      : 'border-white/[0.08] hover:border-amber-border/40 hover:bg-white/[0.03]'
+  }`
 
   const priorityStars = () => {
     if (priorityLevel === 1) return '⭐'
@@ -82,11 +72,11 @@ function PizarraCard({ equipment }: PizarraCardProps) {
         {/* FR y Cliente - Información Primaria */}
         <div className="flex-1 min-w-0 flex items-center gap-4">
           <div className="flex flex-col items-start shrink-0 w-16">
-            <span className={`font-mono text-sm font-bold uppercase tracking-wider ${frTextClass}`}>
+            <span className="font-mono text-sm font-bold text-amber-glow uppercase tracking-wider">
               {equipment.fr_number.replace('FR-', '')}
             </span>
             {isPriority && (
-              <span className={`text-[8px] font-black leading-none mt-1 px-1.5 py-0.5 rounded ${vipBadgeClass}`}>
+              <span className={`text-[8px] font-black text-amber-core leading-none mt-0.5 ${priorityLevel === 3 ? 'animate-pulse' : ''}`}>
                 {priorityStars()} VIP {priorityLevel}
               </span>
             )}
