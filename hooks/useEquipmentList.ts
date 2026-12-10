@@ -71,10 +71,24 @@ export function useEquipmentSearch(query: string, includeDelivered?: boolean) {
   }
 }
 
-export function useEquipmentDetail(id: string | null) {
-  const { data, error, mutate, isLoading } = useSWR(
+export function useEquipmentDetail(id: string | null, initialEquipment?: any) {
+  const { data, error, mutate, isLoading, isValidating } = useSWR(
     id ? `/api/equipment/${id}/details` : null,
-    fetcher
+    fetcher,
+    initialEquipment
+      ? {
+          fallbackData: {
+            success: true,
+            data: {
+              equipment: initialEquipment,
+              history: [],
+              next_states: [],
+              can_advance: false,
+            },
+          },
+          revalidateOnMount: true,
+        }
+      : undefined
   )
 
   return {
@@ -82,7 +96,8 @@ export function useEquipmentDetail(id: string | null) {
     history: data?.data?.history || [],
     nextStates: data?.data?.next_states || [],
     canAdvance: !!data?.data?.can_advance,
-    isLoading,
+    isLoading: initialEquipment ? false : isLoading,
+    isValidating,
     isError: error || (data && !data.success),
     errorMsg: data?.error,
     mutate,

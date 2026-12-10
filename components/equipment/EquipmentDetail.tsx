@@ -62,6 +62,7 @@ interface EquipmentDetailProps {
   isOpen: boolean
   onClose: () => void
   equipmentId: string | null
+  initialEquipment?: any
   onStatusUpdated?: () => void
 }
 
@@ -69,10 +70,12 @@ export default function EquipmentDetail({
   isOpen,
   onClose,
   equipmentId,
+  initialEquipment,
   onStatusUpdated,
 }: EquipmentDetailProps) {
   const { user, profile, role } = useUser()
-  const { equipment, history, nextStates, canAdvance, isLoading, mutate } = useEquipmentDetail(equipmentId)
+  const { equipment, history, nextStates, canAdvance, isLoading, isValidating, mutate } = useEquipmentDetail(equipmentId, initialEquipment)
+  const [activeTab, setActiveTab] = useState<'main' | 'history'>('main')
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
   const [isQrModalOpen, setIsQrModalOpen] = useState(false)
   const [isPartsModalOpen, setIsPartsModalOpen] = useState(false)
@@ -448,7 +451,37 @@ export default function EquipmentDetail({
               ) : (
                 <div className="space-y-4">
 
-                  {/* ── Barra de Acciones ── */}
+                  {/* ── Pestañas de Navegación ── */}
+                  <div className="flex items-center gap-1 border-b border-white/[0.08] pb-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('main')}
+                      className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all ${
+                        activeTab === 'main'
+                          ? 'border-amber-core text-amber-glow'
+                          : 'border-transparent text-text-forge-mid hover:text-text-forge'
+                      }`}
+                    >
+                      Información Principal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('history')}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all ${
+                        activeTab === 'history'
+                          ? 'border-amber-core text-amber-glow'
+                          : 'border-transparent text-text-forge-mid hover:text-text-forge'
+                      }`}
+                    >
+                      <span>Historial y Tiempos</span>
+                      {isValidating && (
+                        <Loader2 size={11} className="animate-spin text-amber-glow/70" />
+                      )}
+                    </button>
+                  </div>
+
+                  {activeTab === 'main' && (
+                    <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="flex flex-wrap gap-2 items-center justify-end">
                     <button
                       type="button"
@@ -801,40 +834,46 @@ export default function EquipmentDetail({
                     </CollapsibleSection>
                   )}
 
-                  {/* ── Tiempos Operativos — colapsable, cerrado por defecto ── */}
-                  {(!isEditing || !isRecepcion) && (
-                    <OperatingTimesSection
-                      isEditing={isEditing}
-                      inputCls={inputCls}
-                      formatDate={formatDate}
-                      equipment={equipment}
-                      editStartDiag={editStartDiag}
-                      setEditStartDiag={setEditStartDiag}
-                      editEndDiag={editEndDiag}
-                      setEditEndDiag={setEditEndDiag}
-                      editPendingAppr={editPendingAppr}
-                      setEditPendingAppr={setEditPendingAppr}
-                      editAppr={editAppr}
-                      setEditAppr={setEditAppr}
-                      editStartMaint={editStartMaint}
-                      setEditStartMaint={setEditStartMaint}
-                      editEndMaint={editEndMaint}
-                      setEditEndMaint={setEditEndMaint}
-                      editFinalized={editFinalized}
-                      setEditFinalized={setEditFinalized}
-                    />
+                  </div>
                   )}
 
-                  {/* ── Seguimiento por Fases — colapsable, cerrado por defecto ── */}
-                  <PhaseTrackingSection
-                    phase1Days={equipment.phase_1_days}
-                    phase2Days={equipment.phase_2_days}
-                    phase3Days={equipment.phase_3_days}
-                    daysElapsed={equipment.days_elapsed}
-                  />
+                  {/* ── Tiempos Operativos y Fases (Pestaña Historial y Tiempos) ── */}
+                  {activeTab === 'history' && (
+                    <div className="space-y-4 animate-in fade-in duration-150">
+                      {(!isEditing || !isRecepcion) && (
+                        <OperatingTimesSection
+                          isEditing={isEditing}
+                          inputCls={inputCls}
+                          formatDate={formatDate}
+                          equipment={equipment}
+                          editStartDiag={editStartDiag}
+                          setEditStartDiag={setEditStartDiag}
+                          editEndDiag={editEndDiag}
+                          setEditEndDiag={setEditEndDiag}
+                          editPendingAppr={editPendingAppr}
+                          setEditPendingAppr={setEditPendingAppr}
+                          editAppr={editAppr}
+                          setEditAppr={setEditAppr}
+                          editStartMaint={editStartMaint}
+                          setEditStartMaint={setEditStartMaint}
+                          editEndMaint={editEndMaint}
+                          setEditEndMaint={setEditEndMaint}
+                          editFinalized={editFinalized}
+                          setEditFinalized={setEditFinalized}
+                        />
+                      )}
 
-                  {/* ── Control de Repuestos — colapsable, abierto por defecto si hay datos ── */}
-                  {(equipment as any).approved_parts && (equipment as any).approved_parts.length > 0 && (() => {
+                      <PhaseTrackingSection
+                        phase1Days={equipment.phase_1_days}
+                        phase2Days={equipment.phase_2_days}
+                        phase3Days={equipment.phase_3_days}
+                        daysElapsed={equipment.days_elapsed}
+                      />
+                    </div>
+                  )}
+
+                  {/* ── Control de Repuestos (Pestaña Información Principal) ── */}
+                  {activeTab === 'main' && (equipment as any).approved_parts && (equipment as any).approved_parts.length > 0 && (() => {
                     const approvedParts = (equipment as any).approved_parts as ApprovedPartItem[]
                     const ps = ((equipment as any).parts_status ?? 'SIN_REPUESTOS') as PartsStatus
                     const colors = PARTS_STATUS_COLORS[ps] ?? PARTS_STATUS_COLORS['SIN_REPUESTOS']
@@ -1084,8 +1123,10 @@ export default function EquipmentDetail({
                     )
                   })()}
 
-                  {/* ── Historial de Estados — colapsable, cerrado por defecto ── */}
-                  <StatusHistorySection history={history} formatDate={formatDate} />
+                  {/* ── Historial de Estados (Pestaña Historial y Tiempos) ── */}
+                  {activeTab === 'history' && (
+                    <StatusHistorySection history={history} formatDate={formatDate} />
+                  )}
                 </div>
               )}
             </div>

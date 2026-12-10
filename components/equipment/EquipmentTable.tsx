@@ -248,6 +248,7 @@ export default function EquipmentTable({
             setSelectedEqId(null)
           }}
           equipmentId={selectedEqId}
+          initialEquipment={equipments.find((e: any) => e.id === selectedEqId)}
           onStatusUpdated={onUpdateSuccess}
         />
       )}
