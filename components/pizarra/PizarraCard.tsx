@@ -37,7 +37,7 @@ function PizarraCard({ equipment }: PizarraCardProps) {
 
   const cardClasses = `glass-card border rounded-lg px-3 py-2 flex items-center gap-3 transition-standard group cursor-pointer mb-1.5 ${
     priorityLevel === 3
-      ? 'border-rose-500/70 shadow-[0_0_22px_rgba(244,63,94,0.55),0_0_44px_rgba(244,63,94,0.22)] hover:bg-rose-500/15 animate-pulse'
+      ? 'bg-gradient-to-r from-rose-500/20 via-fuchsia-500/10 to-transparent border-rose-500/70 hover:from-rose-500/25 animate-vip-soft'
       : priorityLevel === 2
       ? 'border-fuchsia-400/60 shadow-[0_0_18px_rgba(217,70,239,0.35),0_0_32px_rgba(217,70,239,0.12)] hover:bg-fuchsia-500/10'
       : priorityLevel === 1
@@ -46,6 +46,13 @@ function PizarraCard({ equipment }: PizarraCardProps) {
       ? 'bg-gradient-to-br from-yellow-500/15 via-amber-500/10 to-yellow-900/15 border-yellow-500/50 hover:border-yellow-400/80 shadow-[0_0_15px_rgba(234,179,8,0.18)]'
       : 'border-white/[0.08] hover:border-amber-border/40 hover:bg-white/[0.03]'
   }`
+
+  const priorityLabel = () => {
+    if (priorityLevel === 3) return 'URGENTE'
+    if (priorityLevel === 2) return 'ALTA'
+    if (priorityLevel === 1) return 'MEDIA'
+    return null
+  }
 
   const priorityStars = () => {
     if (priorityLevel === 1) return '⭐'
@@ -76,8 +83,8 @@ function PizarraCard({ equipment }: PizarraCardProps) {
               {equipment.fr_number.replace('FR-', '')}
             </span>
             {isPriority && (
-              <span className={`text-[8px] font-black text-amber-core leading-none mt-0.5 ${priorityLevel === 3 ? 'animate-pulse' : ''}`}>
-                {priorityStars()} VIP {priorityLevel}
+              <span className="text-[8px] font-black text-amber-core leading-none mt-0.5">
+                {priorityStars()} {priorityLabel()}
               </span>
             )}
           </div>

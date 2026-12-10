@@ -172,9 +172,10 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
     if (currentStep === 3) setCurrentStep(2)
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
 
+    if (currentStep !== 3) return
     if (!validateStep1() || !validateStep2()) return
 
     setIsSubmitting(true)
@@ -486,9 +487,9 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
                         className="w-full bg-bg-elevated border border-border-subtle focus:border-neon-blue rounded-lg px-3.5 py-2.5 text-sm focus:outline-none transition-all"
                       >
                         <option value={0}>Normal (Sin prioridad)</option>
-                        <option value={1}>⭐ VIP 1 (Media)</option>
-                        <option value={2}>⭐⭐ VIP 2 (Alta)</option>
-                        <option value={3}>⭐⭐⭐ VIP 3 (Urgente)</option>
+                        <option value={1}>⭐ Media</option>
+                        <option value={2}>⭐⭐ Alta</option>
+                        <option value={3}>⭐⭐⭐ Urgente</option>
                       </select>
                     </div>
 
@@ -743,6 +744,7 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
         <div className="flex items-center gap-3 ml-auto">
           {currentStep < 3 ? (
             <button
+              key="next-step-btn"
               type="button"
               onClick={handleNextStep}
               className="inline-flex items-center gap-1.5 px-6 py-2.5 text-xs font-bold rounded-lg bg-amber-core hover:bg-amber-glow text-bg-forge border border-amber-deep shadow-amber-md transition-all uppercase tracking-wider"
@@ -752,7 +754,9 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
             </button>
           ) : (
             <button
-              type="submit"
+              key="confirm-submit-btn"
+              type="button"
+              onClick={() => handleSubmit()}
               disabled={isSubmitting}
               className="px-7 py-2.5 text-xs font-bold rounded-lg bg-amber-core hover:bg-amber-glow text-bg-forge border border-amber-deep shadow-amber-md transition-all uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed"
             >

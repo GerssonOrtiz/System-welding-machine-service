@@ -131,7 +131,7 @@ export default function EquipmentTable({
                                 : 'bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-400/40'
                             }`}
                           >
-                            {priorityStars()} VIP {priorityLevel}
+                            {priorityStars()} {priorityLevel === 3 ? 'URGENTE' : priorityLevel === 2 ? 'ALTA' : 'MEDIA'}
                           </span>
                         )}
                       </div>

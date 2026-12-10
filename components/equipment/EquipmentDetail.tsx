@@ -75,7 +75,7 @@ export default function EquipmentDetail({
 }: EquipmentDetailProps) {
   const { user, profile, role } = useUser()
   const { equipment, history, nextStates, canAdvance, isLoading, isValidating, mutate } = useEquipmentDetail(equipmentId, initialEquipment)
-  const [activeTab, setActiveTab] = useState<'main' | 'history'>('main')
+  const [activeTab, setActiveTab] = useState<'main' | 'parts' | 'history'>('main')
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
   const [isQrModalOpen, setIsQrModalOpen] = useState(false)
   const [isPartsModalOpen, setIsPartsModalOpen] = useState(false)
@@ -452,11 +452,11 @@ export default function EquipmentDetail({
                 <div className="space-y-4">
 
                   {/* ── Pestañas de Navegación ── */}
-                  <div className="flex items-center gap-1 border-b border-white/[0.08] pb-0.5">
+                  <div className="flex items-center gap-1 border-b border-white/[0.08] pb-0.5 overflow-x-auto">
                     <button
                       type="button"
                       onClick={() => setActiveTab('main')}
-                      className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all ${
+                      className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${
                         activeTab === 'main'
                           ? 'border-amber-core text-amber-glow'
                           : 'border-transparent text-text-forge-mid hover:text-text-forge'
@@ -466,8 +466,24 @@ export default function EquipmentDetail({
                     </button>
                     <button
                       type="button"
+                      onClick={() => setActiveTab('parts')}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${
+                        activeTab === 'parts'
+                          ? 'border-amber-core text-amber-glow'
+                          : 'border-transparent text-text-forge-mid hover:text-text-forge'
+                      }`}
+                    >
+                      <span>Control de Repuestos</span>
+                      {(equipment as any).approved_parts?.length > 0 && (
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-amber-ghost text-amber-glow border border-amber-border/40">
+                          {(equipment as any).approved_parts.length}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setActiveTab('history')}
-                      className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${
                         activeTab === 'history'
                           ? 'border-amber-core text-amber-glow'
                           : 'border-transparent text-text-forge-mid hover:text-text-forge'
@@ -872,8 +888,13 @@ export default function EquipmentDetail({
                     </div>
                   )}
 
-                  {/* ── Control de Repuestos (Pestaña Información Principal) ── */}
-                  {activeTab === 'main' && (equipment as any).approved_parts && (equipment as any).approved_parts.length > 0 && (() => {
+                  {/* ── Control de Repuestos (Pestaña Control de Repuestos) ── */}
+                  {activeTab === 'parts' && (!(equipment as any).approved_parts || (equipment as any).approved_parts.length === 0) && (
+                    <div className="glass-card border border-white/[0.08] rounded-xl p-8 text-center text-xs text-text-forge-mid">
+                      No hay repuestos o servicios aprobados registrados para este equipo.
+                    </div>
+                  )}
+                  {activeTab === 'parts' && (equipment as any).approved_parts && (equipment as any).approved_parts.length > 0 && (() => {
                     const approvedParts = (equipment as any).approved_parts as ApprovedPartItem[]
                     const ps = ((equipment as any).parts_status ?? 'SIN_REPUESTOS') as PartsStatus
                     const colors = PARTS_STATUS_COLORS[ps] ?? PARTS_STATUS_COLORS['SIN_REPUESTOS']

@@ -240,3 +240,18 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes vipSoftPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.35), 0 0 28px rgba(244, 63, 94, 0.14);
+  }
+  50% {
+    opacity: 0.90;
+    box-shadow: 0 0 20px rgba(244, 63, 94, 0.50), 0 0 36px rgba(244, 63, 94, 0.22);
+  }
+}
+
+.animate-vip-soft {
+  animation: vipSoftPulse 3.5s ease-in-out infinite;
+}
