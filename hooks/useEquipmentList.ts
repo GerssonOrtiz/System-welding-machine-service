@@ -82,6 +82,7 @@ export function useEquipmentDetail(id: string | null, initialEquipment?: any) {
             data: {
               equipment: initialEquipment,
               history: [],
+      interventions: [],
               next_states: [],
               can_advance: false,
             },
@@ -94,6 +95,7 @@ export function useEquipmentDetail(id: string | null, initialEquipment?: any) {
   return {
     equipment: data?.data?.equipment || null,
     history: data?.data?.history || [],
+    interventions: data?.data?.interventions || [],
     nextStates: data?.data?.next_states || [],
     canAdvance: !!data?.data?.can_advance,
     isLoading: initialEquipment ? false : isLoading,

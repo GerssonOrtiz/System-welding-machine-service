@@ -98,6 +98,12 @@ const ALL_SIDEBAR_ITEMS: Record<string, SidebarItem> = {
     href: '/estadisticas',
     icon: BarChart2,
   },
+  tecnicosStats: {
+    key: 'tecnicosStats',
+    label: 'Rend. Técnicos',
+    href: '/estadisticas/tecnicos',
+    icon: BarChart2,
+  },
   pronostico: {
     key: 'pronostico',
     label: 'Pronóstico',
