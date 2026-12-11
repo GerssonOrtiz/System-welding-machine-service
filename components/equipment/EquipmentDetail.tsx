@@ -26,6 +26,7 @@ import {
   CheckCircle2,
   Circle,
   Loader2,
+  MessageSquare,
 } from 'lucide-react'
 import { useEquipmentDetail } from '@/hooks/useEquipmentList'
 import { useUser } from '@/hooks/useUser'
@@ -75,7 +76,7 @@ export default function EquipmentDetail({
 }: EquipmentDetailProps) {
   const { user, profile, role } = useUser()
   const { equipment, history, nextStates, canAdvance, isLoading, isValidating, mutate } = useEquipmentDetail(equipmentId, initialEquipment)
-  const [activeTab, setActiveTab] = useState<'main' | 'parts' | 'history'>('main')
+  const [activeTab, setActiveTab] = useState<'main' | 'parts' | 'comments' | 'history'>('main')
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
   const [isQrModalOpen, setIsQrModalOpen] = useState(false)
   const [isPartsModalOpen, setIsPartsModalOpen] = useState(false)
@@ -477,6 +478,22 @@ export default function EquipmentDetail({
                       {(equipment as any).approved_parts?.length > 0 && (
                         <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-amber-ghost text-amber-glow border border-amber-border/40">
                           {(equipment as any).approved_parts.length}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('comments')}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${
+                        activeTab === 'comments'
+                          ? 'border-amber-core text-amber-glow'
+                          : 'border-transparent text-text-forge-mid hover:text-text-forge'
+                      }`}
+                    >
+                      <span>Observaciones y Comentarios</span>
+                      {history.filter((h: any) => h.notes || h.override_reason).length > 0 && (
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-amber-ghost text-amber-glow border border-amber-border/40">
+                          {history.filter((h: any) => h.notes || h.override_reason).length}
                         </span>
                       )}
                     </button>
@@ -964,6 +981,7 @@ export default function EquipmentDetail({
                     }
 
                     return (
+                      <>
                       <CollapsibleSection
                         title="Control de Repuestos"
                         icon={<Package size={12} />}
@@ -1096,51 +1114,136 @@ export default function EquipmentDetail({
                               </div>
                             )}
                           </div>
-                          {/* Historial de entregas y devoluciones */}
-                          {(equipment as any).parts_deliveries && (equipment as any).parts_deliveries.length > 0 && (
-                            <div className="space-y-1.5">
-                              <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                                Historial de Movimientos
-                              </p>
-                              {((equipment as any).parts_deliveries as any[]).map((d: any, idx: number) => {
-                                const isReturn = d.tipo === 'DEVOLUCION'
-                                return (
-                                  <div
-                                    key={d.id || idx}
-                                    className={`p-2 rounded-lg border text-[10px] space-y-0.5 ${
-                                      isReturn
-                                        ? 'bg-red-500/[0.04] border-red-500/30'
-                                        : 'bg-bg-elevated/30 border-border-subtle/50'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className={`font-bold flex items-center gap-1.5 ${isReturn ? 'text-red-400' : 'text-text-primary'}`}>
-                                        {isReturn ? (
-                                          <span className="px-1.5 py-0.5 rounded bg-red-500/10 border border-red-500/30 text-red-400 text-[9px] font-bold uppercase tracking-wider">↩ Devolución</span>
-                                        ) : (
-                                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[9px] font-bold uppercase tracking-wider">📦 Entrega</span>
-                                        )}
-                                        {isReturn
-                                          ? d.items?.map((i: any) => `${i.cantidad_devuelta}× ${i.descripcion} (${i.motivo})`).join(', ')
-                                          : d.items?.map((i: any) => `${i.cantidad}× ${i.descripcion}`).join(', ')
-                                        }
-                                      </span>
-                                      <span className="text-text-muted shrink-0">{formatDate(d.fecha)}</span>
-                                    </div>
-                                    <span className="text-text-secondary">
-                                      {isReturn ? 'Devuelto por: ' : 'Por: '}
-                                      <strong>{d.devuelto_por || d.entregado_por}</strong>
-                                    </span>
-                                    {d.observaciones && (
-                                      <p className={`italic ${isReturn ? 'text-red-400/70' : 'text-text-muted'}`}>{d.observaciones}</p>
-                                    )}
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          )}
                         </div>
                       </CollapsibleSection>
+
+                      {/* Historial de entregas y devoluciones (desplegable independiente, encogido por defecto) */}
+                      {(equipment as any).parts_deliveries && (equipment as any).parts_deliveries.length > 0 && (
+                        <CollapsibleSection
+                          title="Historial de Repuestos"
+                          icon={<History size={12} />}
+                          defaultOpen={false}
+                          badge={(equipment as any).parts_deliveries.length}
+                        >
+                          <div className="space-y-1.5">
+                            {((equipment as any).parts_deliveries as any[]).map((d: any, idx: number) => {
+                              const isReturn = d.tipo === 'DEVOLUCION'
+                              return (
+                                <div
+                                  key={d.id || idx}
+                                  className={`p-2 rounded-lg border text-[10px] space-y-0.5 ${
+                                    isReturn
+                                      ? 'bg-red-500/[0.04] border-red-500/30'
+                                      : 'bg-bg-elevated/30 border-border-subtle/50'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className={`font-bold flex items-center gap-1.5 ${isReturn ? 'text-red-400' : 'text-text-primary'}`}>
+                                      {isReturn ? (
+                                        <span className="px-1.5 py-0.5 rounded bg-red-500/10 border border-red-500/30 text-red-400 text-[9px] font-bold uppercase tracking-wider">↩ Devolución</span>
+                                      ) : (
+                                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[9px] font-bold uppercase tracking-wider">📦 Entrega</span>
+                                      )}
+                                      {isReturn
+                                        ? d.items?.map((i: any) => `${i.cantidad_devuelta}× ${i.descripcion} (${i.motivo})`).join(', ')
+                                        : d.items?.map((i: any) => `${i.cantidad}× ${i.descripcion}`).join(', ')
+                                      }
+                                    </span>
+                                    <span className="text-text-muted shrink-0">{formatDate(d.fecha)}</span>
+                                  </div>
+                                  <span className="text-text-secondary">
+                                    {isReturn ? 'Devuelto por: ' : 'Por: '}
+                                    <strong>{d.devuelto_por || d.entregado_por}</strong>
+                                  </span>
+                                  {d.observaciones && (
+                                    <p className={`italic ${isReturn ? 'text-red-400/70' : 'text-text-muted'}`}>{d.observaciones}</p>
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </CollapsibleSection>
+                      )}
+                      </>
+                    )
+                  })()}
+
+                  {/* ── Observaciones y Comentarios por Transición de Estado ── */}
+                  {activeTab === 'comments' && (() => {
+                    const entriesWithNotes = history.filter((h: any) => h.notes || h.override_reason)
+                    return (
+                      <div className="space-y-3 animate-in fade-in duration-150">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+                            <MessageSquare size={13} className="text-amber-glow" />
+                            Notas dejadas por las áreas en cada transición
+                          </span>
+                          <span className="text-[10px] font-mono text-text-muted">
+                            {entriesWithNotes.length} {entriesWithNotes.length === 1 ? 'nota' : 'notas'}
+                          </span>
+                        </div>
+
+                        {entriesWithNotes.length === 0 ? (
+                          <div className="py-8 px-4 text-center rounded-lg border border-border-subtle/50 bg-bg-elevated/20">
+                            <MessageSquare size={20} className="mx-auto mb-2 text-text-muted/60" />
+                            <p className="text-xs text-text-secondary">
+                              No hay observaciones ni comentarios registrados en las transiciones de estado.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2.5 max-h-[420px] overflow-y-auto scrollbar-thin pr-1">
+                            {entriesWithNotes.map((h: any, idx: number) => (
+                              <div
+                                key={h.id || idx}
+                                className="p-3 text-xs bg-bg-elevated/30 rounded-lg border border-border-subtle/50 space-y-2"
+                              >
+                                <div className="flex justify-between items-center gap-2 flex-wrap">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-text-secondary font-mono">
+                                      {h.previous_status || 'REGISTRO'}
+                                    </span>
+                                    <span className="text-neon-blue font-bold">➔</span>
+                                    <span className="text-neon-blue font-bold uppercase">
+                                      {h.new_status}
+                                    </span>
+                                    {h.is_override && (
+                                      <span className="text-neon-purple font-bold text-[10px]">
+                                        ⚠️ OVERRIDE
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span className="text-[10px] text-text-muted shrink-0">
+                                    {formatDate(h.timestamp)}
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center gap-2 flex-wrap text-[10px] text-text-secondary">
+                                  {h.changed_by_role && (
+                                    <span className="px-1.5 py-0.5 rounded bg-bg-surface border border-border-subtle text-[9px] font-bold text-neon-blue uppercase">
+                                      {h.changed_by_role}
+                                    </span>
+                                  )}
+                                  {h.changed_by_username && (
+                                    <span>
+                                      Por: <strong className="text-text-primary">{h.changed_by_username}</strong>
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div
+                                  className={`p-2.5 rounded text-xs leading-relaxed ${
+                                    h.is_override
+                                      ? 'bg-neon-purple/5 border border-neon-purple/20 text-neon-purple italic'
+                                      : 'bg-bg-surface/60 border border-border-subtle/80 text-text-primary'
+                                  }`}
+                                >
+                                  {h.notes || h.override_reason}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     )
                   })()}
 
