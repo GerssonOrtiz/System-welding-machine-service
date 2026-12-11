@@ -23,7 +23,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   }, [pathname])
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg-forge text-text-forge font-sans antialiased selection:bg-amber-core selection:text-bg-forge relative overflow-hidden">
+    <div className="h-screen flex flex-col bg-bg-forge text-text-forge font-sans antialiased selection:bg-amber-core selection:text-bg-forge relative overflow-hidden">
       {/* ── Capa de Fondo: Gráficos de profundidad, Burbujas de Luz y Marca de Agua SYNAPSE ── */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         {/* Si el usuario coloca un archivo en /public/wallpaper.png o wallpaper.jpg, se activa automáticamente como fondo */}
