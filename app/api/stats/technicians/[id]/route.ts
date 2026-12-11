@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api/auth'
 import { interventionStageSchema } from '@/lib/validations/technician-intervention.schema'
 
-const ALLOWED_ROLES = new Set(['superadmin', 'admin', 'operaciones', 'visualizador'])
+const ALLOWED_ROLES = new Set(['superadmin', 'admin'])
 
 export async function GET(
   request: NextRequest,

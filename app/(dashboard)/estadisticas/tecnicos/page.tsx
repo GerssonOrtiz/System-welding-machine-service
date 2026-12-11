@@ -2,8 +2,8 @@ import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
 import { TechnicianPerformanceDashboard } from '@/components/stats/TechnicianPerformanceDashboard'
 
-const ALLOWED_ROLES = new Set(['superadmin', 'admin', 'operaciones', 'visualizador'])
-const EVALUATOR_ROLES = new Set(['superadmin', 'admin', 'operaciones'])
+const ALLOWED_ROLES = new Set(['superadmin', 'admin'])
+const EVALUATOR_ROLES = new Set(['superadmin', 'admin'])
 
 export default async function TechniciansStatsPage() {
   const supabase = await createServerClient()

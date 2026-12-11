@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api/auth'
 import { evaluateInterventionSchema } from '@/lib/validations/technician-intervention.schema'
 
-const EVALUATOR_ROLES = new Set(['superadmin', 'admin', 'operaciones'])
+const EVALUATOR_ROLES = new Set(['superadmin', 'admin'])
 
 export async function PATCH(
   request: NextRequest,

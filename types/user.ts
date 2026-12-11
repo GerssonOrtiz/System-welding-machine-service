@@ -155,8 +155,8 @@ export const ROLE_HOME_ROUTE: Record<UserRole, string> = {
 
 /** Items del sidebar visibles según el rol */
 export const SIDEBAR_ITEMS_BY_ROLE: Record<UserRole, string[]> = {
-  superadmin:   ['usuarios', 'pizarra', 'equipos', 'workflow', 'catalogo', 'estadisticas', 'pronostico', 'dna', 'perfil'],
-  admin:        ['pizarra', 'equipos', 'historial', 'estadisticas', 'pronostico', 'dna', 'perfil'],
+  superadmin:   ['usuarios', 'pizarra', 'equipos', 'workflow', 'catalogo', 'estadisticas', 'tecnicosStats', 'pronostico', 'dna', 'perfil'],
+  admin:        ['pizarra', 'equipos', 'historial', 'estadisticas', 'tecnicosStats', 'pronostico', 'dna', 'perfil'],
   operaciones:  ['equipos', 'pizarra', 'pronostico', 'dna', 'perfil'],
   recepcion:    ['equipos', 'pizarra', 'buscar', 'pronostico', 'dna', 'perfil'],
   almacen:      ['equipos', 'pizarra', 'buscar', 'dna', 'perfil'],
