@@ -53,6 +53,8 @@ export default function StatusChangeModal({
   // ── Estado base ──────────────────────────────────────────────────────────
   const [targetStatusId, setTargetStatusId]   = useState<string>('')
   const [selectedTechIds, setSelectedTechIds] = useState<number[]>([])
+  const [failureCategory, setFailureCategory] = useState<string>('')
+  const [complexityLevel, setComplexityLevel] = useState<string>('')
   const [notes, setNotes]                     = useState<string>('')
   const [isSubmitting, setIsSubmitting]       = useState(false)
 
@@ -192,6 +194,8 @@ export default function StatusChangeModal({
         if (selectedTechIds.length > 0) {
           fd.append('assigned_technician_ids', JSON.stringify(selectedTechIds))
         }
+        if (failureCategory) fd.append('failure_category', failureCategory)
+        if (complexityLevel) fd.append('complexity_level', complexityLevel)
         fd.append('pdf', pdfFile)
         response = await fetch(endpoint, { method: 'POST', body: fd })
 
@@ -207,6 +211,8 @@ export default function StatusChangeModal({
         if (selectedTechIds.length > 0) {
           fd.append('assigned_technician_ids', JSON.stringify(selectedTechIds))
         }
+        if (failureCategory) fd.append('failure_category', failureCategory)
+        if (complexityLevel) fd.append('complexity_level', complexityLevel)
         if (serviceReportFile) fd.append('service_report_file', serviceReportFile)
         if (vrdFile) fd.append('vrd_file', vrdFile)
         response = await fetch(endpoint, { method: 'POST', body: fd })
@@ -219,6 +225,8 @@ export default function StatusChangeModal({
           expected_status_id: currentStatusId,
           notes: finalNotes || null,
           assigned_technician_ids: selectedTechIds,
+          ...(failureCategory ? { failure_category: failureCategory } : {}),
+          ...(complexityLevel ? { complexity_level: parseInt(complexityLevel, 10) } : {}),
         }
 
         if (showAprobacionVentas) {

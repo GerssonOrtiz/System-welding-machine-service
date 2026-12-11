@@ -13,6 +13,7 @@ import {
 import type { ApprovedPartItem, PartsStatus } from '@/types/equipment'
 import { isAuthorizedLoadTestBypass } from '@/lib/security/load-test'
 import { hasPdfSignature, isWithinSizeLimit } from '@/lib/security/input'
+import { syncTechnicianInterventions } from '@/lib/services/technician-interventions'
 
 // Estados que disparan correos específicos (en minúsculas para comparación)
 const ESTADO_INFORME_ODP            = 'pendiente de aprobación'
@@ -353,6 +354,32 @@ export async function POST(
         { status: 409 }
       )
     }
+
+    // 12b. Sincronizar intervenciones de técnicos (Diagnóstico / Servicio)
+    const techIds: number[] = Array.isArray(rawBody.assigned_technician_ids)
+      ? rawBody.assigned_technician_ids.map((id: unknown) => Number(id)).filter((n: number) => Number.isInteger(n) && n > 0)
+      : []
+
+    await syncTechnicianInterventions({
+      supabase,
+      equipmentId,
+      previousStateName,
+      targetStateName: targetName,
+      technicianIds: techIds,
+      userId: authResult.ctx.userId,
+      technicianComments:
+        (typeof rawBody.technician_comments === 'string' && rawBody.technician_comments.trim()) ||
+        (typeof rawBody.notes === 'string' && rawBody.notes.trim()) ||
+        null,
+      failureCategory:
+        typeof rawBody.failure_category === 'string' && rawBody.failure_category.trim()
+          ? rawBody.failure_category.trim().toUpperCase()
+          : null,
+      complexityLevel:
+        rawBody.complexity_level != null && !Number.isNaN(Number(rawBody.complexity_level))
+          ? Number(rawBody.complexity_level)
+          : null,
+    })
 
     // 13. Disparar correo específico según el estado destino si corresponde
     const threadBase = {

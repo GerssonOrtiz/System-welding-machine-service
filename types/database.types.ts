@@ -346,6 +346,125 @@ export type Database = {
         }
         Relationships: []
       }
+      technician_interventions: {
+        Row: {
+          id: string
+          equipment_id: string
+          technician_id: number
+          stage: Database["public"]["Enums"]["intervention_stage_enum"]
+          is_lead_technician: boolean
+          started_from_status: string | null
+          ended_at_status: string | null
+          status_history_start_id: number | null
+          status_history_end_id: number | null
+          assigned_at: string
+          started_at: string
+          paused_at: string | null
+          paused_minutes: number
+          completed_at: string | null
+          duration_minutes: number | null
+          effective_minutes: number | null
+          business_days_elapsed: number | null
+          technician_comments: string | null
+          failure_category: string | null
+          complexity_level: number | null
+          outcome: Database["public"]["Enums"]["intervention_outcome_enum"]
+          sla_target_minutes: number | null
+          is_on_time: boolean | null
+          rework_required: boolean
+          rework_reason: string | null
+          parts_accuracy_ok: boolean | null
+          quality_score: number | null
+          supervisor_notes: string | null
+          evaluated_by: string | null
+          evaluated_at: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          equipment_id: string
+          technician_id: number
+          stage: Database["public"]["Enums"]["intervention_stage_enum"]
+          is_lead_technician?: boolean
+          started_from_status?: string | null
+          ended_at_status?: string | null
+          status_history_start_id?: number | null
+          status_history_end_id?: number | null
+          assigned_at?: string
+          started_at?: string
+          paused_at?: string | null
+          paused_minutes?: number
+          completed_at?: string | null
+          business_days_elapsed?: number | null
+          technician_comments?: string | null
+          failure_category?: string | null
+          complexity_level?: number | null
+          outcome?: Database["public"]["Enums"]["intervention_outcome_enum"]
+          sla_target_minutes?: number | null
+          is_on_time?: boolean | null
+          rework_required?: boolean
+          rework_reason?: string | null
+          parts_accuracy_ok?: boolean | null
+          quality_score?: number | null
+          supervisor_notes?: string | null
+          evaluated_by?: string | null
+          evaluated_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          equipment_id?: string
+          technician_id?: number
+          stage?: Database["public"]["Enums"]["intervention_stage_enum"]
+          is_lead_technician?: boolean
+          started_from_status?: string | null
+          ended_at_status?: string | null
+          status_history_start_id?: number | null
+          status_history_end_id?: number | null
+          assigned_at?: string
+          started_at?: string
+          paused_at?: string | null
+          paused_minutes?: number
+          completed_at?: string | null
+          business_days_elapsed?: number | null
+          technician_comments?: string | null
+          failure_category?: string | null
+          complexity_level?: number | null
+          outcome?: Database["public"]["Enums"]["intervention_outcome_enum"]
+          sla_target_minutes?: number | null
+          is_on_time?: boolean | null
+          rework_required?: boolean
+          rework_reason?: string | null
+          parts_accuracy_ok?: boolean | null
+          quality_score?: number | null
+          supervisor_notes?: string | null
+          evaluated_by?: string | null
+          evaluated_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technician_interventions_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technician_interventions_technician_id_fkey"
+            columns: ["technician_id"]
+            isOneToOne: false
+            referencedRelation: "technicians"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_profiles: {
         Row: {
           created_at: string
@@ -506,9 +625,80 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      calculate_business_days: {
+        Args: {
+          p_start: string
+          p_end: string
+        }
+        Returns: number
+      }
+      get_technician_equipment_log: {
+        Args: {
+          p_technician_id: number
+          p_stage?: string | null
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: {
+          intervention_id: string
+          equipment_id: string
+          fr_number: string
+          brand: string
+          model: string
+          serial_number: string
+          client_name: string
+          service_type: Database["public"]["Enums"]["service_type_enum"]
+          stage: Database["public"]["Enums"]["intervention_stage_enum"]
+          outcome: Database["public"]["Enums"]["intervention_outcome_enum"]
+          started_at: string
+          completed_at: string | null
+          paused_minutes: number
+          effective_minutes: number | null
+          business_days_elapsed: number | null
+          technician_comments: string | null
+          failure_category: string | null
+          complexity_level: number | null
+          is_on_time: boolean | null
+          rework_required: boolean
+          quality_score: number | null
+          supervisor_notes: string | null
+        }[]
+      }
+      get_technician_performance_summary: {
+        Args: {
+          p_start_date?: string | null
+          p_end_date?: string | null
+          p_stage?: string | null
+          p_technician_id?: number | null
+        }
+        Returns: {
+          technician_id: number
+          technician_name: string
+          is_active: boolean
+          total_interventions: number
+          diagnosis_count: number
+          service_count: number
+          completed_count: number
+          in_progress_count: number
+          reassigned_count: number
+          avg_effective_minutes: number | null
+          avg_business_days: number | null
+          on_time_rate: number | null
+          rework_rate: number | null
+          avg_quality_score: number | null
+          last_intervention_at: string | null
+        }[]
+      }
     }
     Enums: {
+      intervention_outcome_enum:
+        | "EN_PROGRESO"
+        | "PAUSADA_REPUESTOS"
+        | "COMPLETADA"
+        | "REASIGNADA"
+        | "RECHAZADA"
+        | "CANCELADA"
+      intervention_stage_enum: "DIAGNOSTICO" | "SERVICIO"
       service_type_enum: "GARANTIA_CABELAB" | "GARANTIA_ESAB" | "REVISION_GENERAL"
       user_role_enum:
         | "superadmin"

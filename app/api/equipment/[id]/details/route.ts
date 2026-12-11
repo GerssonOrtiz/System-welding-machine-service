@@ -12,8 +12,8 @@ export async function GET(
     if (!authResult.ok) return authResult.error
     const { supabase, profile } = authResult.ctx
 
-    // 3 y 4. Buscar detalle del equipo e historial en paralelo
-    const [eqRes, histRes] = await Promise.all([
+    // 3 y 4. Buscar detalle del equipo, historial e intervenciones técnicas en paralelo
+    const [eqRes, histRes, intervRes] = await Promise.all([
       supabase
         .from('equipment_with_status')
         .select('*')
@@ -24,6 +24,11 @@ export async function GET(
         .select('*')
         .eq('equipment_id', equipmentId)
         .order('timestamp', { ascending: false }),
+      supabase
+        .from('technician_interventions')
+        .select('*, technicians(id, name)')
+        .eq('equipment_id', equipmentId)
+        .order('started_at', { ascending: false }),
     ])
 
     const { data: equipment, error: eqError } = eqRes
@@ -49,6 +54,7 @@ export async function GET(
       data: {
         equipment: activeEquipment,
         history: history || [],
+        interventions: intervRes.data || [],
         next_states: nextStates,
         can_advance: canAdvance,
       }
