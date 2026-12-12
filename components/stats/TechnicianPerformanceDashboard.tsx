@@ -1,16 +1,18 @@
 'use client'
 
 import React, { useEffect, useState, useCallback } from 'react'
-import Link from 'next/link'
 import {
   Wrench,
   Clock,
   CheckCircle2,
   AlertTriangle,
-  Star,
   RefreshCw,
   ChevronRight,
   MessageSquare,
+  Tag,
+  Layers,
+  X,
+  FileText,
 } from 'lucide-react'
 
 interface TechnicianSummary {
@@ -27,37 +29,50 @@ interface TechnicianSummary {
   avg_business_days: number | null
   on_time_rate: number | null
   rework_rate: number | null
-  avg_quality_score: number | null
   last_intervention_at: string | null
 }
 
-interface TechnicianLogItem {
-  intervention_id: string
-  equipment_id: string
-  fr_number: string
+interface BrandStat {
   brand: string
-  model: string
-  serial_number: string
-  client_name: string
-  service_type: string
+  total_count: number
+  diagnosis_count: number
+  service_count: number
+  avg_effective_minutes: number | null
+  avg_business_days: number | null
+}
+
+interface ModelObservation {
   stage: 'DIAGNOSTICO' | 'SERVICIO'
-  outcome: string
-  started_at: string
-  completed_at: string | null
-  paused_minutes: number
+  comment: string
+  failure_category: string | null
+  supervisor_notes: string | null
   effective_minutes: number | null
   business_days_elapsed: number | null
-  technician_comments: string | null
-  failure_category: string | null
-  complexity_level: number | null
   is_on_time: boolean | null
   rework_required: boolean
-  quality_score: number | null
-  supervisor_notes: string | null
+  started_at: string
+}
+
+interface ModelStat {
+  brand: string
+  model: string
+  total_count: number
+  diagnosis_count: number
+  service_count: number
+  completed_count: number
+  in_progress_count: number
+  avg_effective_minutes: number | null
+  min_effective_minutes: number | null
+  max_effective_minutes: number | null
+  avg_business_days: number | null
+  on_time_rate: number | null
+  rework_count: number
+  failure_categories: Array<{ category: string; count: number }>
+  observations: ModelObservation[]
 }
 
 interface Props {
-  canEvaluate: boolean
+  canEvaluate?: boolean
 }
 
 function formatMinutes(mins: number | null): string {
@@ -68,20 +83,15 @@ function formatMinutes(mins: number | null): string {
   return m > 0 ? `${h}h ${m}m` : `${h}h`
 }
 
-export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
+export function TechnicianPerformanceDashboard(_props: Props) {
   const [stage, setStage] = useState<string>('')
   const [summaries, setSummaries] = useState<TechnicianSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedTechId, setSelectedTechId] = useState<number | null>(null)
-  const [techLog, setTechLog] = useState<TechnicianLogItem[]>([])
-  const [loadingLog, setLoadingLog] = useState(false)
-
-  // Estado para modal rápido de evaluación
-  const [evaluatingItem, setEvaluatingItem] = useState<TechnicianLogItem | null>(null)
-  const [evalScore, setEvalScore] = useState<number>(5)
-  const [evalRework, setEvalRework] = useState<boolean>(false)
-  const [evalNotes, setEvalNotes] = useState<string>('')
-  const [savingEval, setSavingEval] = useState(false)
+  const [brandStats, setBrandStats] = useState<BrandStat[]>([])
+  const [modelStats, setModelStats] = useState<ModelStat[]>([])
+  const [loadingDetails, setLoadingDetails] = useState(false)
+  const [selectedModel, setSelectedModel] = useState<ModelStat | null>(null)
 
   const fetchSummaries = useCallback(async () => {
     setLoading(true)
@@ -100,17 +110,18 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
     }
   }, [stage, selectedTechId])
 
-  const fetchTechLog = useCallback(async (techId: number) => {
-    setLoadingLog(true)
+  const fetchTechDetails = useCallback(async (techId: number) => {
+    setLoadingDetails(true)
     try {
       const qs = stage ? `?stage=${encodeURIComponent(stage)}` : ''
       const res = await fetch(`/api/stats/technicians/${techId}${qs}`)
       const json = await res.json()
       if (json.success) {
-        setTechLog(json.data?.log || [])
+        setBrandStats(json.data?.brand_stats || [])
+        setModelStats(json.data?.model_stats || [])
       }
     } finally {
-      setLoadingLog(false)
+      setLoadingDetails(false)
     }
   }, [stage])
 
@@ -120,51 +131,32 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
 
   useEffect(() => {
     if (selectedTechId) {
-      fetchTechLog(selectedTechId)
+      fetchTechDetails(selectedTechId)
     }
-  }, [selectedTechId, fetchTechLog])
-
-  const handleSaveEvaluation = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!evaluatingItem) return
-    setSavingEval(true)
-    try {
-      const res = await fetch(`/api/technicians/interventions/${evaluatingItem.intervention_id}/evaluate`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          quality_score: evalScore,
-          rework_required: evalRework,
-          supervisor_notes: evalNotes.trim() || null,
-        }),
-      })
-      if (res.ok) {
-        setEvaluatingItem(null)
-        if (selectedTechId) fetchTechLog(selectedTechId)
-        fetchSummaries()
-      }
-    } finally {
-      setSavingEval(false)
-    }
-  }
+  }, [selectedTechId, fetchTechDetails])
 
   const totalInterv = summaries.reduce((acc, s) => acc + Number(s.total_interventions || 0), 0)
   const totalDiag = summaries.reduce((acc, s) => acc + Number(s.diagnosis_count || 0), 0)
   const totalServ = summaries.reduce((acc, s) => acc + Number(s.service_count || 0), 0)
-  const scoredTechs = summaries.filter((s) => s.avg_quality_score != null)
-  const globalScore =
-    scoredTechs.length > 0
-      ? (scoredTechs.reduce((acc, s) => acc + Number(s.avg_quality_score), 0) / scoredTechs.length).toFixed(2)
-      : '—'
+  const techsWithTime = summaries.filter((s) => s.avg_effective_minutes != null)
+  const globalAvgMinutes =
+    techsWithTime.length > 0
+      ? Math.round(
+          techsWithTime.reduce((acc, s) => acc + Number(s.avg_effective_minutes), 0) / techsWithTime.length
+        )
+      : null
+
+  const selectedTechName =
+    summaries.find((s) => s.technician_id === selectedTechId)?.technician_name ?? 'Técnico'
 
   return (
     <div className="space-y-6">
       {/* Header + Filtros */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Rendimiento y Evaluación de Técnicos</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Estadísticas por Técnico</h1>
           <p className="text-sm text-slate-400">
-            Trazabilidad por intervención en diagnóstico y servicio, tiempos efectivos y calidad.
+            Marcas y modelos intervenidos en diagnóstico y servicio, tiempos de demora y observaciones.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -180,7 +172,7 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
           <button
             onClick={() => {
               fetchSummaries()
-              if (selectedTechId) fetchTechLog(selectedTechId)
+              if (selectedTechId) fetchTechDetails(selectedTechId)
             }}
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-200 text-sm transition"
           >
@@ -211,7 +203,7 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
         <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 p-4">
           <div className="flex items-center justify-between text-slate-400 text-xs uppercase tracking-wider">
             <span>Técnicos Activos</span>
-            <Clock className="w-4 h-4 text-amber-400" />
+            <Layers className="w-4 h-4 text-amber-400" />
           </div>
           <p className="mt-2 text-2xl font-bold text-white">
             {summaries.filter((s) => s.is_active).length}
@@ -219,10 +211,10 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
         </div>
         <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 p-4">
           <div className="flex items-center justify-between text-slate-400 text-xs uppercase tracking-wider">
-            <span>Calificación Promedio</span>
-            <Star className="w-4 h-4 text-yellow-400" />
+            <span>Tiempo Promedio Global</span>
+            <Clock className="w-4 h-4 text-cyan-400" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-white">{globalScore} / 5</p>
+          <p className="mt-2 text-2xl font-bold text-white">{formatMinutes(globalAvgMinutes)}</p>
         </div>
       </div>
 
@@ -230,7 +222,7 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
       <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-200">Comparativa por Técnico</h2>
-          <span className="text-xs text-slate-400">Haz clic en un técnico para ver su bitácora</span>
+          <span className="text-xs text-slate-400">Selecciona un técnico para ver sus marcas, modelos y observaciones</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -241,8 +233,8 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
                 <th className="px-4 py-3 text-right">Servicios</th>
                 <th className="px-4 py-3 text-right">Tiempo Prom.</th>
                 <th className="px-4 py-3 text-right">Días Hábiles</th>
+                <th className="px-4 py-3 text-right">Puntualidad</th>
                 <th className="px-4 py-3 text-right">Retrabajo</th>
-                <th className="px-4 py-3 text-right">Calificación</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
@@ -273,6 +265,9 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
                     <td className="px-4 py-3 text-right text-slate-300">
                       {tech.avg_business_days != null ? `${tech.avg_business_days} d` : '—'}
                     </td>
+                    <td className="px-4 py-3 text-right text-slate-300">
+                      {tech.on_time_rate != null ? `${tech.on_time_rate}%` : '—'}
+                    </td>
                     <td className="px-4 py-3 text-right">
                       {tech.rework_rate != null ? (
                         <span className={Number(tech.rework_rate) > 10 ? 'text-rose-400' : 'text-emerald-400'}>
@@ -281,9 +276,6 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
                       ) : (
                         '—'
                       )}
-                    </td>
-                    <td className="px-4 py-3 text-right text-yellow-300">
-                      {tech.avg_quality_score != null ? `${tech.avg_quality_score} ★` : '—'}
                     </td>
                     <td className="px-4 py-3 text-right text-slate-500">
                       <ChevronRight className="w-4 h-4 inline" />
@@ -303,145 +295,259 @@ export function TechnicianPerformanceDashboard({ canEvaluate }: Props) {
         </div>
       </div>
 
-      {/* Bitácora del Técnico Seleccionado */}
+      {/* Detalle del Técnico Seleccionado: Marcas y Modelos */}
       {selectedTechId && (
-        <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-200">
-              Bitácora de Equipos Intervenidos —{' '}
-              <span className="text-cyan-400">
-                {summaries.find((s) => s.technician_id === selectedTechId)?.technician_name}
-              </span>
-            </h2>
-            {loadingLog && <span className="text-xs text-slate-400">Cargando...</span>}
-          </div>
-          <div className="divide-y divide-slate-800/70">
-            {techLog.map((item) => (
-              <div key={item.intervention_id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/equipos/${item.equipment_id}`}
-                      className="font-mono text-sm font-semibold text-cyan-400 hover:underline"
+        <div className="space-y-6">
+          {/* 1. Marcas Intervenidas */}
+          <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Tag className="w-4 h-4 text-cyan-400" />
+                <h2 className="text-sm font-semibold text-slate-200">
+                  Marcas Intervenidas — <span className="text-cyan-400">{selectedTechName}</span>
+                </h2>
+              </div>
+              {loadingDetails && <span className="text-xs text-slate-400">Cargando...</span>}
+            </div>
+            <div className="p-4">
+              {brandStats.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {brandStats.map((b) => (
+                    <div
+                      key={b.brand}
+                      className="rounded-lg bg-slate-950/60 border border-slate-800/80 p-3.5 flex flex-col justify-between gap-2"
                     >
-                      {item.fr_number}
-                    </Link>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
-                      {item.stage}
-                    </span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-400">
-                      {item.outcome}
-                    </span>
-                    {item.rework_required && (
-                      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">
-                        <AlertTriangle className="w-3 h-3" /> Retrabajo
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-slate-200">
-                    {item.brand} {item.model} <span className="text-slate-500">• S/N: {item.serial_number}</span>
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-white text-sm">{b.brand}</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-medium">
+                          {b.total_count} {b.total_count === 1 ? 'intervención' : 'intervenciones'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-slate-800/60">
+                        <span>Diag: <strong className="text-slate-200">{b.diagnosis_count}</strong></span>
+                        <span>Serv: <strong className="text-slate-200">{b.service_count}</strong></span>
+                        <span>Prom: <strong className="text-cyan-300">{formatMinutes(b.avg_effective_minutes)}</strong></span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                !loadingDetails && (
+                  <p className="text-center text-slate-500 text-sm py-4">
+                    Sin marcas registradas en el filtro actual.
                   </p>
-                  {item.technician_comments && (
-                    <p className="text-xs text-slate-400 flex items-start gap-1.5 mt-1">
-                      <MessageSquare className="w-3.5 h-3.5 mt-0.5 text-slate-500 shrink-0" />
-                      <span>{item.technician_comments}</span>
-                    </p>
-                  )}
-                </div>
+                )
+              )}
+            </div>
+          </div>
 
-                <div className="flex items-center gap-4 shrink-0">
-                  <div className="text-right">
-                    <p className="text-xs text-slate-400">Tiempo efectivo</p>
-                    <p className="text-sm font-medium text-white">{formatMinutes(item.effective_minutes)}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-slate-400">Calificación</p>
-                    <p className="text-sm font-medium text-yellow-300">
-                      {item.quality_score != null ? `${item.quality_score} / 5` : 'Sin evaluar'}
-                    </p>
-                  </div>
-                  {canEvaluate && (
-                    <button
-                      onClick={() => {
-                        setEvaluatingItem(item)
-                        setEvalScore(item.quality_score ?? 5)
-                        setEvalRework(item.rework_required)
-                        setEvalNotes(item.supervisor_notes ?? '')
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 text-xs font-medium transition"
-                    >
-                      Evaluar
-                    </button>
+          {/* 2. Estadísticas por Modelo */}
+          <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-emerald-400" />
+                <h2 className="text-sm font-semibold text-slate-200">
+                  Equipos y Tiempos por Modelo — <span className="text-cyan-400">{selectedTechName}</span>
+                </h2>
+              </div>
+              <span className="text-xs text-slate-400">Haz clic en &quot;Ver resumen&quot; para ver observaciones y motivos de demora</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-950/50 text-slate-400 text-xs uppercase">
+                  <tr>
+                    <th className="px-4 py-3">Marca / Modelo</th>
+                    <th className="px-4 py-3 text-right">Equipos</th>
+                    <th className="px-4 py-3 text-right">Diag / Serv</th>
+                    <th className="px-4 py-3 text-right">Demora Prom.</th>
+                    <th className="px-4 py-3 text-right">Días Hábiles</th>
+                    <th className="px-4 py-3 text-right">Puntualidad</th>
+                    <th className="px-4 py-3 text-right">Retrabajos</th>
+                    <th className="px-4 py-3 text-right">Detalles</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {modelStats.map((m) => (
+                    <tr key={`${m.brand}-${m.model}`} className="hover:bg-slate-800/30 transition">
+                      <td className="px-4 py-3">
+                        <span className="text-xs text-slate-400 block">{m.brand}</span>
+                        <span className="font-medium text-white">{m.model}</span>
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-white">{m.total_count}</td>
+                      <td className="px-4 py-3 text-right text-slate-300">
+                        {m.diagnosis_count} / {m.service_count}
+                      </td>
+                      <td className="px-4 py-3 text-right text-cyan-300">
+                        {formatMinutes(m.avg_effective_minutes)}
+                      </td>
+                      <td className="px-4 py-3 text-right text-slate-300">
+                        {m.avg_business_days != null ? `${m.avg_business_days} d` : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right text-slate-300">
+                        {m.on_time_rate != null ? `${m.on_time_rate}%` : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {m.rework_count > 0 ? (
+                          <span className="text-rose-400 font-medium">{m.rework_count}</span>
+                        ) : (
+                          <span className="text-slate-500">0</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          onClick={() => setSelectedModel(m)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 text-xs font-medium transition"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          Ver resumen
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {modelStats.length === 0 && !loadingDetails && (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
+                        Este técnico no tiene modelos registrados en el filtro actual.
+                      </td>
+                    </tr>
                   )}
-                </div>
-              </div>
-            ))}
-            {techLog.length === 0 && !loadingLog && (
-              <div className="p-8 text-center text-slate-500 text-sm">
-                Este técnico no tiene intervenciones registradas en el filtro actual.
-              </div>
-            )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Modal rápido de evaluación */}
-      {evaluatingItem && (
+      {/* Modal Resumen del Modelo Intervenido */}
+      {selectedModel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <form
-            onSubmit={handleSaveEvaluation}
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4"
-          >
-            <h3 className="text-lg font-semibold text-white">
-              Evaluar Intervención — {evaluatingItem.fr_number}
-            </h3>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Calificación (1 a 5)</label>
-              <input
-                type="number"
-                min={1}
-                max={5}
-                value={evalScore}
-                onChange={(e) => setEvalScore(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm"
-              />
-            </div>
-            <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={evalRework}
-                onChange={(e) => setEvalRework(e.target.checked)}
-                className="rounded border-slate-600"
-              />
-              Requirió retrabajo / garantía
-            </label>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Notas del supervisor</label>
-              <textarea
-                rows={3}
-                value={evalNotes}
-                onChange={(e) => setEvalNotes(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm"
-                placeholder="Observaciones sobre calidad, tiempos o precisión..."
-              />
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
+          <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+              <div>
+                <p className="text-xs text-cyan-400 font-medium uppercase tracking-wider">
+                  {selectedModel.brand} • {selectedTechName}
+                </p>
+                <h3 className="text-lg font-semibold text-white">{selectedModel.model}</h3>
+              </div>
               <button
-                type="button"
-                onClick={() => setEvaluatingItem(null)}
-                className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-sm hover:bg-slate-700"
+                onClick={() => setSelectedModel(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
               >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={savingEval}
-                className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm font-medium hover:bg-cyan-500 disabled:opacity-50"
-              >
-                {savingEval ? 'Guardando...' : 'Guardar Evaluación'}
+                <X className="w-5 h-5" />
               </button>
             </div>
-          </form>
+
+            <div className="p-6 overflow-y-auto space-y-6">
+              {/* Métricas resumen */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                  <p className="text-[11px] text-slate-400 uppercase">Intervenciones</p>
+                  <p className="text-lg font-bold text-white mt-0.5">{selectedModel.total_count}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {selectedModel.diagnosis_count} diag / {selectedModel.service_count} serv
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                  <p className="text-[11px] text-slate-400 uppercase">Demora Promedio</p>
+                  <p className="text-lg font-bold text-cyan-300 mt-0.5">
+                    {formatMinutes(selectedModel.avg_effective_minutes)}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {selectedModel.avg_business_days != null ? `${selectedModel.avg_business_days} días háb.` : '—'}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                  <p className="text-[11px] text-slate-400 uppercase">Rango de Tiempo</p>
+                  <p className="text-sm font-semibold text-slate-200 mt-1">
+                    {formatMinutes(selectedModel.min_effective_minutes)} – {formatMinutes(selectedModel.max_effective_minutes)}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                  <p className="text-[11px] text-slate-400 uppercase">Puntualidad / Retrabajo</p>
+                  <p className="text-sm font-semibold text-slate-200 mt-1">
+                    {selectedModel.on_time_rate != null ? `${selectedModel.on_time_rate}%` : '—'} /{' '}
+                    <span className={selectedModel.rework_count > 0 ? 'text-rose-400' : 'text-emerald-400'}>
+                      {selectedModel.rework_count}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Categorías de falla / Motivos de demora */}
+              <div>
+                <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                  Categorías de Falla / Motivos de Demora
+                </h4>
+                {selectedModel.failure_categories.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {selectedModel.failure_categories.map((fc) => (
+                      <span
+                        key={fc.category}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs"
+                      >
+                        <span>{fc.category}</span>
+                        <span className="font-bold text-amber-200">({fc.count})</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500">Sin categorías de falla registradas.</p>
+                )}
+              </div>
+
+              {/* Observaciones en Diagnósticos y Servicios */}
+              <div>
+                <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                  Observaciones en Diagnósticos y Servicios ({selectedModel.observations.length})
+                </h4>
+                {selectedModel.observations.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {selectedModel.observations.map((obs, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-1.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-medium">
+                              {obs.stage}
+                            </span>
+                            {obs.failure_category && (
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                                {obs.failure_category}
+                              </span>
+                            )}
+                            {obs.rework_required && (
+                              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">
+                                <AlertTriangle className="w-3 h-3" /> Retrabajo
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-xs text-slate-400">
+                            {formatMinutes(obs.effective_minutes)}
+                            {obs.business_days_elapsed != null ? ` (${obs.business_days_elapsed} d)` : ''}
+                          </span>
+                        </div>
+                        {obs.comment && (
+                          <p className="text-xs text-slate-200 flex items-start gap-1.5">
+                            <MessageSquare className="w-3.5 h-3.5 mt-0.5 text-cyan-400 shrink-0" />
+                            <span>{obs.comment}</span>
+                          </p>
+                        )}
+                        {obs.supervisor_notes && (
+                          <p className="text-xs text-slate-400 italic pl-5">
+                            Nota: {obs.supervisor_notes}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500">Sin observaciones registradas para este modelo.</p>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
