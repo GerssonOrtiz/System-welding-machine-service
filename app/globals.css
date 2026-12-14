@@ -318,16 +318,29 @@ html.light .bg-bg-forge {
 html.light .bg-bg-surface,
 html.light .bg-bg-forge-mid,
 html.light .bg-bg-elevated,
-html.light .bg-bg-forge-high {
+html.light .bg-bg-forge-high,
+html.light .bg-slate-800,
+html.light .bg-slate-900,
+html.light .bg-slate-950 {
   background-color: #FFFFFF !important;
+}
+
+html.light .bg-slate-700 {
+  background-color: #E2E8F0 !important;
+}
+
+html.light .bg-black\/20,
+html.light .bg-black\/30,
+html.light .bg-black\/40 {
+  background-color: rgba(15, 23, 42, 0.05) !important;
 }
 
 html.light .text-text-primary,
 html.light .text-text-forge,
 html.light .text-white,
-html.light .text-slate-50,
-html.light .text-slate-100,
-html.light .text-slate-200,
+html.light [class*="text-slate-50"],
+html.light [class*="text-slate-100"],
+html.light [class*="text-slate-200"],
 html.light .text-gray-100,
 html.light .text-gray-200 {
   color: #0F172A !important;
@@ -335,8 +348,8 @@ html.light .text-gray-200 {
 
 html.light .text-text-secondary,
 html.light .text-text-forge-mid,
-html.light .text-slate-300,
-html.light .text-slate-400,
+html.light [class*="text-slate-300"],
+html.light [class*="text-slate-400"],
 html.light .text-gray-300,
 html.light .text-gray-400,
 html.light .text-zinc-300,
@@ -346,7 +359,7 @@ html.light .text-zinc-400 {
 
 html.light .text-text-muted,
 html.light .text-text-forge-dim,
-html.light .text-slate-500,
+html.light [class*="text-slate-500"],
 html.light .text-gray-500,
 html.light .text-zinc-500 {
   color: #334155 !important;
@@ -362,6 +375,23 @@ html.light [class*="text-white"] {
   color: #0F172A !important;
 }
 
+/* Mantener texto blanco en botones y enlaces con fondo sólido de color */
+html.light button[class*="bg-cyan-5"],
+html.light button[class*="bg-cyan-6"],
+html.light button[class*="bg-blue-5"],
+html.light button[class*="bg-blue-6"],
+html.light button[class*="bg-indigo-5"],
+html.light button[class*="bg-indigo-6"],
+html.light button[class*="bg-emerald-5"],
+html.light button[class*="bg-emerald-6"],
+html.light button[class*="bg-red-5"],
+html.light button[class*="bg-red-6"],
+html.light a[class*="bg-cyan-5"],
+html.light a[class*="bg-blue-6"],
+html.light a[class*="bg-indigo-6"] {
+  color: #FFFFFF !important;
+}
+
 /* Acentos oscuros para contraste sobre fondo claro */
 html.light .text-cyan-300,
 html.light .text-cyan-400,
@@ -373,6 +403,10 @@ html.light .text-amber-glow {
   color: #0369A1 !important;
 }
 
+html.light .text-blue-400 {
+  color: #1D4ED8 !important;
+}
+
 html.light .text-emerald-300,
 html.light .text-emerald-400,
 html.light .text-green-300,
@@ -380,6 +414,7 @@ html.light .text-green-400 {
   color: #047857 !important;
 }
 
+html.light .text-amber-200,
 html.light .text-amber-300,
 html.light .text-amber-400,
 html.light .text-yellow-300,
@@ -401,6 +436,11 @@ html.light .text-purple-400,
 html.light .text-violet-300,
 html.light .text-violet-400 {
   color: #4338CA !important;
+}
+
+html.light .text-fuchsia-200,
+html.light .text-fuchsia-300 {
+  color: #A21CAF !important;
 }
 
 /* Fondos translúcidos claros -> plomo sutil */
