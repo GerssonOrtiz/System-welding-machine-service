@@ -260,7 +260,7 @@ body {
 /* ─── Tema Claro (Light Mode) ──────────────────────────────────────────────── */
 html.light,
 html.light body {
-  background-color: #F1F5F9;
+  background-color: #DCE3EC;
   color: #0F172A;
 }
 
@@ -312,17 +312,14 @@ html.light .glass-modal {
 /* Adaptación de utilidades de fondo y texto oscuros en tema claro */
 html.light .bg-bg-base,
 html.light .bg-bg-forge {
-  background-color: #F1F5F9 !important;
+  background-color: #DCE3EC !important;
 }
 
 html.light .bg-bg-surface,
-html.light .bg-bg-forge-mid {
-  background-color: #FFFFFF !important;
-}
-
+html.light .bg-bg-forge-mid,
 html.light .bg-bg-elevated,
 html.light .bg-bg-forge-high {
-  background-color: #E2E8F0 !important;
+  background-color: #FFFFFF !important;
 }
 
 html.light .text-text-primary,
@@ -341,15 +338,23 @@ html.light .text-text-forge-mid,
 html.light .text-slate-300,
 html.light .text-slate-400,
 html.light .text-gray-300,
-html.light .text-gray-400 {
-  color: #334155 !important;
+html.light .text-gray-400,
+html.light .text-zinc-300,
+html.light .text-zinc-400 {
+  color: #1E293B !important;
 }
 
 html.light .text-text-muted,
 html.light .text-text-forge-dim,
 html.light .text-slate-500,
-html.light .text-gray-500 {
-  color: #475569 !important;
+html.light .text-gray-500,
+html.light .text-zinc-500 {
+  color: #334155 !important;
+}
+
+/* Asegurar texto negro legible en tarjetas de equipos, observaciones y reportes */
+html.light .glass-card {
+  color: #0F172A !important;
 }
 
 /* Acentos oscuros para contraste sobre fondo claro */
