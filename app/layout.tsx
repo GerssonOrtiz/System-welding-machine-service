@@ -24,7 +24,15 @@ export default function RootLayout({
     <html
       lang="es"
       className="h-full antialiased"
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(localStorage.getItem('synapse-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}})()`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-bg-base text-text-primary font-sans">
         {children}
         <ToasterProvider />

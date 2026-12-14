@@ -112,6 +112,8 @@ export function TechnicianPerformanceDashboard(_props: Props) {
 
   const fetchTechDetails = useCallback(async (techId: number) => {
     setLoadingDetails(true)
+    setBrandStats([])
+    setModelStats([])
     try {
       const qs = stage ? `?stage=${encodeURIComponent(stage)}` : ''
       const res = await fetch(`/api/stats/technicians/${techId}${qs}`)
@@ -295,53 +297,158 @@ export function TechnicianPerformanceDashboard(_props: Props) {
         </div>
       </div>
 
-      {/* Detalle del Técnico Seleccionado: Marcas y Modelos */}
+      {/* Detalle del Técnico Seleccionado: Marcas, Gráficas y Modelos */}
       {selectedTechId && (
         <div className="space-y-6">
-          {/* 1. Marcas Intervenidas */}
-          <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Tag className="w-4 h-4 text-cyan-400" />
-                <h2 className="text-sm font-semibold text-slate-200">
-                  Marcas Intervenidas — <span className="text-cyan-400">{selectedTechName}</span>
-                </h2>
+          {loadingDetails ? (
+            <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 p-8 space-y-6 animate-pulse">
+              <div className="flex items-center justify-center gap-3 text-cyan-400">
+                <RefreshCw className="w-5 h-5 animate-spin" />
+                <span className="text-sm font-medium">
+                  Cargando estadísticas de {selectedTechName}...
+                </span>
               </div>
-              {loadingDetails && <span className="text-xs text-slate-400">Cargando...</span>}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="h-20 rounded-lg bg-slate-800/60" />
+                <div className="h-20 rounded-lg bg-slate-800/60" />
+                <div className="h-20 rounded-lg bg-slate-800/60" />
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="h-44 rounded-lg bg-slate-800/60" />
+                <div className="h-44 rounded-lg bg-slate-800/60" />
+              </div>
             </div>
-            <div className="p-4">
-              {brandStats.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {brandStats.map((b) => (
-                    <div
-                      key={b.brand}
-                      className="rounded-lg bg-slate-950/60 border border-slate-800/80 p-3.5 flex flex-col justify-between gap-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-white text-sm">{b.brand}</span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-medium">
-                          {b.total_count} {b.total_count === 1 ? 'intervención' : 'intervenciones'}
+          ) : (
+            <>
+              {/* 1. Marcas Intervenidas */}
+              <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-cyan-400" />
+                    <h2 className="text-sm font-semibold text-slate-200">
+                      Marcas Intervenidas — <span className="text-cyan-400">{selectedTechName}</span>
+                    </h2>
+                  </div>
+                </div>
+                <div className="p-4">
+                  {brandStats.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {brandStats.map((b) => (
+                        <div
+                          key={b.brand}
+                          className="rounded-lg bg-slate-950/60 border border-slate-800/80 p-3.5 flex flex-col justify-between gap-2"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-white text-sm">{b.brand}</span>
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-medium">
+                              {b.total_count} {b.total_count === 1 ? 'intervención' : 'intervenciones'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-slate-800/60">
+                            <span>Diag: <strong className="text-slate-200">{b.diagnosis_count}</strong></span>
+                            <span>Serv: <strong className="text-slate-200">{b.service_count}</strong></span>
+                            <span>Prom: <strong className="text-cyan-300">{formatMinutes(b.avg_effective_minutes)}</strong></span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-center text-slate-500 text-sm py-4">
+                      Sin marcas registradas en el filtro actual.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* 2. Gráficas Visuales */}
+              {(brandStats.length > 0 || modelStats.length > 0) && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Gráfica: Diagnóstico vs Servicio por Marca */}
+                  <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 p-4 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-slate-200">
+                        Diagnóstico vs. Servicio por Marca
+                      </h3>
+                      <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                        <span className="flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-sm bg-cyan-500 inline-block" /> Diag
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" /> Serv
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-slate-800/60">
-                        <span>Diag: <strong className="text-slate-200">{b.diagnosis_count}</strong></span>
-                        <span>Serv: <strong className="text-slate-200">{b.service_count}</strong></span>
-                        <span>Prom: <strong className="text-cyan-300">{formatMinutes(b.avg_effective_minutes)}</strong></span>
-                      </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                !loadingDetails && (
-                  <p className="text-center text-slate-500 text-sm py-4">
-                    Sin marcas registradas en el filtro actual.
-                  </p>
-                )
-              )}
-            </div>
-          </div>
+                    <div className="space-y-3">
+                      {(() => {
+                        const maxBrand = Math.max(...brandStats.map((b) => b.total_count), 1)
+                        return brandStats.slice(0, 6).map((b) => {
+                          const diagPct = (b.diagnosis_count / maxBrand) * 100
+                          const servPct = (b.service_count / maxBrand) * 100
+                          return (
+                            <div key={b.brand} className="space-y-1">
+                              <div className="flex justify-between text-xs">
+                                <span className="text-slate-200 font-medium">{b.brand}</span>
+                                <span className="text-slate-400">
+                                  {b.diagnosis_count} / {b.service_count} ({b.total_count})
+                                </span>
+                              </div>
+                              <div className="h-2.5 w-full rounded-full bg-slate-950 overflow-hidden flex">
+                                <div
+                                  style={{ width: `${diagPct}%` }}
+                                  className="h-full bg-cyan-500 transition-all duration-500"
+                                />
+                                <div
+                                  style={{ width: `${servPct}%` }}
+                                  className="h-full bg-emerald-500 transition-all duration-500"
+                                />
+                              </div>
+                            </div>
+                          )
+                        })
+                      })()}
+                    </div>
+                  </div>
 
-          {/* 2. Estadísticas por Modelo */}
+                  {/* Gráfica: Top Modelos y Demora Promedio */}
+                  <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 p-4 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-slate-200">
+                        Top Modelos Intervenidos y Demora
+                      </h3>
+                      <span className="text-[11px] text-slate-400">Equipos / Tiempo prom.</span>
+                    </div>
+                    <div className="space-y-3">
+                      {(() => {
+                        const maxModel = Math.max(...modelStats.map((m) => m.total_count), 1)
+                        return modelStats.slice(0, 6).map((m) => {
+                          const pct = (m.total_count / maxModel) * 100
+                          return (
+                            <div key={`${m.brand}-${m.model}`} className="space-y-1">
+                              <div className="flex justify-between text-xs gap-2">
+                                <span className="text-slate-200 font-medium truncate">
+                                  {m.brand} {m.model}
+                                </span>
+                                <span className="text-slate-400 shrink-0">
+                                  <strong className="text-white">{m.total_count}</strong> eq •{' '}
+                                  <span className="text-cyan-300">{formatMinutes(m.avg_effective_minutes)}</span>
+                                </span>
+                              </div>
+                              <div className="h-2.5 w-full rounded-full bg-slate-950 overflow-hidden">
+                                <div
+                                  style={{ width: `${pct}%` }}
+                                  className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-500"
+                                />
+                              </div>
+                            </div>
+                          )
+                        })
+                      })()}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 3. Estadísticas por Modelo */}
           <div className="rounded-xl bg-slate-900/60 backdrop-blur-md border border-slate-800 overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -404,7 +511,7 @@ export function TechnicianPerformanceDashboard(_props: Props) {
                       </td>
                     </tr>
                   ))}
-                  {modelStats.length === 0 && !loadingDetails && (
+                  {modelStats.length === 0 && (
                     <tr>
                       <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
                         Este técnico no tiene modelos registrados en el filtro actual.
@@ -415,6 +522,8 @@ export function TechnicianPerformanceDashboard(_props: Props) {
               </table>
             </div>
           </div>
+            </>
+          )}
         </div>
       )}
 

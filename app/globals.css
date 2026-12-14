@@ -255,3 +255,92 @@ body {
 .animate-vip-soft {
   animation: vipSoftPulse 3.5s ease-in-out infinite;
 }
+
+
+/* ─── Tema Claro (Light Mode) ──────────────────────────────────────────────── */
+html.light,
+html.light body {
+  background-color: #F1F5F9;
+  color: #0F172A;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.8);
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: rgba(14, 116, 144, 0.35);
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 116, 144, 0.55);
+}
+
+html.light .linux-grid-bg {
+  background-image:
+    radial-gradient(rgba(2, 132, 199, 0.12) 1px, transparent 1px),
+    radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+}
+
+html.light .glass-card,
+html.light .vision-sidebar-capsule {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow:
+    0 10px 30px 0 rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+html.light .glass-card-hover:hover {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(2, 132, 199, 0.4) !important;
+}
+
+html.light .glass-input {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+  color: #0F172A !important;
+  box-shadow: inset 0 1px 2px 0 rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light .glass-modal {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 24px 60px 0 rgba(15, 23, 42, 0.18) !important;
+}
+
+/* Adaptación de utilidades de fondo y texto oscuros en tema claro */
+html.light .bg-bg-base,
+html.light .bg-bg-forge {
+  background-color: #F1F5F9 !important;
+}
+
+html.light .bg-bg-surface,
+html.light .bg-bg-forge-mid {
+  background-color: #FFFFFF !important;
+}
+
+html.light .bg-bg-elevated,
+html.light .bg-bg-forge-high {
+  background-color: #E2E8F0 !important;
+}
+
+html.light .text-text-primary,
+html.light .text-text-forge,
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #0F172A !important;
+}
+
+html.light .text-text-secondary,
+html.light .text-text-forge-mid,
+html.light .text-slate-300,
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+html.light .border-white\/10,
+html.light .border-white\/\[0\.06\],
+html.light .border-white\/\[0\.08\] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
