@@ -353,7 +353,12 @@ html.light .text-zinc-500 {
 }
 
 /* Asegurar texto negro legible en tarjetas de equipos, observaciones y reportes */
-html.light .glass-card {
+html.light .glass-card,
+html.light .glass-modal {
+  color: #0F172A !important;
+}
+
+html.light [class*="text-white"] {
   color: #0F172A !important;
 }
 
