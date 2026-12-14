@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import {
   Plus,
@@ -19,6 +19,7 @@ import {
 import ClientSelector from './ClientSelector'
 import BrandSelector from './BrandSelector'
 import ModelSelector from './ModelSelector'
+import { getNextFrFromList } from '@/lib/utils/fr'
 
 export interface EquipmentItemState {
   id: string // Identificador local de la UI
@@ -78,6 +79,28 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
   const [equipments, setEquipments] = useState<EquipmentItemState[]>([
     createEmptyEquipmentItem('REVISION_GENERAL'),
   ])
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/equipment/next-fr')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !data?.success || !data?.next_fr) return
+        setEquipments((prev) =>
+          prev.map((item, idx) =>
+            idx === 0 && !item.fr_number.trim()
+              ? { ...item, fr_number: data.next_fr }
+              : item
+          )
+        )
+      })
+      .catch(() => {
+        // Silencioso: el usuario puede ingresar el FR manualmente
+      })
+    return () => {
+      active = false
+    }
+  }, [])
   const [collapsedDetails, setCollapsedDetails] = useState<Record<string, boolean>>({})
 
   const toggleDetails = (id: string) => {
@@ -102,6 +125,7 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
   const handleAddEquipment = () => {
     const last = equipments[equipments.length - 1]
     const newItem = createEmptyEquipmentItem('REVISION_GENERAL')
+    newItem.fr_number = getNextFrFromList(equipments.map((e) => e.fr_number))
     if (last) {
       newItem.brand = last.brand
       newItem.service_type = last.service_type
@@ -113,11 +137,11 @@ export default function EquipmentForm({ onSuccess, onCancel }: EquipmentFormProp
     const newItem: EquipmentItemState = {
       ...itemToClone,
       id: `item-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      fr_number: '',
+      fr_number: getNextFrFromList(equipments.map((e) => e.fr_number)),
       serial_number: '',
     }
     setEquipments(prev => [...prev, newItem])
-    toast.info('Se duplicaron los datos del equipo. Por favor, ingresa el nuevo FR.')
+    toast.info('Se duplicaron los datos del equipo con el siguiente FR.')
   }
 
   const handleRemoveEquipment = (id: string) => {
